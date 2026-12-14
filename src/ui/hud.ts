@@ -12,6 +12,7 @@ import { byId } from './dom'
 import { battlePanel } from './battle'
 import { campaignPanel } from './campaign'
 import { fleetPanel } from './fleet'
+import { orbitStatus } from './forces'
 import { icon, mountIcons } from './icons'
 import { productionPanel } from './production'
 
@@ -122,8 +123,6 @@ export function hud(initial: GameState, controls: Controls) {
     byId('description').textContent = planet.description
     byId('count').textContent = String(adjacent.length)
     byId('routes').replaceChildren(...adjacent.map(other => routeButton(other, state.owners[other])))
-    portrait(byId('portrait'), id, false, owner)
-    portrait(byId('mini'), id, true)
     production.select(state)
     details.scrollTop = 0
     expand(panel.classList.contains('open'))
@@ -179,6 +178,13 @@ export function hud(initial: GameState, controls: Controls) {
       byId('target-goal').textContent = state.owners[target] === 'imperium' ? 'Erobert' : end ? 'Feind' : 'Erobere'
     }
     if (inspect || state.selected !== previous?.selected || state.owners !== previous.owners) showPlanet(state)
+    const orbit = orbitStatus(state, state.selected)
+    if (!previous || state.selected !== previous.selected || state.owners !== previous.owners
+      || orbit !== orbitStatus(previous, previous.selected)) {
+      const station = orbit === 'empty' || orbit === 'contested' ? undefined : orbit
+      portrait(byId('portrait'), state.selected, false, state.owners[state.selected], station)
+      portrait(byId('mini'), state.selected, true, undefined, station)
+    }
     showEconomy(state, previous)
     production.refresh(state, previous)
     if (state.battle || (previous?.plan && !state.plan && state.flights.length > previous.flights.length)) expand(false)

@@ -1,5 +1,6 @@
 import { factions, neighbours, routeBetween, worlds, type Faction, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
+import { drawOrbitShip } from '../render/ship'
 import { outcome } from '../sim/campaign'
 import { TICK_MS, travelSeconds } from '../sim/clock'
 import { knownEnemies, moveBlocker, shipsAt, type Flight, type MovementCommand } from '../sim/movement'
@@ -90,6 +91,10 @@ function journey(flight: Flight, inspect: (id: PlanetId) => void) {
 }
 
 export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice: (message: string) => void) {
+  const vessel = byId<HTMLCanvasElement>('transfer-ship')
+  const ctx = vessel.getContext('2d')
+  if (!ctx) throw new Error('Die Flottenvorschau benötigt Canvas 2D.')
+  drawOrbitShip(ctx, 'imperium', vessel.width / 2, vessel.height / 2, vessel.width)
   const move = byId<HTMLButtonElement>('move')
   const list = byId('journeys')
   move.onclick = () => issue({ type: 'beginMove' })

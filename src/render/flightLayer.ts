@@ -3,11 +3,13 @@ import { travelSeconds } from '../sim/clock'
 import type { Flight } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import type { Spot } from './chart'
+import { emblems } from './marks'
 import { lane } from './navigation'
 import { drawShip } from './ship'
 
 type Context = CanvasRenderingContext2D
 interface Point { x: number; y: number }
+const seals = { imperium: new Path2D(emblems.imperium), chaos: new Path2D(emblems.chaos) }
 
 function drawTime(ctx: Context, flight: Flight, speed: GameState['speed'], point: Point, spots: Spot[], ships: Point[], labels: Point[]) {
   // Choose a clear space near the ship, away from planet names and other countdowns.
@@ -28,15 +30,18 @@ function drawTime(ctx: Context, flight: Flight, speed: GameState['speed'], point
   ctx.fillStyle = '#071521f7'
   ctx.strokeStyle = factions[flight.faction].color
   ctx.beginPath()
-  ctx.roundRect(-19, -10, 38, 20, 4)
+  ctx.roundRect(-22, -10, 44, 20, 4)
   ctx.fill()
   ctx.stroke()
   ctx.fillStyle = '#fffaed'
   ctx.font = 'bold 12px Arial, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  const prefix = flight.faction === 'chaos' ? 'C ' : ''
-  ctx.fillText(prefix + travelSeconds(flight.remainingMs, speed) + ' s', 0, .5)
+  ctx.fillText(travelSeconds(flight.remainingMs, speed) + ' s', 7, .5)
+  ctx.translate(-19, -7)
+  ctx.scale(14 / 24, 14 / 24)
+  ctx.fillStyle = factions[flight.faction].color
+  ctx.fill(seals[flight.faction], 'evenodd')
   ctx.restore()
 }
 

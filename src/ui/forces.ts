@@ -1,5 +1,5 @@
 import { factions, type Faction, type PlanetId } from '../data/sector'
-import { shipsAt } from '../sim/movement'
+import { shipsAt, type Side } from '../sim/orbit'
 import type { GameState } from '../sim/state'
 import { icon } from './icons'
 
@@ -18,10 +18,18 @@ export function factionTag(faction: Faction) {
   return tag
 }
 
-export function orbitTag(state: GameState, id: PlanetId) {
+// Portrait and status text must agree, even when ground and orbit differ.
+export function orbitStatus(state: GameState, id: PlanetId): Side | 'contested' | 'empty' {
   const own = shipsAt(state, id)
   const enemy = shipsAt(state, id, 'chaos')
-  if (own && enemy) return 'Umkämpft'
-  if (own || enemy) return factionTag(own ? 'imperium' : 'chaos')
-  return 'Frei'
+  if (own && enemy) return 'contested'
+  if (own || enemy) return own ? 'imperium' : 'chaos'
+  return 'empty'
+}
+
+export function orbitTag(state: GameState, id: PlanetId) {
+  const status = orbitStatus(state, id)
+  if (status === 'contested') return 'Umkämpft'
+  if (status === 'empty') return 'Frei'
+  return factionTag(status)
 }

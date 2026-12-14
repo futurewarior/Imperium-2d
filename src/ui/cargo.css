@@ -88,7 +88,7 @@
     border: 0;
     padding-inline: 0 6px;
   }
-  #transfer:has(#preview:not([hidden])) .kicker { display: none }
+  #transfer:has(#preview:not([hidden])) :is(.kicker, #transfer-ship) { display: none }
   .plan-body:has(#preview:not([hidden])) { padding-block: 0 3px }
   .plan-body:has(#preview:not([hidden])) .trip-title {
     align-items: flex-start;

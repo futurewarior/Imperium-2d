@@ -72,8 +72,9 @@
   background: #101b28;
   border-bottom: 1px solid var(--line);
 }
-.plan-top .kicker { color: var(--warp) }
-#cancel-move { font-size: 14px; gap: 6px }
+.plan-top .kicker { flex: none; color: var(--warp) }
+#transfer-ship { width: 88px; min-width: 0; height: 44px; object-fit: contain; pointer-events: none }
+#cancel-move { flex: none; font-size: 14px; gap: 6px }
 #cancel-move svg { width: 16px; height: 16px }
 .plan-body { padding: 0 var(--pad) 24px }
 .passage {
@@ -191,6 +192,12 @@
   #inspector:has(#work:not([hidden])) #fold { padding-left: 12px }
   #mini { width: 50px; height: auto }
   #summary-name { font-size: 20px }
+}
+@media (max-width: 900px) and (min-height: 540px) {
+  #details:has(#planet-info:not([hidden])) .portrait {
+    display: block;
+    height: clamp(110px, 36vw, 190px);
+  }
 }
 @media (max-width: 900px) and (min-height: 710px) {
   #journeys:has(.journey + .journey) { height: 120px; max-height: 120px }

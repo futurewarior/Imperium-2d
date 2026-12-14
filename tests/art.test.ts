@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { assertGameAsset } from '../scripts/media-policy'
 import { fleets } from '../src/assets/sprites/fleets'
 import { fractal, generator } from '../src/render/texture'
+import { setOrbit } from '../src/sim/orbit'
+import { initialState } from '../src/sim/state'
+import { orbitStatus } from '../src/ui/forces'
 
 describe('Sternenkarte und Spielgrafiken', () => {
   it('erzeugt reproduzierbare Texturen unabhängig vom Zufall der Sterne', () => {
@@ -15,8 +18,22 @@ describe('Sternenkarte und Spielgrafiken', () => {
     expect(Array.from({ length: 32 }, generator(897))).toEqual(points)
   })
 
-  it('unterscheidet beide Flotten auch ohne Farbe', () => {
-    expect(fleets.imperium.hull).not.toBe(fleets.chaos.hull)
+  it('verwendet pro Fraktion eigene Grafiken für Karte und Orbit', () => {
+    const views = Object.values(fleets).flatMap(fleet => [fleet.map, fleet.orbit])
+    expect(new Set(views).size).toBe(4)
+    expect(fleets.imperium.engine).not.toBe(fleets.chaos.engine)
+  })
+
+  it('wählt das Schiff im Porträt nach dem Orbit statt nach dem Bodenbesitz', () => {
+    const start = initialState({ version: '1.3.0', commit: 'a77e1f2' })
+    expect(orbitStatus(start, 'asterion')).toBe('imperium')
+    expect(orbitStatus(start, 'varkos')).toBe('chaos')
+    expect(orbitStatus(start, 'helion')).toBe('empty')
+    const clash = setOrbit(start, 'varkos', 'imperium', 2, 0)
+    expect(orbitStatus(clash, 'varkos')).toBe('contested')
+    const clear = setOrbit(clash, 'varkos', 'chaos', 0, 0)
+    expect(clear.owners.varkos).toBe('chaos')
+    expect(orbitStatus(clear, 'varkos')).toBe('imperium')
   })
 
   it('lässt Spielgrafiken mit expliziter Einbettung zu', () => {

@@ -2,13 +2,15 @@ import { factions, worlds, type Faction } from '../data/sector'
 import type { Battle } from '../sim/combat'
 import { drawPlanet, drawSpace } from './celestial'
 import { emblems } from './marks'
+import { drawOrbitShip } from './ship'
 
 type Context = CanvasRenderingContext2D
 
-function banner(ctx: Context, x: number, faction: Faction) {
+function banner(ctx: Context, x: number, faction: Faction, scale = 1) {
   const color = factions[faction].color
   ctx.save()
   ctx.translate(x, 0)
+  ctx.scale(scale, scale)
   const flag = new Path2D('M-65 -2H65V167L0 202L-65 167Z')
   const silk = ctx.createLinearGradient(-65, 0, 65, 0)
   silk.addColorStop(0, color + '30')
@@ -36,7 +38,7 @@ function banner(ctx: Context, x: number, faction: Faction) {
   ctx.restore()
 }
 
-// The same four planetary textures and faction seals as the sector map.
+// The same planetary textures and faction seals as the sector map.
 export function battleScene(canvas: HTMLCanvasElement, battle: Battle) {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Das Gefechtsfenster benötigt Canvas 2D.')
@@ -60,7 +62,7 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle) {
       ctx.arc(0, 0, 110, -1.32, 1.32)
       ctx.stroke()
       ctx.setLineDash([])
-      ctx.stroke(new Path2D('M117 -9L108 0L117 9M113 0H212'))
+      ctx.stroke(new Path2D('M117 -9L108 0L117 9M113 0H146'))
     }
   } else {
     drawPlanet(ctx, kind, 0, 479, 476)
@@ -76,6 +78,13 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle) {
   fade.addColorStop(1, '#0c131d')
   ctx.fillStyle = fade
   ctx.fillRect(0, 0, width, height)
-  banner(ctx, 210, battle.attacker)
-  banner(ctx, 790, battle.defender)
+  if (orbit && battle.defender !== 'neutral') {
+    banner(ctx, 62, battle.attacker, .67)
+    banner(ctx, width - 62, battle.defender, .67)
+    drawOrbitShip(ctx, battle.attacker, 214, 129, 342)
+    if (battle.defense > 0) drawOrbitShip(ctx, battle.defender, width - 214, 129, 342, true)
+  } else {
+    banner(ctx, 210, battle.attacker)
+    banner(ctx, 790, battle.defender)
+  }
 }

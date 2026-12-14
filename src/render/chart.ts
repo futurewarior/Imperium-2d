@@ -1,7 +1,9 @@
 import { factions, target, worlds, type Faction, type PlanetId } from '../data/sector'
+import type { Side } from '../sim/orbit'
 import { drawPlanet, drawSpace } from './celestial'
 import { paintLabel } from './labels'
 import { lane, strokeRoute } from './navigation'
+import { drawOrbitShip } from './ship'
 
 type Context = CanvasRenderingContext2D
 export interface Spot {
@@ -140,16 +142,18 @@ export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: b
   paintLabel(ctx, labelX, labelY, id, owner, selected, small ? 'strip' : tiny ? 'tiny' : compact ? 'compact' : 'full')
 }
 
-export function portrait(canvas: HTMLCanvasElement, id: PlanetId, small = false, owner?: Faction): void {
+export function portrait(canvas: HTMLCanvasElement, id: PlanetId, small = false, owner?: Faction, fleet?: Side): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Planetenansicht benötigt Canvas 2D')
   const { width, height } = canvas
   ctx.clearRect(0, 0, width, height)
   const { kind } = worlds[id]
+  const cx = fleet ? width * (small ? .39 : .34) : width / 2
+  const cy = fleet ? height * (small ? .42 : .46) : height / 2
   if (!small) {
     drawSpace(ctx, width, height)
     ctx.save()
-    ctx.translate(width / 2, height / 2)
+    ctx.translate(cx, cy)
     ctx.strokeStyle = owner ? factions[owner].color + '61' : '#bad3e061'
     ctx.lineWidth = 1.6
     arc(ctx, height * 0.45)
@@ -163,5 +167,8 @@ export function portrait(canvas: HTMLCanvasElement, id: PlanetId, small = false,
     }
     ctx.restore()
   }
-  drawPlanet(ctx, kind, width / 2, height / 2, height * (small ? 0.435 : 0.376))
+  drawPlanet(ctx, kind, cx, cy, height * (small ? (fleet ? .37 : .435) : .376))
+  if (fleet) {
+    drawOrbitShip(ctx, fleet, width * (small ? .61 : .67), height * (small ? .67 : .57), width * (small ? .77 : .58))
+  }
 }

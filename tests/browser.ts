@@ -13,7 +13,7 @@ export async function checkLayout(page: Page) {
     const overflow = [...document.querySelectorAll(
       'body, html, #details, #production, .product, #dock, #transfer, .destination, .journey, '
       + '#landing, #battle, #forces, #cargo-picker, .cargo-controls, #cargo-summary, #cargo-empty, #load-troops, '
-      + '.command, .mission, #destinations, #campaign-result, #log-dialog'
+      + '.command, .mission, .plan-top, #cancel-move, #destinations, #campaign-result, #log-dialog'
     )].filter(element => element.scrollWidth > element.clientWidth)
     return {
       overflow: overflow.map(node => node.id || node.className || node.tagName),
@@ -45,6 +45,8 @@ export async function openOffline(page: Page, exercise: () => Promise<void>) {
     expect(await readdir(dir)).toEqual(['imperium-2d.html'])
     await context.setOffline(true)
     await page.goto(url)
+    // The game mounts the map after decoding its embedded sprites.
+    await page.locator('.planet-target').first().waitFor({ state: 'attached' })
     await exercise()
     expect(errors).toEqual([])
     expect(unexpected).toEqual([])
