@@ -8,32 +8,51 @@ import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { factionTag, orbitTag, ships, troops } from './forces'
 import { icon } from './icons'
+import { reportDetails, type ReportDetails } from './report'
 
 type Issue = (command: BattleCommand) => void
 
-function forceColumn(battle: Battle, attacking: boolean, portrait?: HTMLCanvasElement | null) {
-  const { kind, report } = battle
+function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails['attack'], portrait?: HTMLCanvasElement | null) {
+  const { kind } = battle
   const side = attacking ? battle.attacker : battle.defender
   const size = attacking ? battle.attack : battle.defense
   const group = byId(attacking ? 'attack' : 'defense')
   const role = document.createElement('span')
   role.textContent = attacking ? 'Angriff' : 'Verteidigung'
   const units = document.createElement('strong')
-  const remaining = report?.winner === side ? report.survivors : 0
-  const amount = report ? remaining : size
+  const amount = result?.survivors ?? size
   units.append(icon(kind === 'orbit' ? 'ship' : 'troop'), kind === 'orbit' ? ships(amount) : troops(amount))
   group.replaceChildren(role, factionTag(side), units)
+  group.classList.toggle('victor', !!result?.won)
   if (portrait) {
     portrait.className = 'force-art'
     portrait.setAttribute('aria-hidden', 'true')
     group.append(portrait)
   }
-  if (report) {
-    const losses = attacking ? report.attackerLosses : report.defenderLosses
-    const result = document.createElement('small')
-    result.textContent = 'Zuvor ' + size + ' · ' + (losses === 1 ? '1 Verlust' : losses + ' Verluste')
-    group.append(result)
+  if (result) {
+    if (result.won) role.append(' · Sieg')
+    const label = document.createElement('span')
+    label.className = 'survivors'
+    label.textContent = kind === 'orbit' ? 'Verblieben' : 'Überlebende'
+    units.before(label)
+    const losses = document.createElement('small')
+    losses.textContent = size ? result.losses + ' von ' + size + ' verloren' : 'Unverteidigt'
+    group.append(losses)
   }
+}
+
+function showAftermath(details: ReportDetails | null) {
+  const aboard = byId('report-aboard')
+  const ground = byId('report-stationed')
+  const control = byId('garrison-control')
+  aboard.hidden = ground.hidden = byId('report-garrison').hidden = !details
+  if (!details) return
+  aboard.textContent = details.aboard + (details.aboard === 1 ? ' Trupp' : ' Trupps') + ' an Bord'
+  ground.textContent = details.stationed + (details.stationed === 1 ? ' Trupp' : ' Trupps') + ' am Boden'
+  const { garrison } = details
+  if (!garrison) control.textContent = 'Nicht vorhanden'
+  else if (garrison.from === garrison.to) control.replaceChildren('Unverändert · ', factionTag(garrison.to))
+  else control.replaceChildren(factionTag(garrison.from), ' → ', factionTag(garrison.to))
 }
 
 function title(battle: Battle) {
@@ -126,7 +145,8 @@ export function battlePanel(issue: Issue) {
     }
     byId<HTMLDialogElement>('dialog').close()
     const { report, id } = battle
-    byId('battle-phase').textContent = report ? 'Bericht · ' + worlds[battle.planet].name
+    byId('battle-phase').textContent = report
+      ? (battle.kind === 'orbit' ? 'Orbitbericht' : 'Landungsbericht') + ' · ' + worlds[battle.planet].name
       : battle.kind === 'orbit' ? 'Orbitkontakt' : 'Landungsgefecht'
     byId('battle-paused').hidden = !!report
     byId('remain-paused').hidden = !report
@@ -134,8 +154,10 @@ export function battlePanel(issue: Issue) {
     dialog.dataset.phase = report ? 'report' : 'contact'
     dialog.dataset.kind = battle.kind
     const portraits = battleScene(byId('battle-art'), battle, stationed(state, battle.planet))
-    forceColumn(battle, true, portraits?.attack)
-    forceColumn(battle, false, portraits?.defense)
+    const details = reportDetails(state)
+    forceColumn(battle, true, details?.attack, portraits?.attack)
+    forceColumn(battle, false, details?.defense, portraits?.defense)
+    showAftermath(details)
     byId('battle-text').textContent = summary(state, battle)
     byId('battle-orbit').replaceChildren(!report && battle.kind === 'orbit' && !battle.defense
       ? 'Unverteidigt' : orbitTag(state, battle.planet))

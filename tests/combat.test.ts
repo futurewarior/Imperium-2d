@@ -5,6 +5,7 @@ import { dailyIncome, dispatch, type Command } from '../src/sim/commands'
 import { cargoAt, knownEnemies, plannedTroops, shipsAt, type Flight, type Side } from '../src/sim/movement'
 import { controlBlocker, orderBlocker } from '../src/sim/production'
 import { initialState, type GameState } from '../src/sim/state'
+import { reportDetails } from '../src/ui/report'
 
 const start = () => initialState({ version: '0.5.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const
@@ -131,6 +132,48 @@ describe('Transport und getrennte Landung', () => {
     const won = apply(state, close(2))
     blocked(won, run)
     expect(apply(won, wait(1000000))).toBe(won)
+  })
+})
+
+describe('Gefechtsbericht aus dem gespeicherten Ergebnis', () => {
+  it('trennt Trupps an Bord vom Boden und wechselt die Garnison erst nach der Eroberung', () => {
+    const contact = apply(start(), order(1, 'garrison'), run, wait(6000), order(2, 'troop'), wait(4000),
+      begin, preview('helion'), { type: 'setCargo', count: 2 }, send, wait(8000), select('helion'),
+      begin, preview(target), send, wait(12000))
+    expect(reportDetails(contact)).toBeNull()
+    const orbit = apply(contact, resolve(1))
+    expect(reportDetails(orbit)).toEqual({
+      attack: { won: true, losses: 0, survivors: 1 }, defense: { won: false, losses: 1, survivors: 0 },
+      aboard: 2, stationed: 1, garrison: { from: 'chaos', to: 'chaos' },
+    })
+    const captured = apply(orbit, close(1), land(target), resolve(2))
+    const snapshot = structuredClone(captured)
+    expect(reportDetails(captured)).toEqual({
+      attack: { won: true, losses: 1, survivors: 1 }, defense: { won: false, losses: 1, survivors: 0 },
+      aboard: 0, stationed: 1, garrison: { from: 'chaos', to: 'imperium' },
+    })
+    expect(reportDetails(captured)).toEqual(reportDetails(snapshot))
+    expect(captured).toEqual(snapshot)
+  })
+
+  it('zeigt bei Abwehr die Überlebenden der Verteidigung und erfindet keine Garnison auf neutralen Welten', () => {
+    const viaHelion = apply(start(), begin, preview('helion'), load, send, run, wait(8000))
+    expect(reportDetails(apply(viaHelion, land('helion'), resolve(1)))).toMatchObject({
+      aboard: 0, stationed: 1, garrison: null,
+    })
+    const failed = apply(viaHelion, select('helion'), begin, preview(target), send, wait(12000),
+      resolve(1), close(1), land(target), resolve(2))
+    expect(reportDetails(failed)).toEqual({
+      attack: { won: false, losses: 1, survivors: 0 }, defense: { won: true, losses: 0, survivors: 1 },
+      aboard: 0, stationed: 1, garrison: { from: 'chaos', to: 'chaos' },
+    })
+  })
+
+  it('zeigt die Übernahme einer leeren Garnison durch das Chaos auch bei einer Niederlage', () => {
+    const orbit = apply(start(), order(1, 'garrison'), begin, preview('helion'), load, send, run, wait(100000), resolve(1))
+    expect(reportDetails(orbit)).toMatchObject({ aboard: 1, stationed: 0, garrison: { from: 'imperium', to: 'imperium' } })
+    const fallen = apply(orbit, close(1), run, wait(10000), resolve(2))
+    expect(reportDetails(fallen)).toMatchObject({ aboard: 0, stationed: 1, garrison: { from: 'imperium', to: 'chaos' } })
   })
 })
 

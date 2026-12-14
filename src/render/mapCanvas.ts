@@ -83,6 +83,12 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     camera.reset()
   }
 
+  function focus(id: PlanetId) {
+    const { x, y } = projection().location(id)
+    camera.zoomBy(1.5 / camera.zoom)
+    camera.focus(x, y)
+  }
+
   function projection() {
     const width = canvas.clientWidth
     const height = canvas.clientHeight
@@ -216,15 +222,17 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     },
     zoomBy: (factor: number) => camera.zoomBy(factor),
     reset,
+    focusSelection() {
+      reset()
+      focus(model.selected)
+    },
     highlight() {
       const active = !highlighted
       reset()
       if (!active) return
       highlighted = true
       events.highlight(true)
-      const { x, y } = projection().location(objective)
-      camera.zoomBy(1.5)
-      camera.focus(x, y)
+      focus(objective)
     },
     dispose() {
       cancelAnimationFrame(frame)

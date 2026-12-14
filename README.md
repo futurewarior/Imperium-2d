@@ -10,6 +10,10 @@ Unter „Info & Routen“ lassen sich alle acht Welten in Großansicht durchblä
 
 Unter „Flotten“ stehen alle laufenden Flüge mit Flugnummer, Fraktion, Start, Ziel, Ladung und Restzeit beim gewählten Tempo. Tippe auf einen Flug, um seinen Zielplaneten zu inspizieren. Beim Verlegen zeigt die Vorschau Orbitkontrolle, Bodenbesitz und bekannte Gegner getrennt. Zum Vergleich in Pause von Asterion einen Trupp nach Helion mitnehmen und von Karth ohne Trupp nach Lyra starten. Bei 2× halbiert sich die angezeigte Zeit. Erst „Fortsetzen“ bewegt die Schiffe.
 
+Im Gefechtsbericht kennzeichnet „Sieg“ die siegreiche Seite. Beide Spalten zeigen die verbliebenen Einheiten und Verluste. Darunter stehen die aktuellen Truppenzahlen im Orbit und am Boden. Eine fertige Garnison wechselt erst nach einer erfolgreichen Landung den Besitzer. Der Bericht lässt sich auch aus Spielständen im Format v3 öffnen.
+
+Öffne „Meldungen“ und tippe auf einen Eintrag. Die Karte zentriert den betroffenen Planeten bei 150 % Zoom. Bei einem Abflug ist das der Zielplanet. Die Spielzeit behält ihren bisherigen Status. Während einer offenen Verlegung kannst du das Log lesen. Bestätige die Route oder brich sie ab, um wieder Planeten aus dem Log auszuwählen.
+
 ## Grafiken und Medien
 
 | Ort | Inhalt | Im Spiel |

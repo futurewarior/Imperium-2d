@@ -73,6 +73,12 @@ function inspect(id: PlanetId) {
 
 const ui = hud(state, {
   select: inspect,
+  locate(id) {
+    ui.collapse()
+    inspect(id)
+    // An encounter can interrupt selection during the elapsed-time update.
+    if (!state.battle && !state.plan && state.selected === id) map.focusSelection()
+  },
   pause: () => update({ type: 'pause', paused: !state.paused }),
   speed: speed => update({ type: 'speed', speed }),
   debit: () => update({ type: 'debit', id: state.lastDebitId + 1 }),

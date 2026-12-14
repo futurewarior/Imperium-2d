@@ -18,12 +18,25 @@
 #log-dialog, #campaign-result { --pad: clamp(14px, 4vw, 22px); overscroll-behavior: contain; scrollbar-width: thin }
 #log-dialog .panel-top { position: sticky; top: 0; background: #152130 }
 #log-info { margin: 16px var(--pad) 4px; font-size: 10px }
+#log-hint { margin: 0 var(--pad) 10px; font-size: 13px; color: #b8cbdc }
 #log-empty { margin: 14px var(--pad) 24px; color: #ccdae8 }
 #log-list { padding: 0 var(--pad); margin: 0; list-style: none }
-#log-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 12px 0 }
-#log-list li + li { border-top: 1px solid var(--line) }
-#log-list li > span:last-of-type { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
-#log-list strong { grid-column: 1 / -1; font-weight: 500; font-size: 15px }
+#log-list li { border-top: 1px solid var(--line) }
+#log-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  width: 100%;
+  min-height: 60px;
+  text-align: left;
+  gap: 4px 10px;
+  padding: 12px 3px;
+  scroll-margin-top: 58px;
+}
+#log-list button:disabled { grid-template-columns: 1fr auto; opacity: 1 }
+#log-list button > svg { grid-area: 1 / 3 / 3 / 4; width: 20px; color: var(--gold) }
+#log-list .log-time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+#log-list strong { grid-column: 1 / 3; font-weight: 500; font-size: 15px; overflow-wrap: anywhere }
+#log-list button:enabled:active { background: #254354 }
 #campaign-result { text-align: center }
 .result-banner { position: relative; padding-top: clamp(102px, 23vh, 180px); isolation: isolate; overflow: hidden }
 #result-art { position: absolute; z-index: -2; top: -12%; left: 0; width: 100%; height: 100%; object-fit: cover }
@@ -36,7 +49,7 @@
 #result-map { border: 1px solid var(--trim); color: var(--gold); font-size: 14px }
 #result-new { padding-inline: 5px }
 @media (hover: hover) {
-  #log-open:hover, #focus-target:hover, #result-map:hover { background: #ffc57414 }
+  #log-open:hover, #focus-target:hover, #result-map:hover, #log-list button:enabled:hover { background: #ffc57414 }
 }
 @media (max-height: 450px) {
   .result-banner { padding-top: 25px }

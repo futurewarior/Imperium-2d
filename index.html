@@ -61,7 +61,7 @@
     <section class="atlas" aria-label="Sternenkarte">
       <canvas id="map" aria-label="Interaktive Sternenkarte. Planeten lassen sich auch über die Planetenansicht auswählen."></canvas>
       <canvas id="flight-layer" aria-hidden="true"></canvas>
-      <div class="map-heading">
+      <div class="map-heading" id="sector-heading">
         <div class="kicker"><i></i>Subsektor</div>
         <h2>Vespera</h2>
       </div>
@@ -246,6 +246,7 @@
       <button class="square" type="button" data-icon="close" id="log-close" aria-label="Meldungen schließen"></button>
     </div>
     <p id="log-info" class="kicker"></p>
+    <p id="log-hint" hidden></p>
     <ol id="log-list"></ol>
     <p id="log-empty">Noch keine Meldungen. Hier erscheinen Bauabschlüsse, Flottenbewegungen und Gefechte mit Ort und Zeitpunkt.</p>
   </dialog>
@@ -277,8 +278,12 @@
       </div>
       <p id="battle-text" aria-live="polite"></p>
       <dl class="control-summary">
-        <div><dt>Orbit</dt><dd id="battle-orbit"></dd></div>
-        <div><dt>Boden</dt><dd id="battle-ground"></dd></div>
+        <div><dt>Orbit</dt><dd id="battle-orbit"></dd><dd id="report-aboard" hidden></dd></div>
+        <div><dt>Boden</dt><dd id="battle-ground"></dd><dd id="report-stationed" hidden></dd></div>
+        <div id="report-garrison" hidden>
+          <dt><i data-icon="garrison"></i>Garnison</dt>
+          <dd id="garrison-control"></dd>
+        </div>
       </dl>
     </div>
     <div class="battle-footer">

@@ -1,0 +1,30 @@
+import type { Faction } from '../data/sector'
+import { cargoAt, opponent } from '../sim/orbit'
+import type { GameState } from '../sim/state'
+
+// A saved report already contains the result. Never replay combat to display it.
+export function reportDetails(state: GameState) {
+  const battle = state.battle
+  if (!battle?.report) return null
+  const { planet, kind, attacker, defender, report } = battle
+  const site = state.production[planet]
+  const owner = state.owners[planet]
+  // Landing battles leave the attacking fleet in orbit even on defeat.
+  const orbit = kind === 'ground' || report.winner === attacker ? attacker : opponent(attacker)
+  function balance(side: Faction, losses: number) {
+    const won = report.winner === side
+    return { won, losses, survivors: won ? report.survivors : 0 }
+  }
+  return {
+    attack: balance(attacker, report.attackerLosses),
+    defense: balance(defender, report.defenderLosses),
+    aboard: cargoAt(state, planet, orbit),
+    stationed: site.units.troop,
+    // Only the ground defender represents the previous owner of a completed garrison.
+    garrison: site.buildings.includes('garrison')
+      ? { from: kind === 'ground' ? defender : owner, to: owner }
+      : null,
+  }
+}
+
+export type ReportDetails = NonNullable<ReturnType<typeof reportDetails>>

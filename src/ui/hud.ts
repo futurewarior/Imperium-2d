@@ -19,6 +19,7 @@ import { panelViews } from './panelViews'
 
 interface Controls {
   select: (id: PlanetId) => void
+  locate: (id: PlanetId) => void
   pause: () => void
   debit: () => void
   order: (product: ProductId) => void
@@ -37,8 +38,9 @@ export function hud(initial: GameState, controls: Controls) {
   const views = panelViews()
   const fleet = fleetPanel(controls.move, controls.select, production.notice)
   const battle = battlePanel(controls.battle)
-  const campaign = campaignPanel(controls.restart)
+  const campaign = campaignPanel(controls.restart, controls.locate)
   const focus = byId('focus-target')
+  const heading = byId('sector-heading')
   let selected = initial.selected
   const panel = byId('inspector')
   const details = byId('details')
@@ -203,6 +205,8 @@ export function hud(initial: GameState, controls: Controls) {
     collapse: () => expand(false),
     highlight: (active: boolean) => focus.setAttribute('aria-pressed', String(active)),
     scale(zoom: number) {
+      // The overview heading would cover planet names on the zoomed map.
+      heading.hidden = zoom > 1
       byId('scale').textContent = Math.round(100 * zoom) + ' %'
       zoomIn.disabled = zoom >= 2.4
       zoomOut.disabled = zoom <= 0.8
