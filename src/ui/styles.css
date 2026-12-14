@@ -95,7 +95,39 @@ h1 span { font-size: .73em; letter-spacing: 1px }
 .mission .kicker { font-size: 10px; margin-bottom: 4px }
 .mission b { color: var(--paper); font-weight: 600 }
 .mission i { color: #9c8052; font-style: normal; font-size: 8px; margin: 0 12px; vertical-align: 2px }
-.actions { gap: 16px }
+.resources, .reserve, .amount, .date, .speeds { display: flex; align-items: center }
+.resources {
+  gap: 24px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.reserve { gap: 12px }
+.reserve svg { width: 25px; height: 25px; color: var(--gold) }
+.reserve .kicker { font-size: 10px; letter-spacing: 1.65px }
+.amount { align-items: baseline; gap: 10px; margin-top: 3px; line-height: 1.2 }
+#requisition { font-size: 19px; font-weight: 600 }
+#income { color: #87dbb2; font-size: 13px }
+.cycle { min-width: 133px; padding-left: 24px; border-left: 1px solid var(--trim) }
+.date { justify-content: space-between; gap: 10px; line-height: 1.2 }
+#day { font-size: 15px; font-weight: 600 }
+#ticks { font-size: 12px; color: var(--muted) }
+#progress { display: flex; gap: 3px; height: 5px; margin-top: 9px }
+#progress i { flex: 1; background: #39495b }
+#progress .complete { background: var(--gold); box-shadow: 0 0 6px #ebbf6933 }
+.actions { gap: 12px }
+.speeds button {
+  font-size: 16px;
+  color: #bdc9d6;
+  background: #101923;
+  border: 1px solid #485565;
+  font-variant-numeric: tabular-nums;
+}
+.speeds button[aria-pressed="true"] {
+  border-color: #e4ba74;
+  color: #ffdd9c;
+  background: linear-gradient(165deg, #423723, #292521);
+  box-shadow: inset 0 -2px 0 #e4ba74;
+}
 #clock { gap: 10px; font-size: 11px; letter-spacing: 1.5px; margin-right: 3px }
 #clock i { width: 7px; height: 7px; background: currentColor; border-radius: 50%; box-shadow: 0 0 9px currentColor }
 #clock.running { color: #80dfb2 }
@@ -278,8 +310,23 @@ dialog h2 { font: 24px var(--serif) }
 .guide { padding: var(--pad) }
 .guide p { margin: 10px 0 18px }
 .guide .brass { width: 100% }
+.booking {
+  border-block: 1px solid var(--line);
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.booking summary { line-height: 44px; cursor: pointer; color: var(--paper) }
+.booking p { margin: 0 0 9px }
+#booking-balance { font-variant-numeric: tabular-nums; color: var(--paper) }
+#debit { width: 100%; margin-top: 10px; border: 1px solid var(--trim); color: var(--gold) }
+#receipt, #booking-limit { display: block; margin-top: 8px; line-height: 1.4 }
+#receipt { color: #98e2bf }
+#booking-limit { color: #ffab8b }
+.booking[open] { padding-bottom: 12px }
+#receipt:empty, #booking-limit:empty { display: none }
 @media (hover: hover) {
-  .square:enabled:hover, .connection:hover, #menu:hover { background-color: #314359; color: var(--gold) }
+  .square:enabled:hover, .connection:hover, .speeds button[aria-pressed="false"]:hover, #debit:enabled:hover, #menu:hover { background-color: #314359; color: var(--gold) }
   .brass:hover { filter: brightness(1.1) }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,9 +1,30 @@
-@media (max-width: 1110px) {
+@media (max-width: 1350px) {
+  .command { padding: 0 18px; gap: 12px }
+  .resources { gap: 17px }
+  .cycle { min-width: 116px; padding-left: 17px }
+  .actions { gap: 9px }
+  .mission { gap: 10px }
+  .mission svg { width: 23px }
+  .mission i { margin: 0 7px }
+  .crest { width: 50px }
+  .brand { gap: 10px }
+  h1 { font-size: 20px; letter-spacing: 2px }
+  #pause { min-width: 44px; width: 44px; padding: 0; gap: 0 }
+  #pause-title { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  #pause-icon svg { width: 23px; height: 23px }
+}
+@media (max-width: 1150px) {
   .command { padding: 0 16px; height: 68px }
   .crest { width: 46px }
-  .brand, .actions, .mission { gap: 10px }
   h1 { font-size: 19px; letter-spacing: 2px }
-  #pause { min-width: 124px; padding: 0 12px }
+  #clock { font-size: 10px; letter-spacing: .9px; gap: 6px }
+  .mission { font-size: 13px }
+  .mission svg, .reserve svg { display: none }
+  .resources { gap: 13px }
+  .cycle { min-width: 110px; padding-left: 13px }
+  .brand { gap: 6px }
+  .command { gap: 8px }
+  .actions { gap: 7px }
   .legend { left: 20px; font-size: 12px; gap: 14px }
   .warp { display: none !important }
   .map-heading { left: 23px; top: 22px }
@@ -20,17 +41,7 @@
   #routes { margin-top: 5px }
   .connection { min-height: 48px }
 }
-@media (max-width: 900px), (max-width: 950px) and (max-height: 510px) {
-  .command { padding: 0 13px; gap: 6px; height: 61px }
-  .mission { font-size: 13px }
-  .mission svg { width: 23px }
-  .mission i { margin: 0 6px }
-  .brand, .mission { gap: 7px }
-  .actions { gap: 8px }
-  #clock { font-size: 10px; letter-spacing: .9px; gap: 6px }
-  #pause { min-width: 44px; width: 44px; padding: 0; gap: 0 }
-  #pause-title { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
-  #pause-icon svg { width: 23px; height: 23px }
+@media (max-width: 900px), (max-width: 960px) and (max-height: 510px) {
   #inspector {
     --pad: 20px;
     position: absolute;
@@ -68,33 +79,42 @@
   .connection { min-height: 50px }
   #routes { margin-top: 7px }
 }
-@media (max-width: 680px) {
+@media (max-width: 1000px) {
   .command {
     display: grid;
-    padding: 0;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 61px 36px;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "brand actions" "mission resources";
+    grid-template-rows: 54px 43px;
     height: 98px;
-    gap: 0;
+    padding: 0 13px;
+    column-gap: 8px;
+    row-gap: 0;
   }
-  .brand { margin-left: 12px; gap: 8px }
+  .brand { grid-area: brand }
+  .mission { grid-area: mission; gap: 7px; height: 100%; border-top: 1px solid var(--line) }
+  .mission .kicker { display: none }
+  .mission svg, .reserve svg { display: block; width: 19px; height: 19px }
+  .mission i { margin: 0 7px }
+  .resources {
+    grid-area: resources;
+    height: 100%;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+  }
+  .reserve { gap: 8px }
+  .reserve .kicker { font-size: 9px; letter-spacing: 1.2px }
+  .amount { gap: 8px; margin-top: 1px }
+  #requisition { font-size: 16px }
+  #income { font-size: 12px }
+  #day { font-size: 14px }
+  #progress { margin-top: 6px }
+  .actions { grid-area: actions; justify-content: end }
+}
+@media (max-width: 680px) {
+  .brand { gap: 8px }
   .crest { width: 40px; height: 40px }
   h1 { font-size: 17px; letter-spacing: 1.6px }
   #version { font-size: 10px; letter-spacing: .6px; margin-top: 4px }
-  .mission {
-    grid-area: 2/1/3/3;
-    width: 100%;
-    height: 36px;
-    border-top: 1px solid var(--line);
-    background-color: #101923;
-    justify-content: center;
-    gap: 9px;
-    font-size: 13px;
-  }
-  .mission i { margin: 0 10px }
-  .mission svg { width: 17px; height: 17px }
-  .mission .kicker { display: none }
-  .actions { margin-right: 9px; gap: 7px }
   .map-heading { left: 17px; top: 17px }
   .map-heading h2 { font-size: 20px; letter-spacing: 2px; margin-top: 3px }
   .map-heading .kicker { font-size: 9px; gap: 6px }
@@ -103,16 +123,43 @@
   .camera-controls { bottom: 12px; right: 12px; gap: 8px }
   #scale { width: 48px; font-size: 12px }
 }
+@media (max-width: 549px) {
+  .command {
+    grid-template-columns: minmax(0, 1fr) max-content 44px 44px;
+    grid-template-areas: "brand status pause menu" "resources resources speeds speeds" "mission mission mission mission";
+    grid-template-rows: 55px 51px 31px;
+    height: 138px;
+    column-gap: 7px;
+    padding: 0 10px;
+  }
+  .actions { display: contents }
+  #clock { grid-area: status; margin: 0 }
+  #pause { grid-area: pause }
+  #menu { grid-area: menu }
+  .speeds { grid-area: speeds; justify-content: end }
+  .speeds button { flex: 1 }
+  .resources { padding-right: 7px; gap: 10px }
+  .reserve svg { display: none }
+  .cycle { flex: 1; min-width: 77px; max-width: 124px; padding-left: 10px }
+  .date { gap: 5px }
+  .mission { justify-content: center; font-size: 12px }
+  .mission svg { width: 16px; height: 16px }
+  .mission i { margin: 0 10px }
+  #progress { gap: 2px }
+}
 @media (max-width: 370px) {
+  .command { column-gap: 4px; padding-inline: 6px }
   .crest { width: 33px }
-  .brand { margin-left: 7px; gap: 3px }
+  .brand { gap: 3px }
   h1 { font-size: 15px; letter-spacing: 1px }
-  .actions { gap: 4px; margin-right: 6px }
   #clock { font-size: 9px; letter-spacing: .5px }
   #version { font-size: 9px }
+  .resources, .amount { gap: 6px }
+  #income, #ticks { font-size: 11px }
+  .cycle { padding-left: 6px }
 }
-@media (max-height: 510px) and (max-width: 950px) and (orientation: landscape) {
-  .command { height: 52px }
+@media (max-height: 510px) and (min-width: 550px) and (max-width: 960px) and (orientation: landscape) {
+  .command { grid-template-rows: 48px 39px; height: 88px }
   .atlas { margin-bottom: 57px }
   #fold { height: 56px }
   #mini { width: 60px; height: 40px }
@@ -124,12 +171,4 @@
   .camera-controls { right: 6px; bottom: 6px }
   #scale { display: none }
   .connection { font-size: 16px; min-height: 44px }
-}
-@media (max-height: 510px) and (max-width: 680px) and (orientation: landscape) {
-  .command { display: flex; padding: 0 4px }
-  .brand { margin: 0 }
-  .crest, .mission svg, #clock i { display: none }
-  .mission { width: auto; height: auto; border: 0; background: transparent; font-size: 11px }
-  .mission i { margin: 0 5px }
-  .actions { margin-right: 0 }
 }

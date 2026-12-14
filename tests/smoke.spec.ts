@@ -14,7 +14,7 @@ async function pointOn(page: Page, name: string) {
 
 async function checkLayout(page: Page) {
   const metrics = await page.evaluate(() => {
-    const tooSmall = [...document.querySelectorAll('button')].filter(button => {
+    const tooSmall = [...document.querySelectorAll('button, summary')].filter(button => {
       const { width, height } = button.getBoundingClientRect()
       return width > 0 && height > 0 && (width < 44 || height < 44)
     })
@@ -36,7 +36,8 @@ async function pinch(page: Page, anchor: { x: number; y: number }) {
   await cdp.detach()
 }
 
-test('Eine leere Umgebung reicht für die Karte und alle Bedienelemente', async ({ page, context, isMobile }) => {
+async function openOffline(page: Page, exercise: () => Promise<void>) {
+  const context = page.context()
   const dir = await mkdtemp(join(tmpdir(), 'imperium-'))
   const offline = join(dir, 'imperium-2d.html')
   const url = pathToFileURL(offline).href
@@ -54,6 +55,16 @@ test('Eine leere Umgebung reicht für die Karte und alle Bedienelemente', async 
     expect(await readdir(dir)).toEqual(['imperium-2d.html'])
     await context.setOffline(true)
     await page.goto(url)
+    await exercise()
+    expect(errors).toEqual([])
+    expect(unexpected).toEqual([])
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+
+test('Eine leere Umgebung reicht für die Karte und alle Bedienelemente', async ({ page, isMobile }) => {
+  await openOffline(page, async () => {
     await expect(page.locator('#version')).toContainText('v' + manifest.version)
     await expect(page.locator('#version')).toHaveText(/ · [a-f0-9]{7}$/)
     if (process.env.GITHUB_SHA) await expect(page.locator('#version')).toContainText(process.env.GITHUB_SHA.slice(0, 7))
@@ -137,9 +148,76 @@ test('Eine leere Umgebung reicht für die Karte und alle Bedienelemente', async 
         await page.locator('#fold').tap()
       }
     }
-    expect(errors).toEqual([])
-    expect(unexpected).toEqual([])
-  } finally {
-    await rm(dir, { recursive: true, force: true })
+  })
+})
+
+test('Die Leiste zeigt Pausen, Buchungen und Tageswechsel bei beiden Tempi exakt an', async ({ page, isMobile }) => {
+  const origin = new Date('2026-01-01T00:00:00Z')
+  await page.clock.install({ time: origin })
+  await page.clock.pauseAt(new Date(origin.getTime() + 10000))
+  const press = async (selector: string) => {
+    const control = page.locator(selector)
+    if (isMobile) await control.tap()
+    else await control.click()
   }
+  async function check(day: number, ticks: number, balance: number) {
+    await expect(page.locator('#day')).toHaveText('Tag ' + day)
+    await expect(page.locator('#ticks')).toHaveText(ticks + '/10')
+    await expect(page.locator('#progress')).toHaveAttribute('aria-valuenow', String(ticks))
+    await expect(page.locator('#progress .complete')).toHaveCount(ticks)
+    await expect(page.locator('#requisition')).toHaveText(String(balance))
+  }
+
+  await openOffline(page, async () => {
+    await page.clock.runFor(32)
+    await check(1, 0, 100)
+    await expect(page.locator('#income')).toHaveText('+10 / Tag')
+    await expect(page.locator('#normal')).toHaveAttribute('aria-pressed', 'true')
+    await press('#menu')
+    await press('.booking summary')
+    await checkLayout(page)
+    await press('#debit')
+    await expect(page.locator('#receipt')).toContainText('10 Requisition sofort abgezogen')
+    await expect(page.locator('#booking-balance')).toHaveText('Pausiert · 90 verfügbar')
+    await check(1, 0, 90)
+    await press('#close')
+    await page.clock.fastForward(30000)
+    await check(1, 0, 90)
+
+    await press('#pause')
+    await page.clock.runFor(999)
+    await check(1, 0, 90)
+    await page.clock.runFor(1)
+    await check(1, 1, 90)
+    await page.clock.runFor(8750)
+    await press('#pause')
+    await press('#fast')
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+    await expect(page.locator('#fast')).toHaveAttribute('aria-pressed', 'true')
+    await page.clock.fastForward(60000)
+    await check(1, 9, 90)
+
+    // The remaining 250 simulation milliseconds now take 125 real milliseconds.
+    await press('#pause')
+    await page.clock.runFor(124)
+    await check(1, 9, 90)
+    await page.clock.runFor(1)
+    await check(2, 0, 100)
+    await page.clock.runFor(4999)
+    await check(2, 9, 100)
+    await page.clock.runFor(1)
+    await check(3, 0, 110)
+    await page.clock.fastForward(15000)
+    await check(6, 0, 140)
+    await press('#normal')
+    await page.clock.runFor(10000)
+    await check(7, 0, 150)
+    // A speed change must settle the first 250 ms at the previous rate.
+    await page.clock.runFor(250)
+    await press('#fast')
+    await page.clock.runFor(374)
+    await check(7, 0, 150)
+    await page.clock.runFor(1)
+    await check(7, 1, 150)
+  })
 })

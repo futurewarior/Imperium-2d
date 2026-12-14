@@ -1,11 +1,16 @@
 import { factions, neighbours, planetIds, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
-import type { GameState } from '../sim/state'
+import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
+import { dayOf, tickOfDay, TICK_MS, TICKS_PER_DAY } from '../sim/clock'
+import { debitBlocker } from '../sim/commands'
+import type { GameState, Speed } from '../sim/state'
 import { icon, mountIcons } from './icons'
 
 interface Controls {
   select: (id: PlanetId) => void
   pause: () => void
+  debit: () => void
+  speed: (speed: Speed) => void
   reset: () => void
   zoomBy: (factor: number) => void
 }
@@ -42,6 +47,13 @@ export function hud(initial: GameState, controls: Controls) {
   byId('previous').onclick = () => browse(-1)
   byId('next').onclick = () => browse(1)
   byId('pause').onclick = controls.pause
+  byId('normal').onclick = () => controls.speed(1)
+  byId('fast').onclick = () => controls.speed(2)
+  const debit = byId<HTMLButtonElement>('debit')
+  debit.textContent = DEBIT_COST + ' Requisition abbuchen'
+  debit.onclick = controls.debit
+  const receipt = (message: string) => { byId('receipt').textContent = message }
+  dialog.onclose = () => receipt('')
   byId('reset').onclick = controls.reset
   zoomIn.onclick = () => controls.zoomBy(1.2)
   zoomOut.onclick = () => controls.zoomBy(1 / 1.2)
@@ -95,17 +107,49 @@ export function hud(initial: GameState, controls: Controls) {
     expand(panel.classList.contains('open'))
   }
 
-  function showPause(paused: boolean): void {
-    byId('clock').classList.toggle('running', !paused)
-    byId('status').textContent = paused ? 'Pausiert' : 'Läuft'
-    byId('pause-title').textContent = paused ? 'Fortsetzen' : 'Pause'
-    byId('pause-icon').replaceChildren(icon(paused ? 'play' : 'pause'))
+  const progress = byId('progress')
+  const segments = Array.from({ length: TICKS_PER_DAY }, () => document.createElement('i'))
+  progress.replaceChildren(...segments)
+  progress.setAttribute('aria-valuemax', String(TICKS_PER_DAY))
+  byId('income').textContent = '+' + DAILY_INCOME + ' / Tag'
+  const daySeconds = TICKS_PER_DAY * TICK_MS / 1000
+  byId('economy-help').textContent = 'Alle ' + TICKS_PER_DAY + ' Ticks bringt Asterion ' + DAILY_INCOME
+    + ' Requisition ein. Ein Spieltag dauert bei 1× ' + daySeconds + ' Sekunden, bei 2× ' + daySeconds / 2
+    + ' Sekunden. Während der Pause stehen Zeit und Einkommen still. Du kannst weiterhin Befehle geben.'
+
+  function showEconomy(state: GameState, previous?: GameState): void {
+    const { paused, speed, ticks, requisition } = state
+    if (paused !== previous?.paused) {
+      byId('clock').classList.toggle('running', !paused)
+      byId('status').textContent = paused ? 'Pausiert' : 'Läuft'
+      byId('pause-title').textContent = paused ? 'Fortsetzen' : 'Pause'
+      byId('pause-icon').replaceChildren(icon(paused ? 'play' : 'pause'))
+    }
+    if (speed !== previous?.speed) {
+      byId('normal').setAttribute('aria-pressed', String(speed === 1))
+      byId('fast').setAttribute('aria-pressed', String(speed === 2))
+    }
+    if (ticks !== previous?.ticks) {
+      const completed = tickOfDay(ticks)
+      byId('day').textContent = 'Tag ' + dayOf(ticks)
+      byId('ticks').textContent = completed + '/' + TICKS_PER_DAY
+      progress.setAttribute('aria-valuenow', String(completed))
+      progress.setAttribute('aria-valuetext', completed + ' von ' + TICKS_PER_DAY + ' Ticks')
+      segments.forEach((segment, i) => segment.classList.toggle('complete', i < completed))
+    }
+    if (requisition !== previous?.requisition || paused !== previous?.paused) {
+      byId('requisition').textContent = requisition.toLocaleString('de-AT')
+      byId('booking-balance').textContent = (paused ? 'Pausiert' : 'Läuft') + ' · ' + requisition + ' verfügbar'
+      const blocker = debitBlocker(state)
+      debit.disabled = blocker !== null
+      byId('booking-limit').textContent = blocker ?? ''
+    }
   }
 
   showPlanet(initial.selected)
-  showPause(initial.paused)
+  showEconomy(initial)
   return {
-    showPause, showPlanet,
+    showEconomy, showPlanet, receipt,
     collapse: () => expand(false),
     scale(zoom: number) {
       byId('scale').textContent = Math.round(100 * zoom) + ' %'

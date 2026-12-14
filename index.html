@@ -26,9 +26,26 @@
         <div class="mission-copy">Halte <b>Asterion</b><i>◆</i>Erobere <b>Varkos</b></div>
       </div>
     </div>
+    <div class="resources">
+      <div class="reserve">
+        <span data-icon="requisition"></span>
+        <div>
+          <div class="kicker" id="reserve-label">Requisition</div>
+          <div class="amount"><strong id="requisition" aria-labelledby="reserve-label"></strong><span id="income"></span></div>
+        </div>
+      </div>
+      <div class="cycle">
+        <div class="date"><span id="day"></span><span id="ticks"></span></div>
+        <div id="progress" role="progressbar" aria-label="Spieltag" aria-valuemin="0"></div>
+      </div>
+    </div>
     <div class="actions">
       <div id="clock" role="status"><i></i><span id="status">Pausiert</span></div>
       <button id="pause" class="brass" type="button"><span id="pause-icon"></span><span id="pause-title">Fortsetzen</span></button>
+      <div class="speeds" role="group" aria-label="Spieltempo">
+        <button type="button" id="normal" aria-label="Einfaches Tempo" title="Einfaches Tempo">1×</button>
+        <button type="button" id="fast" aria-label="Doppeltes Tempo" title="Doppeltes Tempo">2×</button>
+      </div>
       <button type="button" class="square" id="menu" aria-label="Spielmenü öffnen" title="Spielmenü" data-icon="menu"></button>
     </div>
   </header>
@@ -98,8 +115,16 @@
       <h3 class="kicker">Sternenkarte</h3>
       <p>Wähle einen Planeten auf der Karte oder in der Liste der Warp-Routen. Die Auswahl zeigt nur Informationen an.</p>
       <p>Ziehe die Karte zum Verschieben. Zoome mit zwei Fingern, dem Mausrad oder den Tasten + und −.</p>
-      <h3 class="kicker">Kartenvorschau</h3>
-      <p>Pause und Fortsetzen schalten den Spielstatus um. Wirtschaft, Bewegung und Gefechte folgen in späteren Versionen.</p>
+      <h3 class="kicker">Zeit und Requisition</h3>
+      <p id="economy-help"></p>
+      <details class="booking">
+        <summary>Testbuchung</summary>
+        <p>Die Kosten werden auch während der Pause sofort abgezogen. Diese Testbuchung löst keinen Bauauftrag aus.</p>
+        <div id="booking-balance"></div>
+        <button type="button" id="debit" aria-describedby="booking-limit"></button>
+        <div id="booking-limit"></div>
+        <output id="receipt"></output>
+      </details>
       <button class="brass" id="fit" type="button"><span data-icon="frame"></span>Karte einpassen</button>
     </div>
   </dialog>

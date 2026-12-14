@@ -1,6 +1,7 @@
 import { emblems } from '../render/marks'
 
 const paths = {
+  requisition: 'M12 2 22 7 12 12 2 7ZM2 12 12 17 22 12M2 17 12 22 22 17',
   left: 'M15 5 8 12 15 19',
   right: 'M9 5 16 12 9 19',
   up: 'M5 15 12 8 19 15',
