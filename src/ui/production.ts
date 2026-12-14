@@ -1,5 +1,6 @@
 import { productIds, products, starting, type ProductId } from '../data/production'
 import { planetIds, worlds } from '../data/sector'
+import { outcome } from '../sim/campaign'
 import { controlBlocker, isBuilding, occupiedSlots, orderBlocker, type Site } from '../sim/production'
 import type { GameState } from '../sim/state'
 import { byId } from './dom'
@@ -51,13 +52,13 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
   }
 }
 
-function showQueue(site: Site, paused: boolean) {
+function showQueue(site: Site, state: GameState) {
   const [job, ...waiting] = site.queue
   byId('work').hidden = !job
   if (!job) return
   const product = products[job.product]
   byId('active-job').textContent = product.name
-  byId('work-status').textContent = paused ? 'Wartet auf Fortsetzen' : 'In Arbeit'
+  byId('work-status').textContent = outcome(state) ? 'Kampagne beendet' : state.paused ? 'Wartet auf Fortsetzen' : 'In Arbeit'
   byId('work-ticks').textContent = job.elapsedTicks + '/' + product.ticks
   const bar = byId<HTMLProgressElement>('work-progress')
   bar.max = product.ticks
@@ -112,8 +113,8 @@ export function productionPanel(order: (id: ProductId) => void) {
     if (previous && state.production !== previous.production) reportOrders(state, previous)
     const control = controlBlocker(state, id)
     const lastSite = previous?.selected === id ? previous.production[id] : undefined
-    if (site !== lastSite || previous?.paused !== state.paused) {
-      showQueue(site, state.paused)
+    if (site !== lastSite || previous?.paused !== state.paused || previous.owners !== state.owners) {
+      showQueue(site, state)
       const job = site.queue[0]
       byId('fold-action').textContent = job
         ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + products[job.product].ticks
@@ -123,7 +124,7 @@ export function productionPanel(order: (id: ProductId) => void) {
     // Tick progress alone does not affect the action buttons or inventory.
     if (site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
       && site.units.ship === lastSite.units.ship && site.units.troop === lastSite.units.troop
-      && state.owners[id] === previous.owners[id]) return
+      && state.owners === previous.owners) return
     byId('control-reason').textContent = control ?? ''
     const used = occupiedSlots(site)
     const slots = starting[id].slots

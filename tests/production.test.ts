@@ -32,13 +32,17 @@ function blocked(state: GameState, command: Command, reason: string): void {
 }
 
 describe('Bauplätze und Voraussetzungen', () => {
-  it('initialisiert die vier Standorte mit separaten Beständen und leeren Warteschlangen', () => {
+  it('initialisiert die acht Standorte mit separaten Beständen und leeren Warteschlangen', () => {
     expect(productIds).toEqual(['shipyard', 'garrison', 'ship', 'troop'])
     expect(start().production).toEqual({
       asterion: { buildings: [], units: { ship: 1, troop: 1 }, queue: [] },
       varkos: { buildings: ['garrison'], units: { ship: 1, troop: 1 }, queue: [] },
       helion: { buildings: [], units: { ship: 0, troop: 0 }, queue: [] },
       nivis: { buildings: [], units: { ship: 0, troop: 0 }, queue: [] },
+      karth: { buildings: ['shipyard'], units: { ship: 1, troop: 1 }, queue: [] },
+      lyra: { buildings: [], units: { ship: 0, troop: 0 }, queue: [] },
+      silex: { buildings: [], units: { ship: 0, troop: 0 }, queue: [] },
+      moros: { buildings: ['garrison'], units: { ship: 1, troop: 1 }, queue: [] },
     })
     expect([starting.asterion.slots, starting.varkos.slots, starting.helion.slots, starting.nivis.slots])
       .toEqual([2, 2, 1, 2])

@@ -1,4 +1,4 @@
-import { planetIds, routeBetween, routes, worlds, type PlanetId } from '../data/sector'
+import { planetIds, routeBetween, routes, target as objective, worlds, type PlanetId } from '../data/sector'
 import { shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { Camera } from './camera'
@@ -10,6 +10,20 @@ import { orbitBadge, paintDestination, paintLane, paintStation } from './navigat
 interface MapEvents {
   select: (id: PlanetId) => void
   scale: (zoom: number) => void
+  highlight: (active: boolean) => void
+}
+
+// Keep all eight touch targets separated when a preview leaves only a low strip of map.
+const strip: Record<PlanetId, readonly [number, number]> = {
+  karth: [.23, 0], lyra: [.72, 0],
+  asterion: [.14, .53], helion: [.41, .35], nivis: [.60, .65], varkos: [.87, .47],
+  silex: [.28, 1], moros: [.78, 1],
+}
+
+// Two rows leave room for both the landing order and the list of incoming fleets.
+const rows: Record<PlanetId, readonly [number, number]> = {
+  karth: [0, 0], helion: [1, 0], lyra: [2, 0], varkos: [3, 0],
+  asterion: [0, 1], silex: [1, 1], nivis: [2, 1], moros: [3, 1],
 }
 
 export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, initial: GameState, events: MapEvents) {
@@ -20,6 +34,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
   let model = initial
   const flights = flightLayer(layer, initial, events.select)
   let frame = 0
+  let highlighted = false
   let spots: Spot[] = []
   const listeners = new AbortController()
 
@@ -36,8 +51,13 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
   })
 
   function hit(x: number, y: number): PlanetId | undefined {
-    const world = spots.find(s => Math.hypot(x - s.x, y - s.y) <= Math.max(24, s.radius + 9))
+    const distance = (s: Spot) => Math.hypot(x - s.x, y - s.y)
+    const world = spots.filter(s => (Math.abs(x - s.x) <= 22 && Math.abs(y - s.y) <= 22)
+      || distance(s) <= Math.max(24, s.radius + 9))
+      .sort((a, b) => distance(a) - distance(b))[0]
     if (world) return world.id
+    const label = spots.find(s => s.sideLabel && Math.abs(x - s.x - 51) <= 30 && Math.abs(y - s.y - 9) <= 10)
+    if (label) return label.id
     if (!model.plan) {
       const target = flights.hit(x, y)
       if (target) return target
@@ -56,15 +76,41 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     if (id) events.select(id)
   })
 
-  function location(id: PlanetId) {
+  function reset() {
+    highlighted = false
+    events.highlight(false)
+    camera.reset()
+  }
+
+  function projection() {
     const width = canvas.clientWidth
     const height = canvas.clientHeight
-    const tall = height > width * 1.03
-    const tiny = height < 345
-    const [u, v] = tall ? worlds[id].tall : worlds[id].wide
-    const top = tiny ? 12 : tall ? 38 : 28
-    const bottom = tiny ? 65 : tall ? 78 : 85
-    return { x: u * width, y: top + v * (height - top - bottom) }
+    // On very short maps the camera controls occupy a rail along the right edge.
+    const rail = height < 260
+    const w = rail ? width - (height < 144 ? 102 : 58) : width
+    const flat = height < 170 && w >= 440
+    const short = rail && !flat && w < 475
+    const tall = !rail && (height > w * 1.05 || (w < 475 && height >= w * 0.79))
+    const tiny = width < 610 || height < 505
+    const compact = width < 820 || height < 660
+    const radius = Math.max(10, Math.min(64, w * (tall ? .066 : .053), (height - (rail ? 0 : 68)) * (tall ? .051 : .072)))
+    const top = radius + (rail ? 10 : tiny ? 14 : 23)
+    const bottom = radius + (rail ? 28 : tiny ? 85 : 130)
+    function location(id: PlanetId) {
+      if (flat) {
+        const [column, row] = rows[id]
+        const inset = Math.min(height / 4, 33)
+        return { x: 32 + column * (w / 4), y: row === 0 ? inset : height - inset }
+      }
+      if (short) {
+        const [u, v] = strip[id]
+        return { x: u * w, y: 24 + v * (height - 60) }
+      }
+      const [u, v] = tall ? worlds[id].tall : worlds[id].wide
+      const inset = tall ? 0 : Math.max(0, 51 - .09 * w)
+      return { x: inset + u * (w - inset * 2), y: top + v * (height - top - bottom) }
+    }
+    return { location, radius: short || flat ? Math.min(12, radius) : radius, compact, tiny, flat }
   }
 
   function paintNow(): void {
@@ -80,10 +126,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       canvas.height = Math.round(height * dpr)
     }
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
-    const compact = width < 750 || height < 555
-    const tiny = height < 345 || (width < 560 && height < 462)
-    const tall = height > width * 1.03
-    const radius = Math.max(14, Math.min(72, width * (tall ? 0.086 : 0.064), (height - 75) * (tall ? 0.071 : 0.096)))
+    const { location, radius, compact, tiny, flat } = projection()
     const anchor = camera.project(width / 2, height / 2)
     const margin = 0.08
     ctx.save()
@@ -103,9 +146,10 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       const reachable = !!plan && !!routeBetween(plan.from, id)
       target.dataset.reachable = String(reachable)
       target.dataset.owner = model.owners[id]
+      target.dataset.highlighted = String(highlighted && id === objective)
       target.setAttribute('aria-disabled', String(!!plan && !reachable))
       target.setAttribute('aria-label', worlds[id].name + (reachable ? ' als Reiseziel auswählen' : ' auswählen'))
-      return { id, ...point, radius: r }
+      return { id, ...point, radius: r, small: height < 260 && camera.zoom < 1.25, sideLabel: flat && camera.zoom < 1.25 }
     })
     for (const { from, to } of routes) {
       const a = spots.find(s => s.id === from)!
@@ -118,7 +162,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       }
     }
     for (const s of spots) {
-      paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny)
+      paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny, highlighted && s.id === objective)
       if (plan && routeBetween(plan.from, s.id)) paintDestination(ctx, s, plan.to === s.id)
       const side = shipsAt(model, s.id) > 0 ? 'imperium' : 'chaos'
       const count = shipsAt(model, s.id, side)
@@ -147,22 +191,32 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       const previous = model
       model = state
       if (state.flights.length || previous.flights.length) flights.sync(state, sampledAt)
-      if (state.plan && !previous.plan) {
+      if ((state.plan && !previous.plan) || (highlighted && (state.plan !== previous.plan || state.selected !== previous.selected || state.battle))) {
         // The entire set of legal neighbours should be in view at the start of planning.
-        camera.reset()
+        reset()
       } else if (state.selected !== previous.selected) {
-        const { x, y } = location(state.selected)
+        const { x, y } = projection().location(state.selected)
         const point = camera.project(x, y)
-        const inset = Math.min(88, canvas.clientWidth * 0.15)
+        const inset = 22
         if (point.x < inset || point.x > canvas.clientWidth - inset
-          || point.y < 24 || point.y > canvas.clientHeight - 48) camera.focus(x, y)
+          || point.y < inset || point.y > canvas.clientHeight - inset) camera.focus(x, y)
       }
       if (state.selected !== previous.selected || state.plan !== previous.plan || state.owners !== previous.owners
         || planetIds.some(id => shipsAt(state, id) !== shipsAt(previous, id)
           || shipsAt(state, id, 'chaos') !== shipsAt(previous, id, 'chaos'))) invalidate()
     },
     zoomBy: (factor: number) => camera.zoomBy(factor),
-    reset: () => camera.reset(),
+    reset,
+    highlight() {
+      const active = !highlighted
+      reset()
+      if (!active) return
+      highlighted = true
+      events.highlight(true)
+      const { x, y } = projection().location(objective)
+      camera.zoomBy(1.5)
+      camera.focus(x, y)
+    },
     dispose() {
       cancelAnimationFrame(frame)
       flights.dispose()

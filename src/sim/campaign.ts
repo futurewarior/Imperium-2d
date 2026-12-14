@@ -1,0 +1,29 @@
+import { productIds } from '../data/production'
+import { home, target, type PlanetId } from '../data/sector'
+import type { Side } from './orbit'
+import type { GameState } from './state'
+
+export type Outcome = 'victory' | 'defeat'
+
+// Ownership changes only when a landing resolves. Never trust a second, saved win flag.
+export function outcome(state: GameState): Outcome | null {
+  if (state.owners[home] !== 'imperium') return 'defeat'
+  return state.owners[target] === 'imperium' ? 'victory' : null
+}
+
+export const logLimit = 64
+export const eventKinds = [
+  ...productIds, 'departure', 'arrival', 'contact', 'orbit', 'landing', 'capture', 'repelled', 'victory', 'defeat',
+] as const
+
+export interface CampaignEvent {
+  readonly tick: number
+  readonly kind: typeof eventKinds[number]
+  readonly planet: PlanetId
+  readonly side: Side
+}
+
+export function record(state: GameState, kind: CampaignEvent['kind'], planet: PlanetId, side: Side): GameState {
+  const entry = { tick: state.ticks, kind, planet, side }
+  return { ...state, log: [...state.log.slice(1 - logLimit), entry] }
+}

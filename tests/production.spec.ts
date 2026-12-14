@@ -98,7 +98,7 @@ test('Die Planetenansicht trennt Bestände, Aufträge und fremde Bauplätze', as
       await press('#fold')
     }
     await press('#overview')
-    await expect(page.locator('#routes button')).toHaveCount(2)
+    await expect(page.locator('#routes button')).toHaveCount(4)
     await press('#next')
     await press('#manage')
     await expect(page.locator('#control-reason')).toContainText('Keine imperiale Kontrolle')

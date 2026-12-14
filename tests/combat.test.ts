@@ -128,7 +128,9 @@ describe('Transport und getrennte Landung', () => {
     expect(state.owners[target]).toBe('imperium')
     expect(state.production[target]).toEqual({ buildings: ['garrison'], units: { ship: 1, troop: 1 }, queue: [] })
     expect(knownEnemies(state, target)).toEqual({ ship: 0, troop: 0 })
-    expect(apply(state, close(2), run, wait(1000000)).flights).toEqual([])
+    const won = apply(state, close(2))
+    blocked(won, run)
+    expect(apply(won, wait(1000000))).toBe(won)
   })
 })
 
@@ -195,7 +197,8 @@ describe('Ereigniszeit und Chaos-KI', () => {
     expect(lost.owners[home]).toBe('chaos')
     expect(lost.production[home].queue).toEqual([])
     expect(dailyIncome(lost)).toBe(0)
-    expect(apply(lost, run, wait(120000)).requisition).toBe(lost.requisition)
+    blocked(lost, run)
+    expect(apply(lost, wait(120000))).toBe(lost)
     blocked(lost, order(2, 'shipyard'))
   })
 

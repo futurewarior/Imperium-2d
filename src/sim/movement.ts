@@ -1,5 +1,6 @@
 import { planetIds, routeBetween, type PlanetId } from '../data/sector'
 import { TICK_MS } from './clock'
+import { outcome, record } from './campaign'
 import type { Result } from './commands'
 import { cargoAt, setGround, setOrbit, shipsAt, type Side } from './orbit'
 import type { GameState } from './state'
@@ -38,6 +39,7 @@ export function knownEnemies(state: GameState, planet: PlanetId): { ship: number
 }
 
 export function moveBlocker(state: GameState, planet: PlanetId): string | null {
+  if (outcome(state)) return 'Die Kampagne ist beendet.'
   if (!planetIds.includes(planet)) return 'Unbekannter Planet.'
   if (shipsAt(state, planet) < 1) return 'Keine imperialen Schiffe im Orbit.'
   return null
@@ -99,10 +101,10 @@ export function handleMovement(state: GameState, command: MovementCommand, aiPla
   const departing = setOrbit(state, from, side, shipsAt(state, from, side) - ships, 0)
   return {
     ok: true,
-    state: {
+    state: record({
       ...(plan.loadCargo ? setGround(departing, from, 0) : departing),
       plan: aiPlan ? state.plan : null, flights: [...state.flights, flight], lastFlightId: id,
-    },
+    }, 'departure', to, side),
   }
 }
 

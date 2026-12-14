@@ -40,7 +40,10 @@ function inventory(state: GameState): number {
 describe('Verlegeplanung', () => {
   it('verwendet feste Reisezeiten in beiden Richtungen und keine indirekten Wege', () => {
     expect(Object.fromEntries(routes.map(r => [r.id, r.ticks])))
-      .toEqual({ 'a-h': 8, 'a-n': 10, 'h-n': 6, 'h-v': 12, 'n-v': 8 })
+      .toEqual({
+        'a-h': 8, 'a-n': 10, 'h-n': 6, 'h-v': 12, 'n-v': 8, 'a-k': 6, 'k-h': 7,
+        'k-l': 10, 'l-v': 7, 'a-s': 7, 's-m': 10, 'm-n': 6, 'm-v': 6,
+      })
     for (const route of routes) {
       expect(routeBetween(route.from, route.to)).toBe(route)
       expect(routeBetween(route.to, route.from)).toBe(route)
@@ -128,7 +131,7 @@ describe('Reise und Ankunft', () => {
     expect(back.flights).toEqual([])
     expect(back.visitingShips).toEqual(state.visitingShips)
     expect(back.lastFlightId).toBe(4)
-    expect(inventory(apply(back, wait(30000)))).toBe(1)
+    expect(inventory(apply(back, wait(30000)))).toBe(inventory(state))
   })
 
   it('belässt während der Planung produzierte Schiffe am Start und verarbeitet parallele Flüge', () => {
@@ -140,19 +143,19 @@ describe('Reise und Ankunft', () => {
     expect(shipsAt(first, home)).toBe(1)
     const both = apply(first, wait(500), begin, preview('helion'), send)
     expect(both.flights.map(f => f.id)).toEqual([1, 2])
-    expect(inventory(both)).toBe(2)
+    expect(inventory(both)).toBe(3)
     const partial = apply(both, wait(7500))
     expect(shipsAt(partial, 'helion')).toBe(1)
     expect(partial.flights[0]?.remainingMs).toBe(500)
     const delayed = apply(both, wait(50000))
     expect(delayed).toEqual(apply(partial, wait(42500)))
     expect(shipsAt(delayed, 'helion')).toBe(2)
-    expect(inventory(delayed)).toBe(2)
+    expect(inventory(delayed)).toBe(3)
     const joined = apply(delayed, select('helion'), begin, preview(home), send)
     expect(joined.flights[0]?.ships).toBe(2)
     expect(shipsAt(joined, 'helion')).toBe(0)
     const arrived = apply(joined, build(3, 'ship'), wait(8000))
     expect(shipsAt(arrived, home)).toBe(3)
-    expect(inventory(arrived)).toBe(3)
+    expect(inventory(arrived)).toBe(4)
   })
 })

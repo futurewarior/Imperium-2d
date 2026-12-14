@@ -32,7 +32,7 @@ describe('Sektorkarte', () => {
     expect(worlds[home].faction).toBe('imperium')
     expect(worlds[target].faction).toBe('chaos')
     expect(planetIds.filter(id => worlds[id].capital)).toEqual([home, target])
-    expect(planetIds.filter(id => worlds[id].faction === 'neutral')).toHaveLength(2)
+    expect(planetIds.filter(id => worlds[id].faction === 'neutral')).toHaveLength(4)
   })
 
   it('trennt Inspektion und Pausenstatus, ohne den Ausgangszustand zu ändern', () => {
@@ -46,8 +46,8 @@ describe('Sektorkarte', () => {
     expect(start.selected).toBe(home)
   })
 
-  it('verbindet alle vier Welten durch eindeutige, bidirektionale Routen', () => {
-    expect(planetIds).toHaveLength(4)
+  it('verbindet alle acht Welten durch eindeutige, bidirektionale Routen', () => {
+    expect(planetIds).toHaveLength(8)
     expect(new Set(routes.map(route => route.id)).size).toBe(routes.length)
     const seen = new Set<typeof planetIds[number]>([home])
     for (const id of seen) {

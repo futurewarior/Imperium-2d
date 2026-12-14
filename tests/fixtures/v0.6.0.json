@@ -1,0 +1,104 @@
+{
+  "format": "imperium-2d",
+  "version": 1,
+  "state": {
+    "selected": "asterion",
+    "paused": false,
+    "speed": 2,
+    "production": {
+      "asterion": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": [
+          {
+            "id": 1,
+            "product": "shipyard",
+            "elapsedTicks": 3
+          }
+        ]
+      },
+      "helion": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "nivis": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "varkos": {
+        "buildings": [
+          "garrison"
+        ],
+        "units": {
+          "ship": 1,
+          "troop": 1
+        },
+        "queue": []
+      }
+    },
+    "plan": null,
+    "flights": [
+      {
+        "id": 1,
+        "faction": "imperium",
+        "from": "asterion",
+        "to": "helion",
+        "ships": 1,
+        "troops": 1,
+        "durationMs": 8000,
+        "remainingMs": 4750
+      }
+    ],
+    "lastFlightId": 1,
+    "owners": {
+      "asterion": "imperium",
+      "helion": "neutral",
+      "nivis": "neutral",
+      "varkos": "chaos"
+    },
+    "visitingShips": {
+      "asterion": 0,
+      "helion": 0,
+      "nivis": 0,
+      "varkos": 0
+    },
+    "chaosVisitors": {
+      "asterion": 0,
+      "helion": 0,
+      "nivis": 0,
+      "varkos": 0
+    },
+    "cargo": {
+      "imperium": {
+        "asterion": 0,
+        "helion": 0,
+        "nivis": 0,
+        "varkos": 0
+      },
+      "chaos": {
+        "asterion": 0,
+        "helion": 0,
+        "nivis": 0,
+        "varkos": 0
+      }
+    },
+    "battle": null,
+    "pendingBattles": [],
+    "lastBattleId": 0,
+    "ticks": 3,
+    "remainderMs": 250,
+    "requisition": 60,
+    "lastDebitId": 1
+  }
+}

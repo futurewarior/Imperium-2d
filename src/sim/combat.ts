@@ -2,6 +2,7 @@ import { planetIds, type Faction, type PlanetId } from '../data/sector'
 import type { Result } from './commands'
 import { cargoAt, opponent, setGround, setOrbit, shipsAt, unload, type Side } from './orbit'
 import type { GameState } from './state'
+import { outcome, record } from './campaign'
 
 interface Report {
   readonly winner: Faction
@@ -28,6 +29,7 @@ export type BattleCommand =
   | { type: 'closeBattle', id: number }
 
 export function landingBlocker(state: GameState, planet: PlanetId, side: Side = 'imperium'): string | null {
+  if (outcome(state)) return 'Die Kampagne ist beendet.'
   if (!planetIds.includes(planet)) return 'Unbekannter Planet.'
   if (state.battle) return 'Zuerst das laufende Gefecht abschließen.'
   if (state.plan && side === 'imperium') return 'Zuerst die Verlegung abschließen.'
@@ -120,7 +122,9 @@ function resolve(state: GameState, battle: Battle): GameState {
     next = setOrbit(state, planet, attacker, shipsAt(state, planet, attacker), 0)
     next = setGround(next, planet, survivors)
   }
-  return { ...next, battle: { ...battle, report: { ...outcome, cargoLost } } }
+  const resolved = { ...next, battle: { ...battle, report: { ...outcome, cargoLost } } }
+  const victor = won ? attacker : opponent(attacker)
+  return record(resolved, kind === 'orbit' ? 'orbit' : won ? 'capture' : 'repelled', planet, victor)
 }
 
 export function handleBattle(state: GameState, command: BattleCommand, side: Side): Result {
@@ -135,13 +139,17 @@ export function handleBattle(state: GameState, command: BattleCommand, side: Sid
       id, planet, kind: 'ground', attacker: side, defender: state.owners[planet],
       attack: cargoAt(state, planet, side), defense: state.production[planet].units.troop, report: null,
     }
-    return { ok: true, state: openBattle({ ...state, lastBattleId: id }, battle) }
+    const opened = openBattle({ ...state, lastBattleId: id }, battle)
+    return { ok: true, state: record(opened, 'landing', planet, side) }
   }
   const { battle } = state
   if (!battle || command.id !== battle.id) return blocked('Keine passende Gefechtsnummer.')
   if (command.type === 'resolveBattle') {
     if (battle.report) return blocked('Gefecht bereits ausgewertet.')
-    return { ok: true, state: resolve(state, battle) }
+    const resolved = resolve(state, battle)
+    const result = outcome(resolved)
+    return { ok: true, state: result && !outcome(state)
+      ? record(resolved, result, battle.planet, battle.attacker) : resolved }
   }
   if (!battle.report) return blocked('Zuerst das Gefecht auswerten.')
   const [next, ...pendingBattles] = state.pendingBattles

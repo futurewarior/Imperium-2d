@@ -1,5 +1,6 @@
 import { factions, neighbours, routeBetween, worlds, type Faction, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
+import { outcome } from '../sim/campaign'
 import { TICK_MS, travelSeconds } from '../sim/clock'
 import { knownEnemies, moveBlocker, plannedTroops, shipsAt, type Flight, type MovementCommand } from '../sim/movement'
 import type { GameState } from '../sim/state'
@@ -121,15 +122,15 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       byId('travel-time').textContent = route.ticks + ' Ticks · ' + seconds + ' s bei ' + speed + '×'
     }
     const ready = shipsAt(state, selected)
-    if (!previous || previous.selected !== selected || ready !== shipsAt(previous, selected)) {
+    if (!previous || previous.selected !== selected || state.owners !== previous.owners || ready !== shipsAt(previous, selected)) {
       const reason = moveBlocker(state, selected)
       move.disabled = reason !== null
-      byId('fleet-count').textContent = reason ? 'Keine eigenen Schiffe' : ships(ready) + ' im Orbit'
+      byId('fleet-count').textContent = ready ? ships(ready) + ' im Orbit' : 'Keine eigenen Schiffe'
       move.title = reason ?? 'Eigene Flotte verlegen'
       byId('dock').dataset.ready = String(ready)
     }
 
-    if (previous?.flights === flights && paused === previous.paused && speed === previous.speed) return
+    if (previous?.flights === flights && paused === previous.paused && speed === previous.speed && state.owners === previous.owners) return
     if (flights.length !== previous?.flights.length || flights.some((f, i) => f.id !== previous.flights[i]?.id)) {
       list.replaceChildren(...flights.map(flight => journey(flight, inspect)))
       const arrivals = previous?.flights.filter(old => !flights.some(current => current.id === old.id))
@@ -143,7 +144,7 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       const progress = row.querySelector('progress')!
       progress.value = flight.durationMs - flight.remainingMs
       const seconds = travelSeconds(flight.remainingMs, speed)
-      const phase = !paused ? 'Unterwegs' : progress.value ? 'Pausiert' : 'Wartet auf Fortsetzen'
+      const phase = outcome(state) ? 'Kampagne beendet' : !paused ? 'Unterwegs' : progress.value ? 'Pausiert' : 'Wartet auf Fortsetzen'
       const load = flight.troops ? ' · ' + troops(flight.troops) : ''
       const units = ships(flight.ships) + load
       row.querySelector('.journey-state')!.textContent = units + ' · ' + phase

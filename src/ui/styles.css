@@ -153,7 +153,7 @@ main { flex: 1; min-height: 0; display: flex; position: relative }
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 53%, #02060e4d),
-    linear-gradient(to top, #040810b0, transparent 15%);
+    linear-gradient(to top, #0408104a, transparent 15%);
 }
 #map {
   position: absolute;

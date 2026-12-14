@@ -13,6 +13,7 @@ import './ui/production.css'
 import './ui/fleet.css'
 import './ui/battle.css'
 import './ui/saves.css'
+import './ui/campaign.css'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
 const storage = autosave(initialState(build))
@@ -77,6 +78,8 @@ const ui = hud(state, {
   move: update,
   battle: update,
   reset: () => map.reset(),
+  highlight: () => map.highlight(),
+  restart: () => saves.requestRestart(),
   zoomBy: factor => map.zoomBy(factor),
 })
 
@@ -90,6 +93,7 @@ const map = mapCanvas(byId('map'), byId('flight-layer'), state, {
     inspect(id)
   },
   scale: ui.scale,
+  highlight: ui.highlight,
 })
 
 // Loading starts a fresh, paused session. Do not compare its orders or flights

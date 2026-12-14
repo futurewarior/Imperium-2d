@@ -9,6 +9,10 @@ const atmosphere: Record<PlanetKind, RGB> = {
   gas: [255, 195, 106],
   ice: [133, 242, 255],
   volcanic: [255, 58, 12],
+  forge: [255, 149, 75],
+  jungle: [80, 238, 167],
+  dune: [255, 208, 122],
+  storm: [170, 114, 255],
 }
 
 function ocean(u: number, v: number, light: number): RGB {
@@ -74,6 +78,32 @@ function terrain(kind: PlanetKind, x: number, y: number, z: number, light: numbe
     case 'ocean': return ocean(x * scale, y * scale, light)
     case 'ice': return ice(x * scale, y * scale, light)
     case 'volcanic': return volcanic(x * scale, y * scale, light)
+    case 'forge': {
+      const u = (x + y * 0.35) * scale
+      const v = (y - x * 0.35) * scale
+      const metal = light * (0.74 + fractal(7 * u, 7 * v))
+      const grid = Math.min(Math.abs(Math.sin(u * 15)), Math.abs(Math.sin(v * 16)))
+      const glow = clamp(1 - grid * 8) * clamp(0.5 + noise(9 * u, 9 * v))
+      return [245 * metal + 390 * glow, 128 * metal + 210 * glow, 85 * metal + 45 * glow]
+    }
+    case 'jungle': {
+      const canopy = fractal(x * scale * 5, y * scale * 5)
+      const sea = clamp(-canopy * 6)
+      const haze = clamp(fractal(6 * x, 12 * y - canopy) - 0.18) * 280
+      return [light * (45 + canopy * 130 + haze), light * (160 + canopy * 90 + haze),
+        light * (69 + sea * 111 + haze)]
+    }
+    case 'dune': {
+      const wind = fractal(4 * x * scale, 4 * y * scale)
+      const dune = Math.sin((y * scale + wind * 0.35) * 28) * 0.12 + wind
+      return [light * (235 + dune * 71), light * (166 + dune * 140), light * (85 + dune * 141)]
+    }
+    case 'storm': {
+      const angle = 3.5 * z + 0.38 * noise(6 * x, 6 * y)
+      const band = x * Math.sin(angle) + y * Math.cos(angle)
+      const swirl = fractal(6 * x, 18 * band) + 0.28 * Math.sin(band * 21)
+      return [light * (150 + swirl * 147), light * (91 + swirl * 164), light * (205 + swirl * 99)]
+    }
   }
 }
 

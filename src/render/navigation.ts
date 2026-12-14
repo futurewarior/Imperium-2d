@@ -44,7 +44,7 @@ export function paintLane(ctx: Context, a: Spot, b: Spot, chosen: boolean) {
 }
 
 export function paintDestination(ctx: Context, spot: Spot, chosen: boolean) {
-  const r = spot.radius + 13
+  const r = spot.radius + (spot.small ? 9 : 12)
   ctx.save()
   ctx.translate(spot.x, spot.y)
   ctx.strokeStyle = ctx.fillStyle = chosen ? '#fff1be' : aqua
@@ -55,24 +55,27 @@ export function paintDestination(ctx: Context, spot: Spot, chosen: boolean) {
     ctx.beginPath()
     ctx.arc(0, 0, r, 0.22, Math.PI / 2 - 0.22)
     ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(r - 2, 0)
-    ctx.lineTo(r + 5, 5)
-    ctx.lineTo(r + 5, -5)
-    ctx.fill()
+    if (i !== 1) {
+      ctx.beginPath()
+      ctx.moveTo(r - 2, 0)
+      ctx.lineTo(r + 5, 5)
+      ctx.lineTo(r + 5, -5)
+      ctx.fill()
+    }
     ctx.rotate(Math.PI / 2)
   }
   ctx.restore()
 }
 
 export function orbitBadge(spot: Spot) {
-  return { x: spot.x - spot.radius * .85, y: spot.y - spot.radius * .94 }
+  return { x: spot.x - Math.max(15, spot.radius * .85), y: spot.y - spot.radius * .94 }
 }
 
 export function paintStation(ctx: Context, spot: Spot, ships: number, side: Side) {
   const { x, y } = orbitBadge(spot)
   ctx.save()
   ctx.translate(x, y)
+  if (spot.small) ctx.scale(.8, .8)
   ctx.font = 'bold 12px Arial, sans-serif'
   const w = 26 + ctx.measureText(String(ships)).width
   ctx.fillStyle = '#101821'

@@ -2,6 +2,7 @@ import { DEBIT_COST } from '../data/economy'
 import { products, type ProductId } from '../data/production'
 import { planetIds, type PlanetId } from '../data/sector'
 import { advance } from './advance'
+import { outcome } from './campaign'
 import type { AiAction } from './ai'
 import { handleBattle, type BattleCommand } from './combat'
 import { handleMovement, type MovementCommand } from './movement'
@@ -29,6 +30,7 @@ function reject(state: GameState, reason: string): Result {
 }
 
 export function debitBlocker(state: GameState): string | null {
+  if (outcome(state)) return 'Die Kampagne ist beendet.'
   return state.requisition < DEBIT_COST
     ? 'Es fehlen ' + (DEBIT_COST - state.requisition) + ' Requisition.'
     : null
@@ -47,6 +49,10 @@ function submitAi(state: GameState, command: AiAction): Result {
 
 function applyCommand(state: GameState, { command, side }: Request): Result {
   if (!command || typeof command !== 'object') return reject(state, 'Ungültiger Befehl.')
+  if (outcome(state) && !state.battle) {
+    if (command.type === 'advance') return { ok: true, state }
+    if (command.type !== 'select') return reject(state, 'Die Kampagne ist beendet.')
+  }
   if (state.battle && command.type !== 'advance' && command.type !== 'resolveBattle' && command.type !== 'closeBattle') {
     return reject(state, 'Zuerst das laufende Gefecht abschließen.')
   }

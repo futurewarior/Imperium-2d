@@ -92,7 +92,11 @@ export function savePanel(build: BuildInfo, snapshot: () => GameState, restore: 
     }
     preview(loaded.state, false)
   }
-  byId('new-game').onclick = () => preview(initialState(build), true)
+  function requestRestart() {
+    if (!menu.open) menu.showModal()
+    preview(initialState(build), true)
+  }
+  byId('new-game').onclick = requestRestart
   byId('cancel-load').onclick = () => {
     clear()
     pick.focus()
@@ -105,5 +109,5 @@ export function savePanel(build: BuildInfo, snapshot: () => GameState, restore: 
     restore(next.state, next.restart)
   }
   menu.addEventListener('close', clear)
-  return { status }
+  return { status, requestRestart }
 }

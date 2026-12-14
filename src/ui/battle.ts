@@ -1,4 +1,5 @@
-import { home, worlds } from '../data/sector'
+import { home, target, worlds } from '../data/sector'
+import { outcome } from '../sim/campaign'
 import { battleScene } from '../render/battleScene'
 import { landingBlocker, type Battle, type BattleCommand } from '../sim/combat'
 import { cargoAt, shipsAt } from '../sim/movement'
@@ -53,8 +54,10 @@ function summary(state: GameState, battle: Battle) {
   }
   if (kind === 'ground') {
     if (report.winner === attacker) {
+      if (planet === target && attacker === 'imperium') return 'Sieg! Du hältst Asterion und hast Varkos erobert.'
+      if (planet === home && attacker === 'chaos') return 'Niederlage. Das Chaos hat deine Hauptwelt Asterion erobert.'
       return attacker === 'imperium' ? 'Deine Truppen halten jetzt den Boden von ' + name + '. Der Ausbau ist freigeschaltet.'
-        : 'Das Chaos hält jetzt ' + name + '.' + (planet === home ? ' Dein Tageseinkommen entfällt.' : '')
+        : 'Das Chaos hält jetzt ' + name + '.'
     }
     return attacker === 'imperium' ? 'Die Verteidiger halten den Boden. Deine Schiffe bleiben im Orbit.'
       : 'Deine Truppen halten den Boden. Die Chaos-Flotte bleibt im Orbit.'
@@ -80,7 +83,7 @@ function showControl(state: GameState) {
   const landing = byId('landing')
   const canInvade = ready > 0 && owner !== 'imperium'
   const occupied = enemy > 0 && owner === 'imperium'
-  landing.hidden = !canInvade && !occupied
+  landing.hidden = !!outcome(state) || (!canInvade && !occupied)
   if (landing.hidden) return
   const button = byId<HTMLButtonElement>('land')
   button.hidden = !canInvade

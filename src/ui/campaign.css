@@ -1,0 +1,101 @@
+#focus-target { text-align: left; gap: 10px; white-space: nowrap }
+#focus-target .kicker { display: block }
+#focus-target[aria-pressed="true"] { box-shadow: inset 0 -2px var(--gold); color: var(--gold) }
+#focus-target[aria-pressed="true"] b:last-child { color: #ffda81 }
+#log-open { position: relative; flex: none; width: 44px; height: 44px; color: var(--gold) }
+#log-open svg { display: block; width: 24px; height: 24px }
+#log-count {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  min-width: 16px;
+  font: 600 11px/16px Arial, sans-serif;
+  padding-inline: 3px;
+  border-radius: 10px;
+  color: #19130a;
+  background: var(--gold);
+}
+#log-dialog, #campaign-result { --pad: clamp(14px, 4vw, 22px); overscroll-behavior: contain; scrollbar-width: thin }
+#log-dialog .panel-top { position: sticky; top: 0; background: #152130 }
+#log-info { margin: 16px var(--pad) 4px; font-size: 10px }
+#log-empty { margin: 14px var(--pad) 24px; color: #ccdae8 }
+#log-list { padding: 0 var(--pad); margin: 0; list-style: none }
+#log-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 12px 0 }
+#log-list li + li { border-top: 1px solid var(--line) }
+#log-list li > span:last-of-type { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+#log-list strong { grid-column: 1 / -1; font-weight: 500; font-size: 15px }
+#campaign-result { text-align: center }
+.result-banner { position: relative; padding-top: clamp(102px, 23vh, 180px); isolation: isolate; overflow: hidden }
+#result-art { position: absolute; z-index: -2; top: -12%; left: 0; width: 100%; height: 100%; object-fit: cover }
+.result-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 33%, var(--panel) 90%) }
+#result-title { color: var(--gold); font-size: 44px }
+[data-outcome="defeat"] #result-title { color: #ff9580 }
+#result-text { margin: 10px var(--pad); text-wrap: balance }
+#result-stats { color: var(--muted); font-size: 13px }
+.result-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: var(--pad) }
+#result-map { border: 1px solid var(--trim); color: var(--gold); font-size: 14px }
+#result-new { padding-inline: 5px }
+@media (hover: hover) {
+  #log-open:hover, #focus-target:hover, #result-map:hover { background: #ffc57414 }
+}
+@media (max-height: 450px) {
+  .result-banner { padding-top: 25px }
+  #result-title { font-size: 32px }
+  .result-banner::before { background: linear-gradient(#080e1899, var(--panel)) }
+}
+@media (max-width: 1150px) {
+  .mission { gap: 3px }
+  #focus-target { gap: 5px }
+}
+@media (max-width: 1000px) {
+  .command { height: 100px; grid-template-rows: 54px 45px }
+  #focus-target .kicker { display: none }
+}
+@media (min-width: 550px) and (max-width: 630px) {
+  .command { padding-inline: 6px; column-gap: 4px }
+  .mission { font-size: 12px }
+  .mission i { margin-inline: 5px }
+  .reserve svg { display: none }
+  .actions { gap: 5px }
+}
+@media (max-height: 510px) and (min-width: 550px) and (max-width: 960px) {
+  .command { height: 94px; grid-template-rows: 48px 45px }
+  #inspector.open:not(.planning) { max-height: 100% }
+  #destinations { display: grid; grid-template-columns: 1fr 1fr }
+  .destination { flex-direction: row; min-height: 44px; justify-content: space-evenly }
+  .destination span { gap: 3px; font-size: 14px }
+  .destination small { font-size: 11px }
+}
+@media (max-height: 370px) and (min-width: 550px) and (max-width: 960px) {
+  #inspector.open:has(.journey):has(#landing:not([hidden])) {
+    grid-template-rows: 71px 62px minmax(0, 1fr);
+  }
+}
+@media (max-width: 549px) {
+  .command { height: 152px; grid-template-rows: 55px 51px 45px }
+  .mission { justify-content: space-between }
+  #focus-target { flex: 1; gap: 10px }
+  #log-open { border-left: 1px solid var(--line) }
+}
+@media (max-width: 380px) {
+  #focus-target { gap: 6px }
+  .mission i { margin-inline: 6px }
+  .destination span { gap: 2px; font-size: 13px }
+  .destination span svg { width: 13px }
+  #destinations { gap: 4px }
+}
+@container (height < 510px) or (width < 615px) {
+  .camera-controls { bottom: 6px; right: 8px; left: auto }
+  .legend { bottom: 18px }
+}
+@container (height < 260px) {
+  .camera-controls { flex-direction: column; top: 50%; bottom: auto; transform: translateY(-50%); right: 5px; gap: 4px }
+  .zoom { flex-direction: column }
+  #scale, .map-heading, .legend { display: none }
+}
+@container (height < 144px) {
+  .camera-controls { flex-direction: row }
+}
+@container (width < 700px) and (aspect-ratio > 1/1), (height < 440px) and (width < 360px) {
+  .map-heading { display: none }
+}

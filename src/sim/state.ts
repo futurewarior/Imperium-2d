@@ -1,5 +1,6 @@
 import { START_REQUISITION } from '../data/economy'
-import { home, worlds, type Faction, type PlanetId } from '../data/sector'
+import { home, perPlanet, worlds, type Faction, type PlanetId } from '../data/sector'
+import type { CampaignEvent } from './campaign'
 import type { Battle } from './combat'
 import type { Flight, MovePlan, Side } from './movement'
 import { initialProduction, type Production } from './production'
@@ -31,19 +32,18 @@ export interface GameState {
   readonly battle: Battle | null
   readonly pendingBattles: readonly Battle[]
   readonly lastBattleId: number
+  readonly log: readonly CampaignEvent[]
 }
 
-const emptyOrbit = () => ({ asterion: 0, helion: 0, nivis: 0, varkos: 0 })
+const emptyOrbit = () => perPlanet(() => 0)
 
 export function initialState(build: BuildInfo): GameState {
   return {
     selected: home, paused: true, build, speed: 1,
     production: initialProduction(),
     plan: null, flights: [], lastFlightId: 0,
-    owners: {
-      asterion: worlds.asterion.faction, helion: worlds.helion.faction,
-      nivis: worlds.nivis.faction, varkos: worlds.varkos.faction,
-    },
+    owners: perPlanet(id => worlds[id].faction),
+    log: [],
     visitingShips: emptyOrbit(), chaosVisitors: emptyOrbit(),
     cargo: { imperium: emptyOrbit(), chaos: emptyOrbit() },
     battle: null, pendingBattles: [], lastBattleId: 0,

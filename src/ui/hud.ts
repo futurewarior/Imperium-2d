@@ -4,11 +4,13 @@ import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
 import type { ProductId } from '../data/production'
 import { dayOf, tickOfDay, TICK_MS, TICKS_PER_DAY } from '../sim/clock'
 import { dailyIncome, debitBlocker } from '../sim/commands'
+import { outcome } from '../sim/campaign'
 import type { BattleCommand } from '../sim/combat'
 import type { MovementCommand } from '../sim/movement'
 import type { GameState, Speed } from '../sim/state'
 import { byId } from './dom'
 import { battlePanel } from './battle'
+import { campaignPanel } from './campaign'
 import { fleetPanel } from './fleet'
 import { icon, mountIcons } from './icons'
 import { productionPanel } from './production'
@@ -22,6 +24,8 @@ interface Controls {
   battle: (command: BattleCommand) => void
   speed: (speed: Speed) => void
   reset: () => void
+  highlight: () => void
+  restart: () => void
   zoomBy: (factor: number) => void
 }
 
@@ -30,6 +34,8 @@ export function hud(initial: GameState, controls: Controls) {
   const production = productionPanel(controls.order)
   const fleet = fleetPanel(controls.move, controls.select, production.notice)
   const battle = battlePanel(controls.battle)
+  const campaign = campaignPanel(controls.restart)
+  const focus = byId('focus-target')
   let selected = initial.selected
   const panel = byId('inspector')
   const details = byId('details')
@@ -53,7 +59,10 @@ export function hud(initial: GameState, controls: Controls) {
 
   byId('previous').onclick = () => browse(-1)
   byId('next').onclick = () => browse(1)
-  byId('pause').onclick = controls.pause
+  focus.onclick = () => {
+    expand(false)
+    controls.highlight()
+  }
   byId('normal').onclick = () => controls.speed(1)
   byId('fast').onclick = () => controls.speed(2)
   const debit = byId<HTMLButtonElement>('debit')
@@ -131,12 +140,16 @@ export function hud(initial: GameState, controls: Controls) {
 
   function showEconomy(state: GameState, previous?: GameState): void {
     const { paused, speed, ticks, requisition } = state
+    const finished = outcome(state) !== null
+    const changed = !previous || outcome(previous) !== outcome(state)
     if (state.owners !== previous?.owners) byId('income').textContent = '+' + dailyIncome(state) + ' / Tag'
-    if (paused !== previous?.paused) {
+    if (paused !== previous?.paused || changed) {
       byId('clock').classList.toggle('running', !paused)
       byId('status').textContent = paused ? 'Pausiert' : 'Läuft'
-      byId('pause-title').textContent = paused ? 'Fortsetzen' : 'Pause'
-      byId('pause-icon').replaceChildren(icon(paused ? 'play' : 'pause'))
+      byId('pause-title').textContent = finished ? 'Ergebnis' : paused ? 'Fortsetzen' : 'Pause'
+      byId('pause-icon').replaceChildren(icon(finished ? 'crown' : paused ? 'play' : 'pause'))
+      byId('pause').onclick = finished ? campaign.showResult : controls.pause
+      byId<HTMLButtonElement>('normal').disabled = byId<HTMLButtonElement>('fast').disabled = finished
     }
     if (speed !== previous?.speed) {
       byId('normal').setAttribute('aria-pressed', String(speed === 1))
@@ -150,7 +163,7 @@ export function hud(initial: GameState, controls: Controls) {
       progress.setAttribute('aria-valuetext', completed + ' von ' + TICKS_PER_DAY + ' Ticks')
       segments.forEach((segment, i) => segment.classList.toggle('complete', i < completed))
     }
-    if (requisition !== previous?.requisition || paused !== previous?.paused) {
+    if (requisition !== previous?.requisition || paused !== previous?.paused || changed) {
       byId('requisition').textContent = requisition.toLocaleString('de-AT')
       byId('booking-balance').textContent = (paused ? 'Pausiert' : 'Läuft') + ' · ' + requisition + ' verfügbar'
       const blocker = debitBlocker(state)
@@ -161,8 +174,9 @@ export function hud(initial: GameState, controls: Controls) {
 
   function refresh(state: GameState, previous?: GameState, inspect = false) {
     if (state.owners !== previous?.owners) {
-      byId('home-goal').textContent = state.owners[home] === 'imperium' ? 'Halte' : 'Erobere'
-      byId('target-goal').textContent = state.owners[target] === 'imperium' ? 'Halte' : 'Erobere'
+      const end = outcome(state)
+      byId('home-goal').textContent = state.owners[home] !== 'imperium' ? 'Verloren' : end ? 'Gehalten' : 'Halte'
+      byId('target-goal').textContent = state.owners[target] === 'imperium' ? 'Erobert' : end ? 'Feind' : 'Erobere'
     }
     if (inspect || state.selected !== previous?.selected || state.owners !== previous.owners) showPlanet(state)
     showEconomy(state, previous)
@@ -171,12 +185,14 @@ export function hud(initial: GameState, controls: Controls) {
     fleet.refresh(state, previous)
     if (state.battle && !previous?.battle) production.notice('')
     battle.refresh(state, previous)
+    campaign.refresh(state, previous)
   }
 
   refresh(initial)
   return {
     refresh, receipt, notice: production.notice,
     collapse: () => expand(false),
+    highlight: (active: boolean) => focus.setAttribute('aria-pressed', String(active)),
     scale(zoom: number) {
       byId('scale').textContent = Math.round(100 * zoom) + ' %'
       zoomIn.disabled = zoom >= 2.4

@@ -9,7 +9,7 @@ test('Eine leere Umgebung reicht für die Karte und alle Bedienelemente', async 
     if (process.env.GITHUB_SHA) await expect(page.locator('#version')).toContainText(process.env.GITHUB_SHA.slice(0, 7))
     await expect(page.locator('#status')).toHaveText('Pausiert')
     await expect(page.locator('#scale')).toHaveText('100 %')
-    await expect(page.locator('.planet-target')).toHaveCount(4)
+    await expect(page.locator('.planet-target')).toHaveCount(8)
     await checkLayout(page)
     const name = page.locator(isMobile ? '#summary-name' : '#name')
     await expect(name).toHaveText('Asterion')
@@ -23,7 +23,7 @@ test('Eine leere Umgebung reicht für die Karte und alle Bedienelemente', async 
       await expect(name).toHaveText(id)
       await expect(page.locator('#status')).toHaveText('Pausiert')
     }
-    await expect(page.locator('#routes button')).toHaveCount(3)
+    await expect(page.locator('#routes button')).toHaveCount(4)
     if (isMobile) {
       await page.locator('#fold').tap()
       await expect(page.locator('#details')).toBeVisible()

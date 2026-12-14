@@ -3,6 +3,7 @@ import { products } from '../data/production'
 import { home, planetIds } from '../data/sector'
 import { chooseAction, nextDecisionMs, type AiAction } from './ai'
 import { dayOf, TICK_MS } from './clock'
+import { record } from './campaign'
 import { detectContacts } from './combat'
 import type { Result } from './commands'
 import { advanceFlights } from './movement'
@@ -55,10 +56,28 @@ export function advance(
 
     // Equal timestamps: income, production, arrivals by ID, contacts by planet, then AI.
     const production = advanceProduction(current.production, ticks - current.ticks)
-    const produced = { ...current, ticks, remainderMs: time % TICK_MS, requisition, production }
-    const arrived = advanceFlights(produced, step)
+    let produced: GameState = { ...current, ticks, remainderMs: time % TICK_MS, requisition, production }
+    // At most the head of each queue can finish at this boundary. Recording here
+    // preserves timestamps even when several events happen in a throttled tab.
+    if (production !== current.production) {
+      for (const id of planetIds) {
+        const before = current.production[id].queue
+        if (before.length > production[id].queue.length) {
+          produced = record(produced, before[0]!.product, id, 'imperium')
+        }
+      }
+    }
+    let arrived = advanceFlights(produced, step)
+    for (const flight of current.flights) {
+      if (flight.remainingMs <= step) arrived = record(arrived, 'arrival', flight.to, flight.faction)
+    }
     const orbitChanged = production !== current.production || current.flights.length !== arrived.flights.length
     current = orbitChanged ? detectContacts(current, produced, arrived, step) : arrived
+    if (current.battle) {
+      for (const contact of [current.battle, ...current.pendingBattles]) {
+        current = record(current, 'contact', contact.planet, contact.attacker)
+      }
+    }
     if (!Number.isSafeInteger(current.lastBattleId)) return blocked('Keine weitere Gefechtsnummer verfügbar.')
     if (!current.battle && step === decisionMs) {
       const action = chooseAction(current)

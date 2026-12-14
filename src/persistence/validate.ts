@@ -1,6 +1,6 @@
 import { DAILY_INCOME, START_REQUISITION } from '../data/economy'
 import { products, starting } from '../data/production'
-import { planetIds, routeBetween } from '../data/sector'
+import { home, planetIds, routeBetween, target } from '../data/sector'
 import { dayOf, TICK_MS } from '../sim/clock'
 import { cargoAt, shipsAt } from '../sim/orbit'
 import { isBuilding } from '../sim/production'
@@ -76,6 +76,10 @@ function validMovement(state: GameState, budget: number): boolean {
 }
 
 export function invalidReason(state: GameState): string | null {
+  if (state.owners[home] === 'neutral' || state.owners[target] === 'neutral') return 'Eine Hauptwelt fehlt.'
+  if (state.log.some((entry, i, entries) => entry.tick > state.ticks || entry.tick < (entries[i - 1]?.tick ?? 0))) {
+    return 'Die Zeitangaben im Meldungslog sind ungültig.'
+  }
   const budget = START_REQUISITION + (dayOf(state.ticks) - 1) * DAILY_INCOME
   if (state.requisition > budget) return 'Die Requisition passt nicht zur Spielzeit.'
   if (!validProduction(state, budget)) return 'Gebäude oder Bauaufträge sind widersprüchlich.'

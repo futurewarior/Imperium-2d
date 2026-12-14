@@ -1,6 +1,7 @@
 import { productIds, products, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
-import { planetIds, type PlanetId } from '../data/sector'
+import { perPlanet, planetIds, type PlanetId } from '../data/sector'
 import type { GameState } from './state'
+import { outcome } from './campaign'
 
 export interface Job {
   readonly id: number
@@ -22,10 +23,7 @@ function initialSite(planet: PlanetId): Site {
 }
 
 export function initialProduction(): Production {
-  return {
-    asterion: initialSite('asterion'), helion: initialSite('helion'),
-    nivis: initialSite('nivis'), varkos: initialSite('varkos'),
-  }
+  return perPlanet(initialSite)
 }
 
 export function isBuilding(product: ProductId): product is BuildingId {
@@ -37,6 +35,7 @@ export function occupiedSlots(site: Site): number {
 }
 
 export function controlBlocker(state: GameState, planet: PlanetId): string | null {
+  if (outcome(state)) return 'Die Kampagne ist beendet.'
   if (!planetIds.includes(planet)) return 'Unbekannter Planet.'
   if (state.owners[planet] !== 'imperium') return 'Keine imperiale Kontrolle.'
   return null

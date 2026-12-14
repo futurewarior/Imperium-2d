@@ -33,4 +33,8 @@ export const starting: Readonly<Record<PlanetId, StartingSite>> = {
   helion: { slots: 1, buildings: [], units: { ship: 0, troop: 0 } },
   nivis: { slots: 2, buildings: [], units: { ship: 0, troop: 0 } },
   varkos: { slots: 2, buildings: ['garrison'], units: { ship: 1, troop: 1 } },
+  karth: { slots: 2, buildings: ['shipyard'], units: { ship: 1, troop: 1 } },
+  lyra: { slots: 2, buildings: [], units: { ship: 0, troop: 0 } },
+  silex: { slots: 1, buildings: [], units: { ship: 0, troop: 0 } },
+  moros: { slots: 2, buildings: ['garrison'], units: { ship: 1, troop: 1 } },
 }

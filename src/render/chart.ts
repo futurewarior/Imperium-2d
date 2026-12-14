@@ -8,6 +8,8 @@ export interface Spot {
   x: number
   y: number
   radius: number
+  small: boolean
+  sideLabel: boolean
 }
 
 const tau = 2 * Math.PI
@@ -74,8 +76,23 @@ function orbit(ctx: Context, radius: number, color: string, selected: boolean, g
   }
 }
 
-export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: boolean, compact: boolean, tiny: boolean): void {
-  const { id, radius, x, y } = spot
+function capitalMark(ctx: Context, radius: number, color: string, small: boolean) {
+  ctx.save()
+  ctx.translate(Math.max(17, radius * .9), -radius * .94)
+  if (small) ctx.scale(.8, .8)
+  ctx.fillStyle = '#090f19'
+  ctx.strokeStyle = color
+  ctx.beginPath()
+  ctx.arc(0, 0, 10, 0, tau)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = color
+  ctx.fill(new Path2D('M-7 -4L-3 0L0 -6L3 0L7 -4L5 3H-5ZM-5 4H5V5H-5Z'))
+  ctx.restore()
+}
+
+export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: boolean, compact: boolean, tiny: boolean, highlighted: boolean): void {
+  const { id, radius, x, y, small } = spot
   const world = worlds[id]
   const faction = factions[owner]
   const color = faction.color
@@ -90,11 +107,29 @@ export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: b
   }
   orbit(ctx, radius, color, selected, id === target)
   drawPlanet(ctx, world.kind, 0, 0, radius)
+  if (highlighted) {
+    ctx.save()
+    ctx.strokeStyle = '#ffe4a0'
+    ctx.shadowColor = '#ffb52e'
+    ctx.shadowBlur = 10
+    ctx.lineWidth = 3
+    for (let n = 0; n < 4; n++) {
+      arc(ctx, radius + 24, -.35, .35)
+      ctx.beginPath()
+      ctx.moveTo(radius + 19, 0)
+      ctx.lineTo(radius + 33, 0)
+      ctx.stroke()
+      ctx.rotate(Math.PI / 2)
+    }
+    ctx.restore()
+  }
+  if (world.capital) capitalMark(ctx, radius, color, small)
   ctx.restore()
 
   ctx.save()
-  ctx.translate(x, y + radius + (tiny ? 26 : compact ? 31 : 37))
-  const width = compact ? 66 : 91
+  if (spot.sideLabel) ctx.translate(x + 51, y + 9)
+  else ctx.translate(x, y + radius + (highlighted ? 45 : small ? 17 : tiny ? 23 : compact ? 28 : 33))
+  const width = small ? 39 : compact ? 66 : 91
   const backing = ctx.createRadialGradient(0, 0, 4, 0, 0, width)
   backing.addColorStop(0, '#050911fc')
   backing.addColorStop(0.55, '#050911de')
@@ -109,9 +144,11 @@ export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: b
   ctx.fillStyle = selected ? color : '#fff3da'
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'center'
-  ctx.font = (tiny ? 13 : compact ? 15 : 19) + 'px Georgia, "Times New Roman", serif'
-  ctx.letterSpacing = compact ? '1px' : '1.8px'
-  ctx.fillText(world.name.toUpperCase(), 0, 0)
+  ctx.font = (small ? '600 11px Arial, sans-serif' : (tiny ? 12 : compact ? 15 : 18) + 'px Georgia, "Times New Roman", serif')
+  ctx.letterSpacing = small ? '0px' : tiny ? '.4px' : compact ? '1px' : '1.5px'
+  if (tiny) ctx.translate(small ? 7 : 9, 0)
+  const label = small ? world.name : world.name.toUpperCase()
+  ctx.fillText(label, 0, 0)
   if (!tiny) {
     ctx.font = '600 ' + (compact ? 9 : 10) + 'px Arial, sans-serif'
     ctx.letterSpacing = '1px'
@@ -125,8 +162,9 @@ export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: b
     ctx.scale(size / 24, size / 24)
   } else {
     ctx.fillStyle = color
-    ctx.translate(-ctx.measureText(world.name.toUpperCase()).width / 2 - 18, -7)
-    ctx.scale(14 / 24, 14 / 24)
+    const size = small ? 12 : 14
+    ctx.translate(-ctx.measureText(label).width / 2 - size - 3, -size / 2)
+    ctx.scale(size / 24, size / 24)
   }
   ctx.fill(seals[owner], 'evenodd')
   ctx.restore()

@@ -8,7 +8,7 @@ test('Inspektion, Gesten, Zielwechsel und Abbruch senden keine Flotte', async ({
   }
   await openOffline(page, async () => {
     const name = page.locator(isMobile ? '#summary-name' : '#name')
-    await expect(page.locator('.planet-target[data-reachable]')).toHaveCount(4)
+    await expect(page.locator('.planet-target[data-reachable]')).toHaveCount(8)
     await chooseWorld(page, isMobile, 'Helion')
     await expect(name).toHaveText('Helion')
     await expect(page.locator('#move')).toBeDisabled()
@@ -16,8 +16,8 @@ test('Inspektion, Gesten, Zielwechsel und Abbruch senden keine Flotte', async ({
     await chooseWorld(page, isMobile, 'Asterion')
     await press('#move')
     const reachable = page.locator('.planet-target[data-reachable="true"]')
-    await expect(reachable).toHaveCount(2)
-    await expect(page.locator('.destination')).toHaveCount(2)
+    await expect(reachable).toHaveCount(4)
+    await expect(page.locator('.destination')).toHaveCount(4)
     await expect(page.locator('#send-fleet')).toBeHidden()
     await checkLayout(page)
     await chooseWorld(page, isMobile, 'Varkos')
@@ -127,7 +127,7 @@ test('Flug und Restzeit bleiben in Pause stehen und enden bei 2× exakt im Zielo
     await expect(page.locator('#landing-reason')).toHaveText('Keine Bodentruppen an Bord.')
     await expect(page.locator('#fleet-count')).toHaveText('1 Raumschiff im Orbit')
     await press('#move')
-    await expect(page.locator('.destination')).toHaveCount(3)
+    await expect(page.locator('.destination')).toHaveCount(4)
     if (isMobile) {
       await page.setViewportSize({ width: 568, height: 320 })
       await page.clock.runFor(64)

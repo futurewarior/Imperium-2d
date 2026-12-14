@@ -1,14 +1,15 @@
 import { productIds, type BuildingId } from '../data/production'
 import { planetIds, type PlanetId } from '../data/sector'
+import { eventKinds, logLimit, type CampaignEvent } from '../sim/campaign'
 import { TICK_MS } from '../sim/clock'
 import type { Battle } from '../sim/combat'
 import type { Flight, MovePlan } from '../sim/movement'
 import type { Job, Site } from '../sim/production'
 import type { GameState } from '../sim/state'
 
-// Version 1 contains the full simulation, never the build identity of the exporting client.
+// Version 2 adds the outer worlds and the sector log. The current build is never imported.
 export type Snapshot = Omit<GameState, 'build'>
-export const version = 1
+export const version = 2
 export const format = 'imperium-2d'
 export interface SaveFile {
   readonly format: typeof format
@@ -77,6 +78,7 @@ const battle = object<Battle>({
 })
 
 const snapshot = object<Snapshot>({
+  log: list(object<CampaignEvent>({ tick: count, kind: choice(...eventKinds), planet, side }), logLimit),
   selected: planet, paused: flag, speed: choice(1, 2),
   ticks: integer(0, Math.floor(Number.MAX_SAFE_INTEGER / TICK_MS) - 1),
   remainderMs: integer(0, TICK_MS - 1), requisition: count, lastDebitId: count,

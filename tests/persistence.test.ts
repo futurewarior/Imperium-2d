@@ -43,7 +43,7 @@ describe('Versionierte Spielstände', () => {
     const other = { version: '0.6.1', commit: 'a8b7c6d' }
     const text = serialize(first)
     expect(text).not.toContain(build.commit)
-    expect(JSON.parse(text)).toMatchObject({ format: 'imperium-2d', version: 1 })
+    expect(JSON.parse(text)).toMatchObject({ format: 'imperium-2d', version: 2 })
     expect(deserialize(text, other)).toEqual({ ok: true, state: initialState(other) })
   })
 
@@ -128,7 +128,8 @@ describe('Strenge Eingabeprüfung vor der Übernahme', () => {
   it('verwirft defektes JSON, andere Formate, Versionswechsel und zusätzliche Schlüssel', () => {
     const text = serialize(travel)
     for (const candidate of ['{', 'null', '[]', '{}', text.slice(0, -1), text.replace('imperium-2d', 'anders'),
-      text.replace('"version":1', '"version":2'), text.replace('"version":1', '"version":"1"'),
+      text.replace('"version":2', '"version":99'), text.replace('"version":2', '"version":"2"'),
+      text.replace('"version":2', '"version":1'),
       text.replace('"state":', '"__proto__":{},"state":')]) invalid(candidate)
   })
 
