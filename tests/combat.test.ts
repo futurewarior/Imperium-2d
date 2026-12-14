@@ -9,7 +9,7 @@ import { initialState, type GameState } from '../src/sim/state'
 const start = () => initialState({ version: '0.5.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const
 const send = { type: 'sendFleet' } as const
-const load = { type: 'setCargo', enabled: true } as const
+const load = { type: 'setCargo', count: 1 } as const
 const run = { type: 'pause', paused: false } as const
 const preview = (to: PlanetId) => ({ type: 'previewMove', to } as const)
 const select = (id: PlanetId) => ({ type: 'select', id } as const)
@@ -49,10 +49,10 @@ describe('Transport und getrennte Landung', () => {
     blocked(planning, load)
     const previewed = apply(planning, preview('helion'))
     expect(plannedTroops(previewed)).toBe(0)
-    blocked(previewed, { type: 'setCargo', enabled: 1 } as unknown as Command)
+    blocked(previewed, { type: 'setCargo', count: true } as unknown as Command)
     const loaded = apply(previewed, load)
     expect(plannedTroops(loaded)).toBe(1)
-    expect(apply(loaded, { type: 'setCargo', enabled: false })).toEqual(previewed)
+    expect(apply(loaded, { type: 'setCargo', count: 0 })).toEqual(previewed)
     expect(apply(loaded, { type: 'changeDestination' })).toEqual(planning)
     expect(apply(loaded, { type: 'cancelMove' })).toEqual(start())
     const sent = apply(loaded, send)
@@ -122,7 +122,7 @@ describe('Transport und getrennte Landung', () => {
 
   it('übernimmt mit überlegener Bodentruppe nur die Überlebenden und behält die Garnison', () => {
     const state = apply(start(), order(1, 'garrison'), run, wait(6000), order(2, 'troop'), wait(4000),
-      begin, preview('nivis'), load, send, wait(10000), select('nivis'), begin, preview(target), send,
+      begin, preview('nivis'), { type: 'setCargo', count: 2 }, send, wait(10000), select('nivis'), begin, preview(target), send,
       wait(8000), resolve(1), close(1), land(target), resolve(2))
     expect(state.battle?.report).toMatchObject({ winner: 'imperium', survivors: 1, attackerLosses: 1, defenderLosses: 1 })
     expect(state.owners[target]).toBe('imperium')
@@ -136,7 +136,7 @@ describe('Transport und getrennte Landung', () => {
 
 describe('Ereigniszeit und Chaos-KI', () => {
   it('akzeptiert weder einen fremden Flugplan noch die Chaos-Rolle aus einem Spielerbefehl', () => {
-    const forgedFlight = { ...send, side: 'chaos', plan: { from: target, to: 'nivis', ships: 1, loadCargo: true } }
+    const forgedFlight = { ...send, side: 'chaos', plan: { from: target, to: 'nivis', ships: 1, troopsToLoad: 1 } }
     blocked(start(), forgedFlight)
     const orbit = apply(start(), run, wait(100000), resolve(1), close(1))
     const forgedLanding = { ...land(home), side: 'chaos' }

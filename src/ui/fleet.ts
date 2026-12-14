@@ -2,8 +2,9 @@ import { factions, neighbours, routeBetween, worlds, type Faction, type PlanetId
 import { portrait } from '../render/chart'
 import { outcome } from '../sim/campaign'
 import { TICK_MS, travelSeconds } from '../sim/clock'
-import { knownEnemies, moveBlocker, plannedTroops, shipsAt, type Flight, type MovementCommand } from '../sim/movement'
+import { knownEnemies, moveBlocker, shipsAt, type Flight, type MovementCommand } from '../sim/movement'
 import type { GameState } from '../sim/state'
+import { showCargo } from './cargo'
 import { byId } from './dom'
 import { ships, troops } from './forces'
 import { icon } from './icons'
@@ -58,10 +59,7 @@ function showPlan(state: GameState, issue: Issue) {
   portrait(byId('target-art'), to, true)
 }
 
-function showForces(state: GameState, issue: Issue) {
-  const plan = state.plan
-  if (!plan?.to) return
-  const { from, to } = plan
+function showForces(state: GameState, to: PlanetId) {
   const { ship, troop } = knownEnemies(state, to)
   const forces = byId('opposition')
   forces.classList.toggle('hostile', !!(ship || troop))
@@ -70,16 +68,6 @@ function showForces(state: GameState, issue: Issue) {
   } else {
     forces.textContent = 'Keine bekannt'
   }
-  const local = state.owners[from] === 'imperium' ? state.production[from].units.troop : 0
-  const embarked = plannedTroops(state)
-  const toggle = byId<HTMLButtonElement>('load-troops')
-  toggle.hidden = !local
-  toggle.setAttribute('aria-pressed', String(plan.loadCargo))
-  toggle.onclick = () => issue({ type: 'setCargo', enabled: !plan.loadCargo })
-  byId('cargo-count').textContent = plan.loadCargo ? embarked + ' an Bord' : local + ' vor Ort'
-  const info = byId('cargo-info')
-  info.hidden = !!local
-  info.textContent = embarked ? troops(embarked) + ' an Bord' : 'Keine Bodentruppen an Bord'
 }
 
 function journey(flight: Flight, inspect: (id: PlanetId) => void) {
@@ -111,11 +99,18 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
 
   function refresh(state: GameState, previous?: GameState) {
     const { selected, plan, flights, speed, paused } = state
-    if (plan !== previous?.plan) showPlan(state, issue)
-    if (plan?.to && (plan !== previous?.plan || state.production !== previous.production || state.cargo !== previous.cargo)) {
-      showForces(state, issue)
+    // Keep focus and the sheet's scroll position when only the load changes.
+    const routeChanged = !previous || plan?.from !== previous.plan?.from || plan?.to !== previous.plan?.to
+      || plan?.ships !== previous.plan?.ships
+    if (routeChanged) showPlan(state, issue)
+    if (plan?.to && (routeChanged || state.production !== previous.production || state.cargo !== previous.cargo)) {
+      showForces(state, plan.to)
     }
-    if (plan?.to && (plan !== previous?.plan || speed !== previous.speed)) {
+    if (plan?.to && (plan !== previous?.plan || state.production[plan.from].units.troop !== previous.production[plan.from].units.troop
+      || state.cargo.imperium[plan.from] !== previous.cargo.imperium[plan.from])) {
+      showCargo(state, issue)
+    }
+    if (plan?.to && (routeChanged || speed !== previous.speed)) {
       const route = routeBetween(plan.from, plan.to)
       if (!route) throw new Error('Ungültige Routenvorschau')
       const seconds = travelSeconds(route.ticks * TICK_MS, speed)

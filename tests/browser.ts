@@ -12,7 +12,8 @@ export async function checkLayout(page: Page) {
     })
     const overflow = [...document.querySelectorAll(
       'body, html, #details, #production, .product, #dock, #transfer, .destination, .journey, '
-      + '#landing, #battle, #forces, #load-troops, .command, .mission, #destinations, #campaign-result, #log-dialog'
+      + '#landing, #battle, #forces, #cargo-picker, .cargo-controls, #cargo-summary, #cargo-empty, #load-troops, '
+      + '.command, .mission, #destinations, #campaign-result, #log-dialog'
     )].filter(element => element.scrollWidth > element.clientWidth)
     return {
       overflow: overflow.map(node => node.id || node.className || node.tagName),

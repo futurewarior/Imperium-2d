@@ -1,7 +1,7 @@
 import { home, target, type PlanetId } from '../data/sector'
 import { TICK_MS } from './clock'
 import { landingBlocker } from './combat'
-import { shipsAt, type MovePlan } from './movement'
+import { availableTroops, shipsAt, type MovePlan } from './movement'
 import type { GameState } from './state'
 
 export type AiAction =
@@ -18,8 +18,8 @@ export function chooseAction(state: GameState): AiAction | null {
     const ships = shipsAt(state, from, 'chaos')
     if (!ships) continue
     const to = from === target ? 'nivis' : home
-    const loadCargo = state.owners[from] === 'chaos' && state.production[from].units.troop > 0
-    return { type: 'sendFleet', plan: { from, to, ships, loadCargo } }
+    const troopsToLoad = availableTroops(state, from, 'chaos')
+    return { type: 'sendFleet', plan: { from, to, ships, troopsToLoad } }
   }
   return null
 }

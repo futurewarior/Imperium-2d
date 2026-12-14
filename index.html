@@ -127,12 +127,33 @@
           <div id="preview" hidden>
             <dl>
               <div><dt><i data-icon="timer"></i>Reisezeit</dt><dd id="travel-time"></dd></div>
-              <div><dt>Bekannte Gegnerkräfte</dt><dd id="opposition"></dd></div>
+              <div>
+                <dt><span>Bekannte Gegnerkräfte</span><span class="compact-label">Gegner</span></dt>
+                <dd id="opposition"></dd>
+              </div>
             </dl>
-            <button type="button" id="load-troops" aria-pressed="false" aria-labelledby="cargo-label" aria-describedby="cargo-count">
-              <span data-icon="check"></span><span id="cargo-label">Bodentruppen mitnehmen</span><strong id="cargo-count"></strong>
-            </button>
-            <p id="cargo-info" hidden></p>
+            <div id="cargo-picker" role="group" aria-labelledby="cargo-label" aria-describedby="cargo-available" hidden>
+              <div class="cargo-controls">
+                <div class="cargo-title">
+                  <strong id="cargo-label">Bodentrupps</strong>
+                  <span id="cargo-available"></span>
+                </div>
+                <div class="cargo-stepper">
+                  <button type="button" id="cargo-less" aria-label="Einen Bodentrupp weniger mitnehmen" data-icon="minus"></button>
+                  <strong id="cargo-amount"></strong>
+                  <button type="button" id="cargo-more" aria-label="Einen Bodentrupp mehr mitnehmen" data-icon="plus"></button>
+                </div>
+                <button type="button" id="load-troops"></button>
+              </div>
+              <div id="cargo-summary" role="status" aria-atomic="true">
+                <span id="cargo-ground"></span>
+                <strong><i data-icon="troop"></i><span id="cargo-count"></span></strong>
+              </div>
+            </div>
+            <div id="cargo-empty" hidden>
+              <span id="cargo-reason"></span>
+              <strong id="cargo-info"></strong>
+            </div>
             <div class="confirm-row">
               <button type="button" id="change-destination">Ziel ändern</button>
               <button type="button" id="send-fleet" class="brass"><span data-icon="ship"></span>Flotte senden</button>
@@ -280,7 +301,8 @@
       <p>Wähle einen Planeten auf der Karte oder in der Liste der Warp-Routen. Die Auswahl zeigt nur Informationen an.</p>
       <p>Ziehe die Karte zum Verschieben. Zoome mit zwei Fingern, dem Mausrad oder den Tasten + und −.</p>
       <h3 class="kicker">Flotten verlegen</h3>
-      <p>„Verlegen“ wählt deine Schiffe im Orbit aus. Wähle ein direkt verbundenes Ziel. Mit „Bodentruppen mitnehmen“ schiffst du die örtlichen Trupps ein. Erst „Flotte senden“ erteilt den Auftrag. In der Pause wartet die Flotte.</p>
+      <p>Wähle „Verlegen“ und ein direkt verbundenes Ziel. Mit + und − bestimmst du, wie viele Bodentrupps mitfliegen. „Alle“ wählt den aktuellen Bestand. „Keine“ setzt die Auswahl zurück.</p>
+      <p>Die Vorschau zeigt, wie viele Trupps am Boden bleiben und wie viele an Bord sein werden. Erst „Flotte senden“ schifft die gewählten Trupps ein. In der Pause wartet die Flotte auf das Fortsetzen.</p>
       <h3 class="kicker">Orbit und Landung</h3>
       <p>Bei Feindkontakt pausiert die Partie. „Gefecht auswerten“ entscheidet den Kampf einmalig. Die größere Streitmacht siegt. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger. Der Sieger behält die Differenz, mindestens eine Einheit.</p>
       <p>Ein Sieg im Orbit ändert den Bodenbesitz nicht. Wähle mit Truppen an Bord „Landung starten“ und werte das Landungsgefecht aus. Bei einem Zwischenstopp bleiben die Truppen an Bord, auf eigenen Welten gehen sie an Land. Geht die Flotte verloren, gehen auch die Truppen an Bord verloren.</p>

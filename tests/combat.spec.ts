@@ -29,7 +29,8 @@ async function reachVarkos(page: Page, press: Press, isMobile: boolean, waypoint
   }
   await press('#move')
   await press('[data-planet=' + waypoint.toLowerCase() + ']')
-  await expect(page.locator('#load-troops')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('#cargo-amount')).toHaveText('0')
+  await expect(page.locator('#load-troops')).toHaveText('Alle')
   await press('#load-troops')
   await expect(page.locator('#cargo-count')).toHaveText(count + ' an Bord')
   await checkLayout(page)

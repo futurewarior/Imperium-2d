@@ -14,6 +14,7 @@ import './ui/fleet.css'
 import './ui/battle.css'
 import './ui/saves.css'
 import './ui/campaign.css'
+import './ui/cargo.css'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
 const storage = autosave(initialState(build))

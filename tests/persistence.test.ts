@@ -5,6 +5,7 @@ import { format, version } from '../src/persistence/schema'
 import { autosave, type StoragePort } from '../src/persistence/storage'
 import { dispatch, type Command } from '../src/sim/commands'
 import { initialState, type GameState } from '../src/sim/state'
+import legacy from './fixtures/v1.0.0.json' with { type: 'json' }
 
 const build = { version: '0.6.0', commit: 'a77e1f2' }
 const first = initialState(build)
@@ -14,7 +15,7 @@ const resolve = (id: number) => ({ type: 'resolveBattle', id } as const)
 const close = (id: number) => ({ type: 'closeBattle', id } as const)
 const begin = { type: 'beginMove' } as const
 const helion = { type: 'previewMove', to: 'helion' } as const
-const load = { type: 'setCargo', enabled: true } as const
+const load = { type: 'setCargo', count: 1 } as const
 const send = { type: 'sendFleet' } as const
 const shipyard = { type: 'order', id: 1, planet: 'asterion', product: 'shipyard' } as const
 const garrison = { ...shipyard, id: 2, product: 'garrison' } as const
@@ -39,11 +40,38 @@ const contact = apply(first, run, wait(100000))
 const report = apply(contact, resolve(1))
 
 describe('Versionierte Spielstände', () => {
+  it('übernimmt die Vorschau aus v1.0.0 und speichert danach eine Teilmenge', () => {
+    const old = deserialize(JSON.stringify(legacy), build)
+    if (!old.ok) throw new Error(old.reason)
+    expect(old.state.plan).toEqual({ from: 'asterion', to: 'helion', ships: 1, troopsToLoad: 2 })
+    const reduced = reload(apply(old.state, load))
+    expect(reduced.production.asterion.units.troop).toBe(2)
+    const sent = reload(apply(reduced, send))
+    expect(sent.flights[0]?.troops).toBe(1)
+    expect(sent.production.asterion.units.troop).toBe(1)
+    const off = { ...legacy.state.plan, loadCargo: false }
+    const unchecked = deserialize(JSON.stringify({ ...legacy, state: { ...legacy.state, plan: off } }), build)
+    expect(unchecked).toMatchObject({ ok: true, state: { plan: { troopsToLoad: 0 } } })
+  })
+
+  it('verwirft zu große, vermischte und unvollständige Transportpläne', () => {
+    const { state } = legacy
+    const route = { from: 'asterion', to: 'helion', ships: 1 }
+    const plan = { ...route, troopsToLoad: 1 }
+    for (const bad of [state.plan, { ...plan, to: null }, { ...plan, loadCargo: true }, route,
+      ...[true, null, '1', 1.5, -1, 3].map(troopsToLoad => ({ ...route, troopsToLoad }))]) {
+      invalid(JSON.stringify({ format, version, state: { ...state, plan: bad } }))
+    }
+    for (const bad of [plan, { ...state.plan, loadCargo: 1 }, { ...state.plan, to: null }]) {
+      invalid(JSON.stringify({ ...legacy, state: { ...state, plan: bad } }))
+    }
+  })
+
   it('trennt Spielversion und Formatversion und übernimmt die Identität des ladenden Builds', () => {
     const other = { version: '0.6.1', commit: 'a8b7c6d' }
     const text = serialize(first)
     expect(text).not.toContain(build.commit)
-    expect(JSON.parse(text)).toMatchObject({ format: 'imperium-2d', version: 2 })
+    expect(JSON.parse(text)).toMatchObject({ format: 'imperium-2d', version: 3 })
     expect(deserialize(text, other)).toEqual({ ok: true, state: initialState(other) })
   })
 
@@ -100,7 +128,8 @@ describe('Versionierte Spielstände', () => {
 
   it('bewahrt Bodenbesitz, Schiffe, Bauplätze und Verluste nach einer Eroberung', () => {
     const fleet = apply(first, garrison, run, wait(6000),
-      { type: 'order', planet: 'asterion', product: 'troop', id: 3 }, wait(4000), begin, helion, load, send, wait(8000))
+      { type: 'order', planet: 'asterion', product: 'troop', id: 3 }, wait(4000), begin, helion,
+      { type: 'setCargo', count: 2 }, send, wait(8000))
     const destination = apply(fleet, { type: 'select', id: 'helion' }, begin,
       { type: 'previewMove', to: 'varkos' }, send, wait(12000), resolve(1), close(1))
     const ground = reload(apply(reload(destination), { type: 'land', planet: 'varkos' }))
@@ -128,8 +157,8 @@ describe('Strenge Eingabeprüfung vor der Übernahme', () => {
   it('verwirft defektes JSON, andere Formate, Versionswechsel und zusätzliche Schlüssel', () => {
     const text = serialize(travel)
     for (const candidate of ['{', 'null', '[]', '{}', text.slice(0, -1), text.replace('imperium-2d', 'anders'),
-      text.replace('"version":2', '"version":99'), text.replace('"version":2', '"version":"2"'),
-      text.replace('"version":2', '"version":1'),
+      text.replace('"version":' + version, '"version":99'), text.replace('"version":' + version, '"version":"3"'),
+      text.replace('"version":' + version, '"version":1'),
       text.replace('"state":', '"__proto__":{},"state":')]) invalid(candidate)
   })
 

@@ -7,9 +7,9 @@ import type { Flight, MovePlan } from '../sim/movement'
 import type { Job, Site } from '../sim/production'
 import type { GameState } from '../sim/state'
 
-// Version 2 adds the outer worlds and the sector log. The current build is never imported.
+// Version 3 saves an explicit embarkation count. The current build is never imported.
 export type Snapshot = Omit<GameState, 'build'>
-export const version = 2
+export const version = 3
 export const format = 'imperium-2d'
 export interface SaveFile {
   readonly format: typeof format
@@ -64,7 +64,8 @@ const job = object<Job>({ id: positive, product: choice(...productIds), elapsedT
 const site = object<Site>({
   buildings: list(building), queue: list(job), units: object<Site['units']>({ ship: count, troop: count }),
 })
-const plan = object<MovePlan>({ from: planet, to: nullable(planet), ships: positive, loadCargo: flag })
+const route = { from: planet, to: nullable(planet), ships: positive }
+const plan = object<MovePlan>({ ...route, troopsToLoad: count })
 const flight = object<Flight>({
   id: positive, faction: side, from: planet, to: planet, ships: positive, troops: count,
   durationMs: positive, remainingMs: positive,
@@ -77,7 +78,7 @@ const battle = object<Battle>({
   attack: positive, defense: count, report: nullable(report),
 })
 
-const snapshot = object<Snapshot>({
+const common = {
   log: list(object<CampaignEvent>({ tick: count, kind: choice(...eventKinds), planet, side }), logLimit),
   selected: planet, paused: flag, speed: choice(1, 2),
   ticks: integer(0, Math.floor(Number.MAX_SAFE_INTEGER / TICK_MS) - 1),
@@ -86,8 +87,16 @@ const snapshot = object<Snapshot>({
   visitingShips: byPlanet(count), chaosVisitors: byPlanet(count),
   cargo: object<Snapshot['cargo']>({ imperium: byPlanet(count), chaos: byPlanet(count) }),
   // Each flight creates a map target and is checked against other targets for overlap.
-  flights: list(flight, 128), lastFlightId: count, plan: nullable(plan),
+  flights: list(flight, 128), lastFlightId: count,
   battle: nullable(battle), pendingBattles: list(battle, planetIds.length - 1), lastBattleId: count,
-})
+}
 
+const snapshot = object<Snapshot>({ ...common, plan: nullable(plan) })
 export const isSaveFile = object<SaveFile>({ format: choice(format), version: choice(version), state: snapshot })
+
+type OldPlan = Omit<MovePlan, 'troopsToLoad'> & { loadCargo: boolean }
+type OldSnapshot = Omit<Snapshot, 'plan'> & { plan: OldPlan | null }
+const oldPlan = object<OldPlan>({ ...route, loadCargo: flag })
+export const isVersion2 = object<{ format: typeof format, version: 2, state: OldSnapshot }>({
+  format: choice(format), version: choice(2), state: object<OldSnapshot>({ ...common, plan: nullable(oldPlan) }),
+})

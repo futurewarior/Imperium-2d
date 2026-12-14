@@ -45,6 +45,36 @@ async function pausedTravel(page: Page) {
   await expect(page.locator('.fleet-target')).toHaveAccessibleName('Flotte nach Helion · 3 s')
 }
 
+test('Eine offene v1.0.0-Verlegung lässt sich reduzieren und per JSON übernehmen', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  await openOffline(page, async () => {
+    await press('#menu')
+    await chooseFile(page, press, await readFile('tests/fixtures/v1.0.0.json', 'utf8'))
+    await press('#confirm-load')
+    await expect(page.locator('#cargo-count')).toHaveText('2 an Bord')
+    await press('#cargo-less')
+    await press('#menu')
+    const { data, save } = await exportJSON(page, press)
+    expect(save.state.plan?.troopsToLoad).toBe(1)
+    await press('#close')
+    await press('#cancel-move')
+    await press('#menu')
+    const before = await stored(page)
+    const excess = { ...save.state.plan, troopsToLoad: 3 }
+    await chooseFile(page, press, JSON.stringify({ ...save, state: { ...save.state, plan: excess } }))
+    await expect(page.locator('#confirm-load')).toBeHidden()
+    await expect(page.locator('#file-result')).toContainText('Die aktuelle Partie bleibt erhalten')
+    expect(await stored(page)).toBe(before)
+    await chooseFile(page, press, data)
+    await press('#confirm-load')
+    await expect(page.locator('#cargo-ground')).toHaveText('1 bleibt auf Asterion')
+    await expect(page.locator('#cargo-count')).toHaveText('1 an Bord')
+    await press('#send-fleet')
+    await expect(page.locator('#stock-troop')).toHaveText('× 1')
+    await expect(page.locator('.journey-state')).toContainText('1 Bodentrupp · Wartet auf Fortsetzen')
+  })
+})
+
 test('Autosave und JSON erhalten Bau, Fracht, Reise und den Bruchteil eines Ticks', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {

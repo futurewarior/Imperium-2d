@@ -2,6 +2,7 @@ import { DAILY_INCOME, START_REQUISITION } from '../data/economy'
 import { products, starting } from '../data/production'
 import { home, planetIds, routeBetween, target } from '../data/sector'
 import { dayOf, TICK_MS } from '../sim/clock'
+import { availableTroops } from '../sim/movement'
 import { cargoAt, shipsAt } from '../sim/orbit'
 import { isBuilding } from '../sim/production'
 import type { GameState } from '../sim/state'
@@ -69,10 +70,10 @@ function validMovement(state: GameState, budget: number): boolean {
   const initial = planetIds.reduce((sum, id) => sum + starting[id].units.ship + starting[id].units.troop, 0)
   if (units > initial + Math.floor(budget / Math.min(products.ship.cost, products.troop.cost))) return false
   if (!plan) return true
-  const { from, to, loadCargo, ships } = plan
+  const { from, to, troopsToLoad, ships } = plan
   return from === state.selected && ships <= shipsAt(state, from)
     && (!to || !!routeBetween(from, to))
-    && (!loadCargo || (!!to && state.owners[from] === 'imperium' && state.production[from].units.troop > 0))
+    && (!troopsToLoad || (!!to && troopsToLoad <= availableTroops(state, from)))
 }
 
 export function invalidReason(state: GameState): string | null {

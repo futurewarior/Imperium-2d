@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { home, target, type PlanetId } from '../src/data/sector'
 import { deserialize, serialize } from '../src/persistence/format'
+import { version } from '../src/persistence/schema'
 import { logLimit, outcome, record } from '../src/sim/campaign'
 import { dispatch, type Command } from '../src/sim/commands'
 import { initialState, type GameState } from '../src/sim/state'
@@ -23,7 +24,7 @@ function apply(state: GameState, ...actions: Command[]) {
 
 function move(from: PlanetId, to: PlanetId, embark = false): Command[] {
   const commands: Command[] = [{ type: 'select', id: from }, { type: 'beginMove' }, { type: 'previewMove', to }]
-  if (embark) commands.push({ type: 'setCargo', enabled: true })
+  if (embark) commands.push({ type: 'setCargo', count: 1 })
   return [...commands, { type: 'sendFleet' }]
 }
 
@@ -99,7 +100,7 @@ describe('Vespera-Kampagne', () => {
     for (const log of [[...state.log, state.log.at(-1)], [entry, { ...entry, tick: 0 }],
       [{ ...entry, tick: state.ticks + 1 }], [{ ...entry, kind: '<script>' }], [{ ...entry, side: 'neutral' }],
       [{ ...entry, planet: 'unbekannt' }]]) {
-      const file = { format: 'imperium-2d', version: 2, state: { ...state, build: undefined, log } }
+      const file = { format: 'imperium-2d', version, state: { ...state, build: undefined, log } }
       expect(deserialize(JSON.stringify(file), build).ok).toBe(false)
     }
   })

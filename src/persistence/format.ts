@@ -1,6 +1,6 @@
 import type { BuildInfo, GameState } from '../sim/state'
 import { outcome } from '../sim/campaign'
-import { expandSector } from './legacy'
+import { migrate } from './legacy'
 import { format, isSaveFile, record, version, type SaveFile } from './schema'
 import { invalidReason } from './validate'
 
@@ -24,8 +24,10 @@ export function deserialize(text: string, build: BuildInfo): LoadResult {
     return invalid('Die Datei enthält kein gültiges JSON.')
   }
   if (!record(value) || value.format !== format) return invalid('Kein Spielstand von Imperium 2D.')
-  if (value.version !== version && value.version !== 1) return invalid('Unbekannte Speicherversion. Erwartet wird Version ' + version + '.')
-  const candidate = value.version === 1 ? expandSector(value, build) : value
+  if (value.version !== version && value.version !== 1 && value.version !== 2) {
+    return invalid('Unbekannte Speicherversion. Erwartet wird Version ' + version + '.')
+  }
+  const candidate = value.version === version ? value : migrate(value, build)
   if (!isSaveFile(candidate)) return invalid('Der Spielstand enthält fehlende, unbekannte oder ungültige Daten.')
   const state = { ...candidate.state, build }
   const reason = invalidReason(state)

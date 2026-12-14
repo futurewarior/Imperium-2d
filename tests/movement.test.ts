@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { home, planetIds, routeBetween, routes, target, type PlanetId } from '../src/data/sector'
 import { dispatch, type Command } from '../src/sim/commands'
-import { knownEnemies, moveBlocker, shipsAt } from '../src/sim/movement'
+import { availableTroops, cargoAt, knownEnemies, moveBlocker, plannedTroops, shipsAt } from '../src/sim/movement'
 import { initialState, type GameState } from '../src/sim/state'
 
 const start = () => initialState({ version: '0.4.0', commit: 'a77e1f2' })
@@ -12,7 +12,7 @@ const run = { type: 'pause', paused: false } as const
 const preview = (to: PlanetId) => ({ type: 'previewMove', to } as const)
 const select = (id: PlanetId) => ({ type: 'select', id } as const)
 const wait = (elapsedMs: number) => ({ type: 'advance', elapsedMs } as const)
-const build = (id: number, product: 'shipyard' | 'ship') =>
+const build = (id: number, product: 'shipyard' | 'ship' | 'garrison' | 'troop') =>
   ({ type: 'order', id, planet: home, product } as const)
 
 function apply(state: GameState, ...commands: Command[]): GameState {
@@ -36,6 +36,66 @@ function inventory(state: GameState): number {
   const ready = planetIds.reduce((sum, id) => sum + shipsAt(state, id), 0)
   return state.flights.reduce((sum, flight) => sum + flight.ships, ready)
 }
+
+describe('Gezielte Beladung', () => {
+  const load = (count: number) => ({ type: 'setCargo', count } as const)
+  const pause = { type: 'pause', paused: true } as const
+  const garrison = apply(start(), build(1, 'garrison'), run, wait(6000))
+  const ready = apply(garrison, build(2, 'troop'), build(3, 'troop'), wait(8000), pause)
+  const plan = apply(ready, begin, preview('helion'))
+
+  it('entnimmt erst beim Senden genau die eingestellte Anzahl und hält die Reise in Pause', () => {
+    for (const count of [0, 1, 2, 3]) {
+      const chosen = apply(plan, load(3), load(count), wait(30000))
+      expect(plannedTroops(chosen)).toBe(count)
+      expect(chosen.production).toBe(ready.production)
+      expect(apply(chosen, cancel)).toEqual(ready)
+      const sent = apply(chosen, send)
+      expect(sent.flights).toHaveLength(1)
+      expect(sent.flights[0]).toMatchObject({ troops: count, remainingMs: 8000 })
+      expect(availableTroops(sent, home)).toBe(3 - count)
+      expect(sent.requisition).toBe(ready.requisition)
+      expect(apply(sent, wait(30000))).toBe(sent)
+      blocked(sent, send, 'Keine Verlegung')
+    }
+  })
+
+  it('nimmt später rekrutierte Trupps nur nach erneuter Auswahl mit', () => {
+    const recruiting = apply(garrison, build(2, 'troop'), begin, preview('helion'), load(1))
+    const finished = apply(recruiting, wait(4000))
+    expect(availableTroops(finished, home)).toBe(2)
+    expect(plannedTroops(finished)).toBe(1)
+    expect(availableTroops(apply(finished, send), home)).toBe(1)
+    expect(availableTroops(apply(finished, load(2), send), home)).toBe(0)
+  })
+
+  it('verwirft ungültige Mengen, auch bei einer ungültig gewordenen Vorschau', () => {
+    for (const count of [-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      blocked(plan, load(count), 'Ungültige Anzahl')
+    }
+    blocked(plan, load(4), 'Nur 3')
+    const chosen = apply(plan, load(2))
+    blocked({ ...chosen, production: start().production }, send, 'Nur 1')
+    expect(apply(chosen, preview('helion'))).toBe(chosen)
+    expect(plannedTroops(apply(chosen, preview('nivis')))).toBe(0)
+  })
+
+  it('behält beim Weiterflug die Teilmenge an Bord und setzt nur sie zur Landung ein', () => {
+    const orbit = apply(plan, load(2), send, run, wait(8000), select('helion'), begin, preview('nivis'))
+    expect(availableTroops(orbit, 'helion')).toBe(0)
+    blocked(orbit, load(1), 'Keine eigenen')
+    expect(plannedTroops(apply(orbit, load(0)))).toBe(2)
+    const arrived = apply(orbit, send, wait(6000))
+    expect(cargoAt(arrived, 'helion')).toBe(0)
+    expect(cargoAt(arrived, 'nivis')).toBe(2)
+    const landing = apply(arrived, { type: 'land', planet: 'nivis' })
+    expect(landing.battle).toMatchObject({ kind: 'ground', attack: 2 })
+    const landed = apply(landing, { type: 'resolveBattle', id: 1 })
+    expect(availableTroops(landed, home)).toBe(1)
+    expect(availableTroops(landed, 'nivis')).toBe(2)
+    expect(cargoAt(landed, 'nivis')).toBe(0)
+  })
+})
 
 describe('Verlegeplanung', () => {
   it('verwendet feste Reisezeiten in beiden Richtungen und keine indirekten Wege', () => {
@@ -68,14 +128,14 @@ describe('Verlegeplanung', () => {
     const state = start()
     for (const command of [preview('helion'), send, cancel]) blocked(state, command, 'Keine Verlegung')
     const plan = apply(state, begin)
-    expect(plan.plan).toEqual({ from: home, to: null, ships: 1, loadCargo: false })
+    expect(plan.plan).toEqual({ from: home, to: null, ships: 1, troopsToLoad: 0 })
     blocked(plan, begin, 'bereits')
     blocked(plan, send, 'Ziel wählen')
     blocked(plan, select('helion'), 'abbrechen')
     blocked(plan, preview('constructor' as PlanetId), 'Unbekannter Zielplanet')
     blocked(plan, preview(home), 'Keine direkte Warp-Route')
     const confirmedTarget = apply(plan, preview('helion'), preview('nivis'))
-    expect(confirmedTarget.plan).toEqual({ from: home, to: 'nivis', ships: 1, loadCargo: false })
+    expect(confirmedTarget.plan).toEqual({ from: home, to: 'nivis', ships: 1, troopsToLoad: 0 })
     blocked(confirmedTarget, preview(target), 'Keine direkte Warp-Route')
     const reset = apply(confirmedTarget, { type: 'changeDestination' })
     expect(reset).toEqual(plan)

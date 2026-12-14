@@ -1,5 +1,5 @@
 import { initialState, type BuildInfo } from '../sim/state'
-import { record, version } from './schema'
+import { isVersion2, record, version, type SaveFile } from './schema'
 
 const original = ['asterion', 'helion', 'varkos', 'nivis']
 const known = (id: unknown) => typeof id === 'string' && original.includes(id)
@@ -8,7 +8,7 @@ const oldMap = (value: unknown): value is Record<string, unknown> => record(valu
 
 // Extend only exact four-world maps. Missing fields or references to a world
 // that did not exist in v0.6 must not become valid by filling in defaults.
-export function expandSector(file: Record<string, unknown>, build: BuildInfo): unknown {
+function expandSector(file: Record<string, unknown>, build: BuildInfo): unknown {
   const old = file.state
   if (!record(old) || Object.hasOwn(old, 'log') || !known(old.selected)) return null
   const { production, owners, visitingShips, chaosVisitors, cargo, plan, flights, battle, pendingBattles } = old
@@ -21,7 +21,7 @@ export function expandSector(file: Record<string, unknown>, build: BuildInfo): u
 
   const start = initialState(build)
   return {
-    ...file, version, state: {
+    ...file, version: 2, state: {
       ...old, log: [],
       production: { ...start.production, ...production },
       owners: { ...start.owners, ...owners },
@@ -33,4 +33,16 @@ export function expandSector(file: Record<string, unknown>, build: BuildInfo): u
       },
     },
   }
+}
+
+// Freeze the old all-or-none choice at the saved ground strength, before time resumes.
+export function migrate(file: Record<string, unknown>, build: BuildInfo): SaveFile | null {
+  const previous = file.version === 1 ? expandSector(file, build) : file
+  if (!isVersion2(previous)) return null
+  const { state, format } = previous
+  if (!state.plan) return { format, version, state: { ...state, plan: null } }
+  const { loadCargo, ...route } = state.plan
+  const troopsToLoad = loadCargo ? state.production[route.from].units.troop : 0
+  if (loadCargo && !troopsToLoad) return null
+  return { format, version, state: { ...state, plan: { ...route, troopsToLoad } } }
 }
