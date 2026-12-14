@@ -8,6 +8,8 @@ assert.match(html, /<script\b[^>]*>\s*\S[\s\S]+?<\/script>/i, 'Inline-Spielcode 
 assert.match(html, /<style\b[^>]*>\s*\S[\s\S]+?<\/style>/i, 'Inline-Stile fehlen.')
 assert.match(html, /<canvas\b/i, 'Sternenkarte fehlt.')
 assert.match(html, /<\/html>\s*$/i, 'HTML ist unvollständig.')
+assert.doesNotMatch(html, /<(?:video|audio|source|track|iframe|object|embed)\b|data:(?:video|audio)\//i,
+  'Audiovisuelle Medien gehören in die externe Produktion.')
 
 // Pruefe auch relative Dateipfade. Das ns-Attribut von Inline-SVG ist keine Ressource.
 const references = [

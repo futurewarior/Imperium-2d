@@ -6,11 +6,11 @@ export function generator(seed: number): () => number {
   }
 }
 
-export function surface(width: number, height: number): CanvasRenderingContext2D {
+export function surface(width: number, height: number, alpha = true): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  const context = canvas.getContext('2d')
+  const context = canvas.getContext('2d', { alpha })
   if (!context) throw new Error('Canvas 2D nicht verfügbar')
   return context
 }

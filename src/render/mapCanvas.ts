@@ -1,8 +1,8 @@
-import { planetIds, routeBetween, routes, target as objective, worlds, type PlanetId } from '../data/sector'
+import { factions, planetIds, routeBetween, routes, target as objective, worlds, type PlanetId } from '../data/sector'
 import { shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { Camera } from './camera'
-import { drawSpace } from './celestial'
+import { mapSky } from './space'
 import { paintRoute, paintWorld, type Spot } from './chart'
 import { flightLayer } from './flightLayer'
 import { orbitBadge, paintDestination, paintLane, paintStation } from './navigation'
@@ -31,6 +31,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
   const container = canvas.parentElement
   if (!context || !container) throw new Error('Sternenkarte benötigt Canvas 2D')
   const ctx = context
+  const sky = mapSky()
   let model = initial
   const flights = flightLayer(layer, initial, events.select)
   let frame = 0
@@ -128,29 +129,36 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
     const { location, radius, compact, tiny, flat } = projection()
     const anchor = camera.project(width / 2, height / 2)
-    const margin = 0.08
-    ctx.save()
-    ctx.translate(-width * margin + (anchor.x - width / 2) * 0.05, -height * margin + (anchor.y - height / 2) * 0.05)
-    drawSpace(ctx, width * (1 + margin * 2), height * (1 + margin * 2))
-    ctx.restore()
+    sky(ctx, anchor.x / width - .5, anchor.y / height - .5)
 
-    spots = planetIds.map((id, i) => {
+    // Finish projection reads before writing any button styles. Interleaving
+    // them forces an extra browser layout for every planet while zooming.
+    spots = planetIds.map(id => {
       const { x, y } = location(id)
       const point = camera.project(x, y)
       const r = radius * worlds[id].size * Math.pow(camera.zoom, 0.78)
+      return { id, ...point, radius: r, small: height < 260 && camera.zoom < 1.25, sideLabel: flat && camera.zoom < 1.25 }
+    })
+    for (const [i, point] of spots.entries()) {
+      const { id, radius: r } = point
       const target = targets[i]!
       const size = Math.max(48, r * 2 + 18)
       target.style.width = target.style.height = size + 'px'
       target.style.transform = 'translate(' + (point.x - size / 2) + 'px,' + (point.y - size / 2) + 'px)'
-      target.setAttribute('aria-pressed', String(selected === id))
       const reachable = !!plan && !!routeBetween(plan.from, id)
+      const focus = highlighted && id === objective
+      const disabled = !!plan && !reachable
+      if (target.dataset.owner === model.owners[id] && target.dataset.reachable === String(reachable)
+        && target.dataset.highlighted === String(focus) && target.ariaPressed === String(selected === id)
+        && target.ariaDisabled === String(disabled)) continue
+      target.ariaPressed = String(selected === id)
       target.dataset.reachable = String(reachable)
       target.dataset.owner = model.owners[id]
-      target.dataset.highlighted = String(highlighted && id === objective)
-      target.setAttribute('aria-disabled', String(!!plan && !reachable))
+      target.dataset.highlighted = String(focus)
+      target.ariaDisabled = String(disabled)
+      target.ariaDescription = factions[model.owners[id]].name + (worlds[id].capital ? ' · Hauptwelt' : '')
       target.setAttribute('aria-label', worlds[id].name + (reachable ? ' als Reiseziel auswählen' : ' auswählen'))
-      return { id, ...point, radius: r, small: height < 260 && camera.zoom < 1.25, sideLabel: flat && camera.zoom < 1.25 }
-    })
+    }
     for (const { from, to } of routes) {
       const a = spots.find(s => s.id === from)!
       const b = spots.find(s => s.id === to)!
@@ -158,7 +166,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
         const [origin, dest] = from === plan.from ? [a, b] : [b, a]
         paintLane(ctx, origin, dest, plan.to === dest.id)
       } else {
-        paintRoute(ctx, a, b, from === selected || to === selected)
+        paintRoute(ctx, a, b, from === selected || to === selected, !!plan)
       }
     }
     for (const s of spots) {
@@ -201,7 +209,8 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
         if (point.x < inset || point.x > canvas.clientWidth - inset
           || point.y < inset || point.y > canvas.clientHeight - inset) camera.focus(x, y)
       }
-      if (state.selected !== previous.selected || state.plan !== previous.plan || state.owners !== previous.owners
+      if (state.selected !== previous.selected || state.plan?.from !== previous.plan?.from
+        || state.plan?.to !== previous.plan?.to || state.owners !== previous.owners
         || planetIds.some(id => shipsAt(state, id) !== shipsAt(previous, id)
           || shipsAt(state, id, 'chaos') !== shipsAt(previous, id, 'chaos'))) invalidate()
     },

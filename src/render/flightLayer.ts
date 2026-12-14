@@ -4,44 +4,12 @@ import type { Flight } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import type { Spot } from './chart'
 import { lane } from './navigation'
+import { drawShip } from './ship'
 
 type Context = CanvasRenderingContext2D
 interface Point { x: number; y: number }
 
-const hull = new Path2D('M16 0L3 -5L-6 -5L-10 -10L-12 -10L-10 -2L-8 0L-10 2L-12 10L-10 10L-6 5L3 5Z')
-const deck = new Path2D('M12 0L-1 -3L-9 0L-1 3Z')
-const raider = new Path2D('M15 0L-2 -4L7 -13L-12 -7L-8 0L-12 7L7 13L-2 4Z')
-
-function drawShip(ctx: Context, point: Point, angle: number, moving: boolean, flight: Flight) {
-  const enemy = flight.faction === 'chaos'
-  const shape = enemy ? raider : hull
-  ctx.save()
-  ctx.translate(point.x, point.y)
-  ctx.rotate(angle)
-  ctx.fillStyle = enemy ? '#ff866e' : '#ffe0a3'
-  ctx.lineWidth = 1.6
-  ctx.strokeStyle = '#121821'
-  ctx.shadowColor = factions[flight.faction].color
-  ctx.shadowBlur = 8
-  ctx.fill(shape)
-  ctx.stroke(shape)
-  ctx.shadowBlur = 0
-  ctx.fillStyle = enemy ? '#971a1a' : '#845d39'
-  ctx.fill(deck)
-  ctx.fillStyle = '#fffbea'
-  ctx.fillRect(-6, -1, 10, 2)
-  if (moving) {
-    const jet = ctx.createLinearGradient(-34, 0, -8, 0)
-    jet.addColorStop(0, '#69deff00')
-    jet.addColorStop(.8, enemy ? '#ff694b' : '#81eaff')
-    jet.addColorStop(1, '#ffffff')
-    ctx.fillStyle = jet
-    for (const y of [-3, 3]) ctx.fillRect(-34, y - 1.2, 25, 2.4)
-  }
-  ctx.restore()
-}
-
-function drawTime(ctx: Context, text: string, point: Point, spots: Spot[], ships: Point[], labels: Point[]) {
+function drawTime(ctx: Context, flight: Flight, speed: GameState['speed'], point: Point, spots: Spot[], ships: Point[], labels: Point[]) {
   // Choose a clear space near the ship, away from planet names and other countdowns.
   const offsets = [[0, -25], [32, -15], [-32, -15], [0, 25], [36, 12], [-36, 12]] as const
   const scale = ctx.getTransform().a
@@ -58,16 +26,17 @@ function drawTime(ctx: Context, text: string, point: Point, spots: Spot[], ships
   ctx.save()
   ctx.translate(pos.x, pos.y)
   ctx.fillStyle = '#071521f7'
-  ctx.strokeStyle = '#80d4ea'
+  ctx.strokeStyle = factions[flight.faction].color
   ctx.beginPath()
   ctx.roundRect(-19, -10, 38, 20, 4)
   ctx.fill()
   ctx.stroke()
-  ctx.fillStyle = '#d7f6ff'
+  ctx.fillStyle = '#fffaed'
   ctx.font = 'bold 12px Arial, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(text, 0, .5)
+  const prefix = flight.faction === 'chaos' ? 'C ' : ''
+  ctx.fillText(prefix + travelSeconds(flight.remainingMs, speed) + ' s', 0, .5)
   ctx.restore()
 }
 
@@ -121,12 +90,11 @@ export function flightLayer(canvas: HTMLCanvasElement, initial: GameState, selec
       target.point = point
       // Keep the 44 px hit box on whole CSS pixels. The sprite retains sub-pixel motion.
       target.button.style.transform = 'translate(' + Math.round(point.x - 22) + 'px,' + Math.round(point.y - 22) + 'px)'
-      drawShip(ctx, point, angle, !model.paused, flight)
+      drawShip(ctx, point.x, point.y, angle, flight.faction, !model.paused)
     }
     const labels: Point[] = []
     for (const [i, flight] of model.flights.entries()) {
-      const prefix = flight.faction === 'chaos' ? 'C ' : ''
-      drawTime(ctx, prefix + travelSeconds(flight.remainingMs, model.speed) + ' s', ships[i]!, positions, ships, labels)
+      drawTime(ctx, flight, model.speed, ships[i]!, positions, ships, labels)
     }
     if (!model.paused && model.flights.length) frame = requestAnimationFrame(paint)
   }

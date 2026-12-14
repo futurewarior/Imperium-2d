@@ -107,11 +107,12 @@ function terrain(kind: PlanetKind, x: number, y: number, z: number, light: numbe
   }
 }
 
-const resolution = 144
+// One detailed disc per world, shared by the map, portraits and battle view.
+const resolution = 120
 const sprites = new Map<PlanetKind, HTMLCanvasElement>()
 
 function render(kind: PlanetKind): HTMLCanvasElement {
-  const extent = kind === 'gas' ? 254 : 194
+  const extent = Math.ceil(resolution * (kind === 'gas' ? 1.76 : 1.32))
   const ctx = surface(extent * 2, extent * 2)
   const pixels = ctx.createImageData(extent * 2, extent * 2)
   const [red, green, blue] = atmosphere[kind]
@@ -123,13 +124,14 @@ function render(kind: PlanetKind): HTMLCanvasElement {
       const d = Math.sqrt(x * x + y * y)
       const direction = -0.69 * x - 0.62 * y
       let r = red, g = green, b = blue
-      let alpha = (0.17 + 0.55 * clamp(direction)) * Math.exp((1 - d) * 16)
+      let alpha = (0.24 + 0.55 * clamp(direction)) * Math.exp((1 - d) * 14)
       if (d < 1) {
         const z = Math.sqrt(1 - d * d)
         const light = 0.037 + 1.09 * clamp(direction + 0.37 * z + 0.085) ** 0.76
         const base = terrain(kind, x, y, z, light)
-        const rim = (0.18 + light) * (1 - z) ** 3
-        const glare = 187 * rim ** 2
+        const rim = (0.34 + light) * (1 - z) ** 2.8
+        const reflection = kind === 'ocean' ? 55 * clamp(1 - 20 * ((x + .42) ** 2 + (y + .37) ** 2)) ** 3 : 0
+        const glare = 163 * rim ** 2 + reflection
         r = 2 + base[0] + red * rim + glare
         g = 3 + base[1] + green * rim + glare
         b = 8 + base[2] + blue * rim + glare
@@ -174,7 +176,7 @@ export function drawPlanet(
   }
   const size = radius * sprite.width / resolution
   ctx.save()
-  ctx.imageSmoothingQuality = 'high'
+  ctx.imageSmoothingQuality = 'medium'
   ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size)
   ctx.restore()
 }

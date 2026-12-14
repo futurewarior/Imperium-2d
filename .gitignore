@@ -5,3 +5,16 @@ dist-offline/
 test-results/
 playwright-report/
 *.local
+
+# Local production files. Keep only the workflow notes under version control.
+/media/blender/*
+!/media/blender/README.md
+/media/trailers/*
+!/media/trailers/README.md
+*.blend
+*.blend[0-9]*
+*.exr
+*.mov
+*.mp4
+*.webm
+*.mkv
