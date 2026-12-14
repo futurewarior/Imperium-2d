@@ -1,12 +1,17 @@
-import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
+import { DEBIT_COST } from '../data/economy'
 import { products, type ProductId } from '../data/production'
 import { planetIds, type PlanetId } from '../data/sector'
-import { dayOf, TICK_MS } from './clock'
-import { advanceFlights, handleMovement, type MovementCommand } from './movement'
-import { advanceProduction, orderBlocker } from './production'
+import { advance } from './advance'
+import type { AiAction } from './ai'
+import { handleBattle, type BattleCommand } from './combat'
+import { handleMovement, type MovementCommand } from './movement'
+import { orderBlocker } from './production'
 import type { GameState, Speed } from './state'
 
+export { dailyIncome } from './advance'
+
 export type Command =
+  | BattleCommand
   | MovementCommand
   | { type: 'advance', elapsedMs: number }
   | { type: 'select', id: PlanetId }
@@ -23,31 +28,6 @@ function reject(state: GameState, reason: string): Result {
   return { ok: false, state, reason }
 }
 
-function advance(state: GameState, elapsedMs: number): Result {
-  if (!Number.isSafeInteger(elapsedMs) || elapsedMs < 0) {
-    return reject(state, 'Die Zeitspanne muss in ganzen, nicht negativen Millisekunden angegeben werden.')
-  }
-  if (state.paused || elapsedMs === 0) return { ok: true, state }
-
-  // The remainder is already in simulation time, independent of the current speed.
-  const simulatedMs = elapsedMs * state.speed
-  const totalMs = state.remainderMs + simulatedMs
-  const ticks = state.ticks + Math.floor(totalMs / TICK_MS)
-  if (!Number.isSafeInteger(totalMs) || !Number.isSafeInteger(ticks)) {
-    return reject(state, 'Die Zeitspanne überschreitet den sicheren Zahlenbereich.')
-  }
-
-  // Every crossed day boundary pays exactly once, including delayed frames.
-  const income = (dayOf(ticks) - dayOf(state.ticks)) * DAILY_INCOME
-  const requisition = state.requisition + income
-  if (!Number.isSafeInteger(requisition)) {
-    return reject(state, 'Der Requisitionsbestand würde den sicheren Zahlenbereich überschreiten.')
-  }
-  const production = advanceProduction(state.production, ticks - state.ticks)
-  const next = { ...state, ticks, remainderMs: totalMs % TICK_MS, requisition, production }
-  return { ok: true, state: advanceFlights(next, simulatedMs) }
-}
-
 export function debitBlocker(state: GameState): string | null {
   return state.requisition < DEBIT_COST
     ? 'Es fehlen ' + (DEBIT_COST - state.requisition) + ' Requisition.'
@@ -55,16 +35,35 @@ export function debitBlocker(state: GameState): string | null {
 }
 
 export function dispatch(state: GameState, command: Command): Result {
+  return applyCommand(state, { side: 'imperium', command })
+}
+
+// Actor context is private: a player command cannot impersonate the AI.
+type Request = { side: 'imperium', command: Command } | { side: 'chaos', command: AiAction }
+
+function submitAi(state: GameState, command: AiAction): Result {
+  return applyCommand(state, { side: 'chaos', command })
+}
+
+function applyCommand(state: GameState, { command, side }: Request): Result {
   if (!command || typeof command !== 'object') return reject(state, 'Ungültiger Befehl.')
+  if (state.battle && command.type !== 'advance' && command.type !== 'resolveBattle' && command.type !== 'closeBattle') {
+    return reject(state, 'Zuerst das laufende Gefecht abschließen.')
+  }
   switch (command.type) {
     case 'advance':
-      return advance(state, command.elapsedMs)
+      return advance(state, command.elapsedMs, submitAi)
+    case 'land':
+    case 'resolveBattle':
+    case 'closeBattle':
+      return handleBattle(state, command, side)
     case 'beginMove':
     case 'previewMove':
+    case 'setCargo':
     case 'changeDestination':
     case 'cancelMove':
     case 'sendFleet':
-      return handleMovement(state, command)
+      return handleMovement(state, command, side === 'chaos' ? command.plan : undefined)
     case 'select':
       if (state.plan) return reject(state, 'Zuerst die Verlegung bestätigen oder abbrechen.')
       if (!planetIds.includes(command.id)) return reject(state, 'Unbekannter Planet.')

@@ -1,11 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { checkLayout, openOffline, pinch, pointOn, timedControls } from './browser'
-
-async function chooseWorld(page: Page, isMobile: boolean, name: string) {
-  const { x, y } = await pointOn(page, name)
-  if (isMobile) await page.touchscreen.tap(x, y)
-  else await page.mouse.click(x, y)
-}
+import { expect, test } from '@playwright/test'
+import { checkLayout, chooseWorld, openOffline, pinch, pointOn, timedControls } from './browser'
 
 test('Inspektion, Gesten, Zielwechsel und Abbruch senden keine Flotte', async ({ page, isMobile }) => {
   const press = async (selector: string) => {
@@ -129,6 +123,8 @@ test('Flug und Restzeit bleiben in Pause stehen und enden bei 2× exakt im Zielo
 
     await chooseWorld(page, isMobile, 'Helion')
     await expect(page.locator('#summary-owner')).toHaveText('Neutral')
+    await expect(page.locator('#land')).toBeDisabled()
+    await expect(page.locator('#landing-reason')).toHaveText('Keine Bodentruppen an Bord.')
     await expect(page.locator('#fleet-count')).toHaveText('1 Raumschiff im Orbit')
     await press('#move')
     await expect(page.locator('.destination')).toHaveCount(3)

@@ -1,12 +1,14 @@
-import { factions, neighbours, planetIds, worlds, type PlanetId } from '../data/sector'
+import { factions, home, neighbours, planetIds, target, worlds, type Faction, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
 import type { ProductId } from '../data/production'
 import { dayOf, tickOfDay, TICK_MS, TICKS_PER_DAY } from '../sim/clock'
-import { debitBlocker } from '../sim/commands'
+import { dailyIncome, debitBlocker } from '../sim/commands'
+import type { BattleCommand } from '../sim/combat'
 import type { MovementCommand } from '../sim/movement'
 import type { GameState, Speed } from '../sim/state'
 import { byId } from './dom'
+import { battlePanel } from './battle'
 import { fleetPanel } from './fleet'
 import { icon, mountIcons } from './icons'
 import { productionPanel } from './production'
@@ -17,6 +19,7 @@ interface Controls {
   debit: () => void
   order: (product: ProductId) => void
   move: (command: MovementCommand) => void
+  battle: (command: BattleCommand) => void
   speed: (speed: Speed) => void
   reset: () => void
   zoomBy: (factor: number) => void
@@ -26,6 +29,7 @@ export function hud(initial: GameState, controls: Controls) {
   mountIcons()
   const production = productionPanel(controls.order)
   const fleet = fleetPanel(controls.move, controls.select, production.notice)
+  const battle = battlePanel(controls.battle)
   let selected = initial.selected
   const panel = byId('inspector')
   const details = byId('details')
@@ -69,7 +73,7 @@ export function hud(initial: GameState, controls: Controls) {
     controls.reset()
   }
 
-  function routeButton(id: PlanetId): HTMLButtonElement {
+  function routeButton(id: PlanetId, faction: Faction): HTMLButtonElement {
     const world = worlds[id]
     const button = document.createElement('button')
     button.type = 'button'
@@ -83,30 +87,32 @@ export function hud(initial: GameState, controls: Controls) {
     const name = document.createElement('span')
     name.textContent = world.name
     const owner = document.createElement('span')
-    owner.className = 'route-owner ' + world.faction
-    owner.append(icon(world.faction), factions[world.faction].short)
+    owner.className = 'route-owner ' + faction
+    owner.append(icon(faction), factions[faction].short)
     button.append(thumb, name, owner, icon('right'))
     button.onclick = () => controls.select(id)
     return button
   }
 
-  function showPlanet(id: PlanetId): void {
+  function showPlanet(state: GameState): void {
+    const id = state.selected
     selected = id
     const planet = worlds[id]
-    const faction = factions[planet.faction]
-    panel.dataset.owner = planet.faction
+    const owner = state.owners[id]
+    const faction = factions[owner]
+    panel.dataset.owner = owner
     const adjacent = neighbours(id)
     byId('name').textContent = byId('summary-name').textContent = planet.name
-    byId('summary-owner').replaceChildren(icon(planet.faction), faction.short)
-    byId('owner').replaceChildren(icon(planet.faction), faction.name)
+    byId('summary-owner').replaceChildren(icon(owner), faction.short)
+    byId('owner').replaceChildren(icon(owner), faction.name)
     byId('class').textContent = planet.terrain
-    byId('role').textContent = planet.capital ? 'Hauptwelt' : 'Ungebunden'
+    byId('role').textContent = planet.capital ? 'Hauptwelt' : owner === 'neutral' ? 'Ungebunden' : 'Kolonie'
     byId('description').textContent = planet.description
     byId('count').textContent = String(adjacent.length)
-    byId('routes').replaceChildren(...adjacent.map(routeButton))
-    portrait(byId('portrait'), id)
+    byId('routes').replaceChildren(...adjacent.map(other => routeButton(other, state.owners[other])))
+    portrait(byId('portrait'), id, false, owner)
     portrait(byId('mini'), id, true)
-    production.select(id)
+    production.select(state)
     details.scrollTop = 0
     expand(panel.classList.contains('open'))
   }
@@ -115,14 +121,14 @@ export function hud(initial: GameState, controls: Controls) {
   const segments = Array.from({ length: TICKS_PER_DAY }, () => document.createElement('i'))
   progress.replaceChildren(...segments)
   progress.setAttribute('aria-valuemax', String(TICKS_PER_DAY))
-  byId('income').textContent = '+' + DAILY_INCOME + ' / Tag'
   const daySeconds = TICKS_PER_DAY * TICK_MS / 1000
-  byId('economy-help').textContent = 'Alle ' + TICKS_PER_DAY + ' Ticks bringt Asterion ' + DAILY_INCOME
-    + ' Requisition ein. Ein Spieltag dauert bei 1× ' + daySeconds + ' Sekunden, bei 2× ' + daySeconds / 2
+  byId('economy-help').textContent = 'Solange du Asterion hältst, erhältst du alle ' + TICKS_PER_DAY + ' Ticks ' + DAILY_INCOME
+    + ' Requisition. Ein Spieltag dauert bei 1× ' + daySeconds + ' Sekunden, bei 2× ' + daySeconds / 2
     + ' Sekunden. Während der Pause stehen Zeit und Einkommen still. Du kannst weiterhin Befehle geben.'
 
   function showEconomy(state: GameState, previous?: GameState): void {
     const { paused, speed, ticks, requisition } = state
+    if (state.owners !== previous?.owners) byId('income').textContent = '+' + dailyIncome(state) + ' / Tag'
     if (paused !== previous?.paused) {
       byId('clock').classList.toggle('running', !paused)
       byId('status').textContent = paused ? 'Pausiert' : 'Läuft'
@@ -150,17 +156,23 @@ export function hud(initial: GameState, controls: Controls) {
     }
   }
 
-  function refresh(state: GameState, previous?: GameState) {
+  function refresh(state: GameState, previous?: GameState, inspect = false) {
+    if (state.owners !== previous?.owners) {
+      byId('home-goal').textContent = state.owners[home] === 'imperium' ? 'Halte' : 'Erobere'
+      byId('target-goal').textContent = state.owners[target] === 'imperium' ? 'Halte' : 'Erobere'
+    }
+    if (inspect || state.selected !== previous?.selected || state.owners !== previous.owners) showPlanet(state)
     showEconomy(state, previous)
     production.refresh(state, previous)
-    if (previous?.plan && state.flights.length > previous.flights.length) expand(false)
+    if (state.battle || (previous?.plan && !state.plan && state.flights.length > previous.flights.length)) expand(false)
     fleet.refresh(state, previous)
+    if (state.battle && !previous?.battle) production.notice('')
+    battle.refresh(state, previous)
   }
 
-  showPlanet(initial.selected)
   refresh(initial)
   return {
-    refresh, showPlanet, receipt, notice: production.notice,
+    refresh, receipt, notice: production.notice,
     collapse: () => expand(false),
     scale(zoom: number) {
       byId('scale').textContent = Math.round(100 * zoom) + ' %'

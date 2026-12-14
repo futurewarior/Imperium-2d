@@ -1,4 +1,4 @@
-import { factions, target, worlds, type PlanetId } from '../data/sector'
+import { factions, target, worlds, type Faction, type PlanetId } from '../data/sector'
 import { drawPlanet, drawSpace } from './celestial'
 import { emblems } from './marks'
 
@@ -74,10 +74,10 @@ function orbit(ctx: Context, radius: number, color: string, selected: boolean, g
   }
 }
 
-export function paintWorld(ctx: Context, spot: Spot, selected: boolean, compact: boolean, tiny: boolean): void {
+export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: boolean, compact: boolean, tiny: boolean): void {
   const { id, radius, x, y } = spot
   const world = worlds[id]
-  const faction = factions[world.faction]
+  const faction = factions[owner]
   const color = faction.color
   ctx.save()
   ctx.translate(x, y)
@@ -128,21 +128,21 @@ export function paintWorld(ctx: Context, spot: Spot, selected: boolean, compact:
     ctx.translate(-ctx.measureText(world.name.toUpperCase()).width / 2 - 18, -7)
     ctx.scale(14 / 24, 14 / 24)
   }
-  ctx.fill(seals[world.faction], 'evenodd')
+  ctx.fill(seals[owner], 'evenodd')
   ctx.restore()
 }
 
-export function portrait(canvas: HTMLCanvasElement, id: PlanetId, small = false): void {
+export function portrait(canvas: HTMLCanvasElement, id: PlanetId, small = false, owner?: Faction): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Planetenansicht benötigt Canvas 2D')
   const { width, height } = canvas
   ctx.clearRect(0, 0, width, height)
-  const { kind, faction } = worlds[id]
+  const { kind } = worlds[id]
   if (!small) {
     drawSpace(ctx, width, height)
     ctx.save()
     ctx.translate(width / 2, height / 2)
-    ctx.strokeStyle = factions[faction].color + '61'
+    ctx.strokeStyle = owner ? factions[owner].color + '61' : '#bad3e061'
     ctx.lineWidth = 1.6
     arc(ctx, height * 0.45)
     for (let n = 0; n < 72; n++) {

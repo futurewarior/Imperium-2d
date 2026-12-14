@@ -1,0 +1,192 @@
+/* Orbit, garrison and transport are independent from planet ownership. */
+.faction-tag, #landing-status, .battle-top, #battle-paused, #forces strong, #remain-paused {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.faction-tag { color: var(--ink) }
+.faction-tag svg, #landing-status svg { width: 18px; height: 18px }
+#battle [hidden], #landing[hidden], #land[hidden], #load-troops[hidden], #cargo-info[hidden] { display: none }
+#landing {
+  display: flex;
+  order: 4;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 6px;
+  padding: 8px var(--pad);
+  background: linear-gradient(105deg, #112631, #111e2a);
+  border-top: 1px solid #65bac14a;
+}
+#landing-status { color: var(--gold); font-size: 14px; gap: 5px }
+#landing.hostile { background: linear-gradient(100deg, #361d24, #1d1b25) }
+#landing.hostile #landing-status { color: #ff9986 }
+#landing-reason { display: block; font-size: 12px; color: #c3d6e0; line-height: 1.25; margin-top: 2px }
+#land { padding: 0 10px; white-space: nowrap; gap: 5px; font-size: 13px; transition: none }
+#land:disabled { background: #273642; color: #b2c2d0; box-shadow: none; border-color: #4a6374; opacity: 1 }
+#load-troops, #cargo-info {
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  width: 100%;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+#load-troops { background: #152431; text-align: left; justify-content: start; gap: 8px; line-height: 1.2 }
+#load-troops > span:first-child { border: 1px solid #7d93a7; display: flex; padding: 1px; color: transparent }
+#load-troops svg { width: 15px; height: 15px }
+#cargo-count { font-size: 12px; margin-left: auto; white-space: nowrap; font-weight: 500; color: #c1d2e0 }
+#load-troops[aria-pressed="true"] { border-color: #e6bd74; background: #352c21 }
+#load-troops[aria-pressed="true"] #cargo-count { color: var(--gold) }
+#load-troops[aria-pressed="true"] > span:first-child { background: var(--gold); color: #141c23; border-color: var(--gold) }
+#cargo-info { color: #c0cede; background: #101f2a; padding-block: 6px }
+.journey svg { color: var(--ink); transform: none }
+.journey.chaos { background: #2b1d29; --warp: #ff9880; --track: #56303a }
+.journey.chaos strong { color: #ffb6a4 }
+.journey-state { font-size: 12px; line-height: 1.24 }
+@media (max-width: 900px), (max-width: 960px) and (max-height: 510px) {
+  #landing { order: -1; height: 62px; padding: 6px 12px }
+  main:has(#inspector:not(.planning) #landing:not([hidden])) { padding-bottom: 62px }
+  #load-troops, #cargo-info { margin-bottom: 8px; font-size: 13px }
+  #cargo-count { font-size: 12px }
+  .journey { padding-block: 2px; row-gap: 1px }
+  .journey strong, .journey-state { line-height: 1.1 }
+  .journey progress { margin-top: 1px }
+  #move:enabled { box-shadow: inset 0 0 0 3px #f8cc7f, inset 0 0 0 4px #a37d4259 }
+}
+@media (max-height: 370px) and (min-width: 550px) and (max-width: 960px) {
+  #inspector:has(.journey) #landing { grid-column: 1 / -1; order: 0 }
+}
+@media (max-width: 359px), (max-height: 510px) and (max-width: 650px) {
+  #landing-status { font-size: 13px }
+  #landing-reason { font-size: 11px }
+  #load-troops { font-size: 12px; padding-inline: 7px; gap: 6px }
+}
+@media (max-height: 610px) and (max-width: 960px) {
+  .plan-body:has(#preview:not([hidden])) { padding-block: 5px 7px }
+  #preview dl { margin-block: 4px 6px }
+  #preview dl > div { padding-block: 4px }
+}
+@media (max-height: 370px) and (min-width: 550px) and (max-width: 960px) {
+  .plan-body:has(#preview:not([hidden])) { padding-block: 3px 4px }
+  #preview dl { margin-block: 3px 4px }
+  #preview dl > div { gap: 2px; padding-block: 2px }
+  #cargo-info { padding-block: 3px }
+  #cargo-info, #load-troops { margin-bottom: 4px }
+}
+
+/* One modal for both phases. The close button is far from the resolve action. */
+#battle {
+  width: min(94vw, 504px);
+  max-width: 96vw;
+  max-height: 94dvh;
+  --pad: clamp(14px, 5vw, 26px);
+  border-color: #a28758;
+  box-shadow: inset 0 0 0 3px #111c28, 0 12px 80px #010309;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#battle::backdrop { background: #01060daa; backdrop-filter: blur(3px) }
+.battle-top {
+  justify-content: space-between;
+  padding: 0 var(--pad);
+  background: linear-gradient(#1b2939, #111b27);
+  min-height: 50px;
+  border-bottom: 1px solid var(--trim);
+}
+#battle-phase { color: var(--gold) }
+#battle-paused, #remain-paused { color: #ffdf9a; font-size: 13px }
+#battle-paused svg, #remain-paused svg { width: 16px; height: 16px }
+#close-battle { font-size: 14px; color: var(--paper); gap: 6px }
+#close-battle svg { width: 17px; height: 17px }
+#battle-art { display: block; width: 100%; height: auto }
+#battle-title {
+  color: #fff3da;
+  font: clamp(23px, 6vw, 31px)/1.12 var(--serif);
+  text-align: center;
+  margin: 4px 8px 18px;
+  outline: none;
+  text-wrap: balance;
+}
+#forces {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0 var(--pad);
+  border-block: 1px solid var(--line);
+  background: linear-gradient(90deg, #26374744, #18253488, #26374744);
+}
+#forces section { display: grid; justify-items: center; gap: 4px; padding: 14px 0 }
+#attack { border-right: 1px solid var(--line) }
+#forces section > span:first-child {
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-size: 10px;
+  color: #afc0d0;
+}
+#forces .faction-tag { font: 21px var(--serif); margin: 2px 0 4px }
+#forces .faction-tag svg { width: 24px; height: 24px }
+#forces strong { font-size: 15px; color: #e1ebf5; font-variant-numeric: tabular-nums }
+#forces strong svg { width: 18px; height: 18px; color: #b9d1e0 }
+#forces small { color: #b4c6d6; font-size: 13px }
+#battle-text {
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: pretty;
+  padding: 17px var(--pad);
+  color: #d3dee9;
+}
+.control-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-inline: var(--pad);
+  padding-top: 10px;
+}
+.control-summary > div { gap: 8px; color: var(--paper); font-size: 14px }
+.battle-footer { padding: 14px var(--pad) 22px }
+#resolve-battle { width: 100%; height: 50px; font-size: 16px }
+#resolve-battle svg { width: 21px }
+#remain-paused { justify-content: center; text-align: center; border-top: 1px solid var(--line); padding-top: 14px }
+@media (hover: hover) {
+  #close-battle:hover { color: var(--gold) }
+  #load-troops:hover { border-color: var(--gold) }
+}
+@media (max-width: 420px) {
+  .battle-top { min-height: 46px }
+  #battle-phase { font-size: 10px; letter-spacing: 1.4px }
+  #forces strong, .control-summary > div, #close-battle { font-size: 13px }
+  #forces strong { gap: 4px }
+  #forces small, #remain-paused { font-size: 12px }
+  #battle-text { font-size: 14px; padding-block: 14px }
+  .control-summary > div { gap: 6px }
+  .control-summary .faction-tag { gap: 4px }
+  #forces .faction-tag { font-size: 19px }
+  #forces .faction-tag svg { width: 20px; height: 20px }
+}
+@media (max-width: 359px) {
+  #battle { --pad: 12px }
+  #battle-phase { letter-spacing: 1px }
+  .control-summary > div, #forces strong { font-size: 12px }
+  #forces small { font-size: 11px }
+  #forces section { padding-block: 9px }
+  #battle-title { margin-bottom: 11px }
+  .battle-footer { padding-block: 10px 12px }
+}
+@media (max-height: 530px) and (min-width: 500px) {
+  #battle { --pad: 18px; width: min(95vw, 650px) }
+  .battle-top { min-height: 44px }
+  #battle-art { display: none }
+  #battle-title { margin: 8px; font-size: 21px }
+  #forces section { padding: 5px 0; gap: 1px }
+  #forces section > span:first-child { font-size: 9px }
+  #forces .faction-tag { font-size: 17px; margin: 0 }
+  #forces .faction-tag svg { width: 18px; height: 18px }
+  #forces strong, #forces small { font-size: 13px }
+  #battle-text { font-size: 13px; padding-block: 7px; line-height: 1.3 }
+  .control-summary { padding-top: 1px; justify-content: space-evenly }
+  .battle-footer { padding-block: 4px 8px }
+  #resolve-battle { height: 44px; font-size: 15px }
+  #remain-paused { padding-top: 6px }
+}

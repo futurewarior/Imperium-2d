@@ -44,7 +44,8 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     }
     return spots.find(s => {
       const badge = orbitBadge(s)
-      return (shipsAt(model, s.id) > 0 && Math.abs(x - badge.x) <= 22 && Math.abs(y - badge.y) <= 22)
+      return ((shipsAt(model, s.id) > 0 || shipsAt(model, s.id, 'chaos') > 0)
+        && Math.abs(x - badge.x) <= 22 && Math.abs(y - badge.y) <= 22)
         || (Math.abs(x - s.x) <= 46 && y > s.y + s.radius && y <= s.y + s.radius + 54)
     })?.id
   }
@@ -101,6 +102,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       target.setAttribute('aria-pressed', String(selected === id))
       const reachable = !!plan && !!routeBetween(plan.from, id)
       target.dataset.reachable = String(reachable)
+      target.dataset.owner = model.owners[id]
       target.setAttribute('aria-disabled', String(!!plan && !reachable))
       target.setAttribute('aria-label', worlds[id].name + (reachable ? ' als Reiseziel auswählen' : ' auswählen'))
       return { id, ...point, radius: r }
@@ -116,10 +118,11 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       }
     }
     for (const s of spots) {
-      paintWorld(ctx, s, selected === s.id, compact, tiny)
+      paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny)
       if (plan && routeBetween(plan.from, s.id)) paintDestination(ctx, s, plan.to === s.id)
-      const count = shipsAt(model, s.id)
-      if (count > 0 && (!plan || plan.from === s.id)) paintStation(ctx, s, count)
+      const side = shipsAt(model, s.id) > 0 ? 'imperium' : 'chaos'
+      const count = shipsAt(model, s.id, side)
+      if (count > 0 && (!plan || plan.from === s.id || side === 'chaos')) paintStation(ctx, s, count, side)
     }
     flights.position(spots, dpr, canvas.width, canvas.height)
     events.scale(camera.zoom)
@@ -154,8 +157,9 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
         if (point.x < inset || point.x > canvas.clientWidth - inset
           || point.y < 24 || point.y > canvas.clientHeight - 48) camera.focus(x, y)
       }
-      if (state.selected !== previous.selected || state.plan !== previous.plan
-        || planetIds.some(id => shipsAt(state, id) !== shipsAt(previous, id))) invalidate()
+      if (state.selected !== previous.selected || state.plan !== previous.plan || state.owners !== previous.owners
+        || planetIds.some(id => shipsAt(state, id) !== shipsAt(previous, id)
+          || shipsAt(state, id, 'chaos') !== shipsAt(previous, id, 'chaos'))) invalidate()
     },
     zoomBy: (factor: number) => camera.zoomBy(factor),
     reset: () => camera.reset(),

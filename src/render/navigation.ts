@@ -1,7 +1,11 @@
 import type { Spot } from './chart'
+import type { Side } from '../sim/movement'
+import { factions } from '../data/sector'
+import { emblems } from './marks'
 
 type Context = CanvasRenderingContext2D
 const aqua = '#71edeb'
+const badges = { imperium: new Path2D(emblems.imperium), chaos: new Path2D(emblems.chaos) }
 
 // Route endpoints stay outside both worlds, even after zooming or rotating the phone.
 export function lane(a: Spot, b: Spot, inset: number) {
@@ -65,27 +69,23 @@ export function orbitBadge(spot: Spot) {
   return { x: spot.x - spot.radius * .85, y: spot.y - spot.radius * .94 }
 }
 
-export function paintStation(ctx: Context, spot: Spot, ships: number) {
+export function paintStation(ctx: Context, spot: Spot, ships: number, side: Side) {
   const { x, y } = orbitBadge(spot)
   ctx.save()
   ctx.translate(x, y)
   ctx.font = 'bold 12px Arial, sans-serif'
   const w = 26 + ctx.measureText(String(ships)).width
   ctx.fillStyle = '#101821'
-  ctx.strokeStyle = '#eaca8c'
+  ctx.strokeStyle = factions[side].color
   ctx.beginPath()
   ctx.roundRect(-w / 2, -10, w, 20, 4)
   ctx.fill()
   ctx.stroke()
-  ctx.fillStyle = '#ffe0a2'
+  ctx.fillStyle = factions[side].color
   ctx.textBaseline = 'middle'
   ctx.fillText(String(ships), 20 - w / 2, .5)
-  ctx.translate(10 - w / 2, 0)
-  ctx.beginPath()
-  ctx.moveTo(0, -7)
-  ctx.lineTo(6, 5)
-  ctx.lineTo(0, 2)
-  ctx.lineTo(-6, 5)
-  ctx.fill()
+  ctx.translate(2 - w / 2, -8)
+  ctx.scale(16 / 24, 16 / 24)
+  ctx.fill(badges[side], 'evenodd')
   ctx.restore()
 }

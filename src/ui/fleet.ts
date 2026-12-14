@@ -1,28 +1,25 @@
-import { neighbours, routeBetween, worlds, type PlanetId } from '../data/sector'
+import { factions, neighbours, routeBetween, worlds, type Faction, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { TICK_MS, travelSeconds } from '../sim/clock'
-import { knownEnemies, moveBlocker, shipsAt, type Flight, type MovementCommand } from '../sim/movement'
+import { knownEnemies, moveBlocker, plannedTroops, shipsAt, type Flight, type MovementCommand } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { byId } from './dom'
+import { ships, troops } from './forces'
 import { icon } from './icons'
 
 type Issue = (command: MovementCommand) => void
-
-function ships(count: number) {
-  return count + (count === 1 ? ' Raumschiff' : ' Raumschiffe')
-}
 
 function course(from: PlanetId, to: PlanetId) {
   return worlds[from].name + ' → ' + worlds[to].name
 }
 
-function destination(from: PlanetId, to: PlanetId, issue: Issue) {
+function destination(from: PlanetId, to: PlanetId, owner: Faction, issue: Issue) {
   const route = routeBetween(from, to)
   if (!route) throw new Error('Warp-Route fehlt für ' + course(from, to))
   const world = worlds[to]
   const button = document.createElement('button')
   button.type = 'button'
-  button.className = 'destination ' + world.faction
+  button.className = 'destination ' + owner
   button.dataset.planet = to
   button.setAttribute('aria-label', world.name + ' als Ziel wählen')
   const art = document.createElement('canvas')
@@ -31,7 +28,7 @@ function destination(from: PlanetId, to: PlanetId, issue: Issue) {
   art.setAttribute('aria-hidden', 'true')
   portrait(art, to, true)
   const name = document.createElement('span')
-  name.append(icon(world.faction), world.name)
+  name.append(icon(owner), world.name)
   const duration = document.createElement('small')
   duration.textContent = route.ticks + ' Ticks'
   button.append(art, name, duration, icon('right'))
@@ -54,24 +51,40 @@ function showPlan(state: GameState, issue: Issue) {
   byId('target-art').hidden = !to
   portrait(byId('origin-art'), from, true)
   if (!to) {
-    byId('destinations').replaceChildren(...neighbours(from).map(id => destination(from, id, issue)))
+    byId('destinations').replaceChildren(...neighbours(from).map(id => destination(from, id, state.owners[id], issue)))
     return
   }
   portrait(byId('target-art'), to, true)
+}
+
+function showForces(state: GameState, issue: Issue) {
+  const plan = state.plan
+  if (!plan?.to) return
+  const { from, to } = plan
   const { ship, troop } = knownEnemies(state, to)
   const forces = byId('opposition')
   forces.classList.toggle('hostile', !!(ship || troop))
   if (ship || troop) {
-    forces.replaceChildren(icon('chaos'), ships(ship) + ' · ' + troop + (troop === 1 ? ' Bodentrupp' : ' Bodentrupps'))
+    forces.replaceChildren(icon('chaos'), ships(ship) + ' · ' + troops(troop))
   } else {
     forces.textContent = 'Keine bekannt'
   }
+  const local = state.owners[from] === 'imperium' ? state.production[from].units.troop : 0
+  const embarked = plannedTroops(state)
+  const toggle = byId<HTMLButtonElement>('load-troops')
+  toggle.hidden = !local
+  toggle.setAttribute('aria-pressed', String(plan.loadCargo))
+  toggle.onclick = () => issue({ type: 'setCargo', enabled: !plan.loadCargo })
+  byId('cargo-count').textContent = plan.loadCargo ? embarked + ' an Bord' : local + ' vor Ort'
+  const info = byId('cargo-info')
+  info.hidden = !!local
+  info.textContent = embarked ? troops(embarked) + ' an Bord' : 'Keine Bodentruppen an Bord'
 }
 
 function journey(flight: Flight, inspect: (id: PlanetId) => void) {
   const row = document.createElement('button')
   row.type = 'button'
-  row.className = 'journey'
+  row.className = 'journey ' + flight.faction
   row.dataset.flight = String(flight.id)
   row.onclick = () => inspect(flight.to)
   const route = document.createElement('strong')
@@ -83,7 +96,7 @@ function journey(flight: Flight, inspect: (id: PlanetId) => void) {
   const bar = document.createElement('progress')
   bar.max = flight.durationMs
   bar.setAttribute('aria-label', 'Reisefortschritt')
-  row.append(icon('ship'), route, info, eta, bar)
+  row.append(icon(flight.faction), route, info, eta, bar)
   return row
 }
 
@@ -98,6 +111,9 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
   function refresh(state: GameState, previous?: GameState) {
     const { selected, plan, flights, speed, paused } = state
     if (plan !== previous?.plan) showPlan(state, issue)
+    if (plan?.to && (plan !== previous?.plan || state.production !== previous.production || state.cargo !== previous.cargo)) {
+      showForces(state, issue)
+    }
     if (plan?.to && (plan !== previous?.plan || speed !== previous.speed)) {
       const route = routeBetween(plan.from, plan.to)
       if (!route) throw new Error('Ungültige Routenvorschau')
@@ -114,11 +130,12 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
     }
 
     if (previous?.flights === flights && paused === previous.paused && speed === previous.speed) return
-    if (flights.length !== previous?.flights.length) {
+    if (flights.length !== previous?.flights.length || flights.some((f, i) => f.id !== previous.flights[i]?.id)) {
       list.replaceChildren(...flights.map(flight => journey(flight, inspect)))
       const arrivals = previous?.flights.filter(old => !flights.some(current => current.id === old.id))
-      if (arrivals?.length) {
-        notice(arrivals.map(f => ships(f.ships) + ' im Orbit von ' + worlds[f.to].name).join(' · '))
+      if (arrivals?.length && !state.battle) {
+        notice(arrivals.map(f => (f.faction === 'chaos' ? 'Chaos · ' : '') + ships(f.ships)
+          + ' im Orbit von ' + worlds[f.to].name).join(' · '))
       }
     }
     flights.forEach((flight, index) => {
@@ -127,9 +144,11 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       progress.value = flight.durationMs - flight.remainingMs
       const seconds = travelSeconds(flight.remainingMs, speed)
       const phase = !paused ? 'Unterwegs' : progress.value ? 'Pausiert' : 'Wartet auf Fortsetzen'
-      row.querySelector('.journey-state')!.textContent = ships(flight.ships) + ' · ' + phase
+      const load = flight.troops ? ' · ' + troops(flight.troops) : ''
+      const units = ships(flight.ships) + load
+      row.querySelector('.journey-state')!.textContent = units + ' · ' + phase
       row.querySelector('.eta')!.textContent = seconds + ' s'
-      row.setAttribute('aria-label', course(flight.from, flight.to) + ', ' + ships(flight.ships)
+      row.setAttribute('aria-label', factions[flight.faction].short + ', ' + course(flight.from, flight.to) + ', ' + units
         + ', ' + phase + ', noch ' + seconds + ' Sekunden. Ziel inspizieren')
     })
   }

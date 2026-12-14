@@ -1,5 +1,5 @@
 import { productIds, products, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
-import { planetIds, worlds, type PlanetId } from '../data/sector'
+import { planetIds, type PlanetId } from '../data/sector'
 import type { GameState } from './state'
 
 export interface Job {
@@ -36,14 +36,14 @@ export function occupiedSlots(site: Site): number {
   return site.queue.reduce((count, job) => count + Number(isBuilding(job.product)), site.buildings.length)
 }
 
-export function controlBlocker(planet: PlanetId): string | null {
+export function controlBlocker(state: GameState, planet: PlanetId): string | null {
   if (!planetIds.includes(planet)) return 'Unbekannter Planet.'
-  if (worlds[planet].faction !== 'imperium') return 'Keine imperiale Kontrolle.'
+  if (state.owners[planet] !== 'imperium') return 'Keine imperiale Kontrolle.'
   return null
 }
 
 export function orderBlocker(state: GameState, planet: PlanetId, product: ProductId): string | null {
-  const control = controlBlocker(planet)
+  const control = controlBlocker(state, planet)
   if (control) return control
   if (!productIds.includes(product)) return 'Unbekannter Auftrag.'
 

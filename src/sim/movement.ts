@@ -1,13 +1,18 @@
-import { planetIds, routeBetween, worlds, type PlanetId } from '../data/sector'
+import { planetIds, routeBetween, type PlanetId } from '../data/sector'
 import { TICK_MS } from './clock'
 import type { Result } from './commands'
+import { cargoAt, setGround, setOrbit, shipsAt, type Side } from './orbit'
 import type { GameState } from './state'
+
+export { cargoAt, shipsAt, type Side } from './orbit'
 
 export interface Flight {
   readonly id: number
+  readonly faction: Side
   readonly from: PlanetId
   readonly to: PlanetId
   readonly ships: number
+  readonly troops: number
   readonly durationMs: number
   readonly remainingMs: number
 }
@@ -16,25 +21,20 @@ export interface MovePlan {
   readonly from: PlanetId
   readonly to: PlanetId | null
   readonly ships: number
+  readonly loadCargo: boolean
 }
 
 export type MovementCommand =
   | { type: 'beginMove' }
   | { type: 'previewMove', to: PlanetId }
+  | { type: 'setCargo', enabled: boolean }
   | { type: 'changeDestination' }
   | { type: 'cancelMove' }
   | { type: 'sendFleet' }
 
-export function shipsAt(state: GameState, planet: PlanetId): number {
-  return worlds[planet].faction === 'imperium'
-    ? state.production[planet].units.ship
-    : state.visitingShips[planet]
-}
-
 export function knownEnemies(state: GameState, planet: PlanetId): { ship: number, troop: number } {
-  return worlds[planet].faction === 'chaos'
-    ? { ...state.production[planet].units }
-    : { ship: 0, troop: 0 }
+  const troop = state.owners[planet] === 'chaos' ? state.production[planet].units.troop : 0
+  return { ship: shipsAt(state, planet, 'chaos'), troop }
 }
 
 export function moveBlocker(state: GameState, planet: PlanetId): string | null {
@@ -43,66 +43,82 @@ export function moveBlocker(state: GameState, planet: PlanetId): string | null {
   return null
 }
 
-// Imperial visitors never become part of a foreign world's native inventory.
-function changeShips(state: GameState, planet: PlanetId, delta: number): GameState {
-  const ship = shipsAt(state, planet) + delta
-  if (worlds[planet].faction !== 'imperium') {
-    return { ...state, visitingShips: { ...state.visitingShips, [planet]: ship } }
-  }
-  const site = state.production[planet]
-  const units = { ...site.units, ship }
-  return { ...state, production: { ...state.production, [planet]: { ...site, units } } }
+function payload(state: GameState, plan: MovePlan, side: Side): number {
+  const local = plan.loadCargo && state.owners[plan.from] === side
+    ? state.production[plan.from].units.troop : 0
+  return cargoAt(state, plan.from, side) + local
 }
 
-export function handleMovement(state: GameState, command: MovementCommand): Result {
+export function plannedTroops(state: GameState): number {
+  return state.plan ? payload(state, state.plan, 'imperium') : 0
+}
+
+export function handleMovement(state: GameState, command: MovementCommand, aiPlan?: MovePlan): Result {
   const blocked = (reason: string): Result => ({ ok: false, state, reason })
-  const { plan, selected } = state
+  const plan = aiPlan ?? state.plan
+  const side = aiPlan ? 'chaos' : 'imperium'
+  const { selected } = state
   if (command.type === 'beginMove') {
     if (plan) return blocked('Verlegung bereits in Planung.')
     const reason = moveBlocker(state, selected)
     if (reason) return blocked(reason)
-    const next = { from: selected, to: null, ships: shipsAt(state, selected) }
+    const next = { from: selected, to: null, ships: shipsAt(state, selected), loadCargo: false }
     return { ok: true, state: { ...state, plan: next } }
   }
   if (!plan) return blocked('Keine Verlegung geplant.')
   if (command.type === 'cancelMove') return { ok: true, state: { ...state, plan: null } }
   if (command.type === 'changeDestination') {
-    return { ok: true, state: { ...state, plan: { ...plan, to: null } } }
+    return { ok: true, state: { ...state, plan: { ...plan, to: null, loadCargo: false } } }
   }
 
   const { from, ships } = plan
   const to = command.type === 'previewMove' ? command.to : plan.to
-  if (to === null && command.type === 'sendFleet') return blocked('Zuerst ein Ziel wählen.')
+  if (to === null && command.type !== 'previewMove') return blocked('Zuerst ein Ziel wählen.')
   if (to === null || !planetIds.includes(to)) return blocked('Unbekannter Zielplanet.')
   const route = routeBetween(from, to)
   if (!route) return blocked('Keine direkte Warp-Route zum Ziel.')
   if (command.type === 'previewMove') {
-    return { ok: true, state: { ...state, plan: { ...plan, to } } }
+    return { ok: true, state: { ...state, plan: { ...plan, to, loadCargo: false } } }
+  }
+  const local = state.owners[from] === side && state.production[from].units.troop > 0
+  if (command.type === 'setCargo') {
+    if (typeof command.enabled !== 'boolean') return blocked('Ungültige Transportauswahl.')
+    if (command.enabled && !local) return blocked('Keine eigenen Bodentruppen zum Einschiffen.')
+    return { ok: true, state: { ...state, plan: { ...plan, loadCargo: command.enabled } } }
   }
 
-  // Production or arrivals may have increased the inventory since the preview.
-  if (shipsAt(state, from) < ships) return blocked('Nicht genügend imperiale Schiffe im Orbit.')
+  if (!Number.isSafeInteger(ships) || ships < 1 || shipsAt(state, from, side) < ships) {
+    return blocked('Nicht genügend Schiffe im Orbit.')
+  }
+  if (plan.loadCargo && !local) return blocked('Keine eigenen Bodentruppen zum Einschiffen.')
   const id = state.lastFlightId + 1
   if (!Number.isSafeInteger(id)) return blocked('Keine weitere Flugnummer verfügbar.')
   const durationMs = route.ticks * TICK_MS
-  const flight = { id, from, to, ships, durationMs, remainingMs: durationMs }
+  const troops = payload(state, plan, side)
+  const flight: Flight = { id, faction: side, from, to, ships, troops, durationMs, remainingMs: durationMs }
+  const departing = setOrbit(state, from, side, shipsAt(state, from, side) - ships, 0)
   return {
     ok: true,
     state: {
-      ...changeShips(state, from, -ships),
-      plan: null, flights: [...state.flights, flight], lastFlightId: id,
+      ...(plan.loadCargo ? setGround(departing, from, 0) : departing),
+      plan: aiPlan ? state.plan : null, flights: [...state.flights, flight], lastFlightId: id,
     },
   }
 }
 
-// A fleet starts at confirmation, even when the current tick is already partly spent.
+// Flights are appended in ID order, which also breaks simultaneous arrival ties.
 export function advanceFlights(state: GameState, simulatedMs: number): GameState {
   if (!state.flights.length) return state
   let next = state
   const flights: Flight[] = []
   for (const flight of state.flights) {
-    if (flight.remainingMs <= simulatedMs) next = changeShips(next, flight.to, flight.ships)
-    else flights.push({ ...flight, remainingMs: flight.remainingMs - simulatedMs })
+    const { to, faction, troops } = flight
+    if (flight.remainingMs > simulatedMs) {
+      flights.push({ ...flight, remainingMs: flight.remainingMs - simulatedMs })
+      continue
+    }
+    const cargo = cargoAt(next, to, faction) + troops
+    next = setOrbit(next, to, faction, shipsAt(next, to, faction) + flight.ships, cargo)
   }
   return { ...next, flights }
 }

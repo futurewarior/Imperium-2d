@@ -11,7 +11,8 @@ export async function checkLayout(page: Page) {
       return width > 0 && height > 0 && (width < 44 || height < 44)
     })
     const overflow = [...document.querySelectorAll(
-      'body, html, #details, #production, .product, #dock, #transfer, .destination, .journey'
+      'body, html, #details, #production, .product, #dock, #transfer, .destination, .journey, '
+      + '#landing, #battle, #forces, #load-troops'
     )].filter(element => element.scrollWidth > element.clientWidth)
     return {
       overflow: overflow.map(node => node.id || node.className || node.tagName),
@@ -67,6 +68,12 @@ export async function pointOn(page: Page, name: string) {
   if (!box) throw new Error('Ziel fehlt auf der Karte: ' + name)
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+export async function chooseWorld(page: Page, isMobile: boolean, name: string) {
+  const { x, y } = await pointOn(page, name)
+  if (isMobile) await page.touchscreen.tap(x, y)
+  else await page.mouse.click(x, y)
 }
 
 export async function pinch(page: Page, anchor: { x: number; y: number }, liftSeparately = false) {

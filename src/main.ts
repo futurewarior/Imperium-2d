@@ -9,6 +9,7 @@ import './ui/styles.css'
 import './ui/responsive.css'
 import './ui/production.css'
 import './ui/fleet.css'
+import './ui/battle.css'
 
 let state = initialState({ version: __VERSION__, commit: __COMMIT__ })
 let timer: number | undefined
@@ -27,8 +28,7 @@ function apply(command: Command) {
   const previous = state
   state = result.state
   if (command.type === 'previewMove' || command.type === 'cancelMove') ui.notice('')
-  if (command.type === 'select') ui.showPlanet(state.selected)
-  ui.refresh(state, previous)
+  ui.refresh(state, previous, command.type === 'select')
   map.sync(state, sampledAt)
   if (command.type === 'debit') {
     ui.receipt('Buchung ' + command.id + ' · ' + (previous.requisition - state.requisition)
@@ -44,7 +44,8 @@ function update(command?: Exclude<Command, { type: 'advance' }>) {
   const elapsedMs = now - sampledAt
   sampledAt = now
   if (!state.paused && elapsedMs > 0) apply({ type: 'advance', elapsedMs })
-  if (command) apply(command)
+  // Contact during catch-up takes precedence over the tap that triggered this update.
+  if (command && (!state.battle || command.type === 'resolveBattle' || command.type === 'closeBattle')) apply(command)
   if (!state.paused) {
     // Ships launched between ticks have their own countdown boundaries.
     let remaining = TICK_MS - state.remainderMs
@@ -66,6 +67,7 @@ const ui = hud(state, {
   debit: () => update({ type: 'debit', id: state.lastDebitId + 1 }),
   order: product => update({ type: 'order', id: state.lastDebitId + 1, planet: state.selected, product }),
   move: update,
+  battle: update,
   reset: () => map.reset(),
   zoomBy: factor => map.zoomBy(factor),
 })

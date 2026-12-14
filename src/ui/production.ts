@@ -1,5 +1,5 @@
 import { productIds, products, starting, type ProductId } from '../data/production'
-import { planetIds, worlds, type PlanetId } from '../data/sector'
+import { planetIds, worlds } from '../data/sector'
 import { controlBlocker, isBuilding, occupiedSlots, orderBlocker, type Site } from '../sim/production'
 import type { GameState } from '../sim/state'
 import { byId } from './dom'
@@ -43,7 +43,7 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
       action.replaceChildren(icon('check'), 'Gebaut')
     } else if (building && site.queue.some(job => job.product === id)) {
       action.textContent = site.queue[0]?.product === id ? 'Beauftragt' : 'Vorgemerkt'
-    } else if (controlBlocker(state.selected)) {
+    } else if (controlBlocker(state, state.selected)) {
       action.replaceChildren(icon('lock'), 'Gesperrt')
     } else {
       action.textContent = blocker ?? verb
@@ -92,6 +92,7 @@ export function productionPanel(order: (id: ProductId) => void) {
 
   function reportOrders(state: GameState, previous: GameState) {
     for (const id of planetIds) {
+      if (state.owners[id] !== previous.owners[id]) continue
       const before = previous.production[id].queue
       const after = state.production[id].queue
       const finished = before.length - after.length
@@ -109,7 +110,7 @@ export function productionPanel(order: (id: ProductId) => void) {
     const id = state.selected
     const site = state.production[id]
     if (previous && state.production !== previous.production) reportOrders(state, previous)
-    const control = controlBlocker(id)
+    const control = controlBlocker(state, id)
     const lastSite = previous?.selected === id ? previous.production[id] : undefined
     if (site !== lastSite || previous?.paused !== state.paused) {
       showQueue(site, state.paused)
@@ -121,7 +122,8 @@ export function productionPanel(order: (id: ProductId) => void) {
 
     // Tick progress alone does not affect the action buttons or inventory.
     if (site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
-      && site.units.ship === lastSite.units.ship) return
+      && site.units.ship === lastSite.units.ship && site.units.troop === lastSite.units.troop
+      && state.owners[id] === previous.owners[id]) return
     byId('control-reason').textContent = control ?? ''
     const used = occupiedSlots(site)
     const slots = starting[id].slots
@@ -129,5 +131,5 @@ export function productionPanel(order: (id: ProductId) => void) {
     for (const update of rows) update(state)
   }
 
-  return { refresh, notice, select: (id: PlanetId) => view(controlBlocker(id) === null) }
+  return { refresh, notice, select: (state: GameState) => view(controlBlocker(state, state.selected) === null) }
 }

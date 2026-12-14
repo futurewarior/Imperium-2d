@@ -102,7 +102,9 @@ describe('Simulationsuhr und Tageseinkommen', () => {
 
   it('verarbeitet lange Intervalle und lehnt Überläufe atomar ab', () => {
     const max = Number.MAX_SAFE_INTEGER
-    const start = startGame()
+    const running = startGame()
+    const varkos = { ...running.production.varkos, units: { ship: 0, troop: 1 } }
+    const start = { ...running, production: { ...running.production, varkos } }
     expect(advance(start, max)).toMatchObject({
       ticks: 9007199254740, remainderMs: 991, requisition: 9007199254840,
     })

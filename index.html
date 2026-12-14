@@ -23,7 +23,7 @@
     <div class="mission">
       <span data-icon="target"></span>
       <div><div class="kicker">Missionsziel</div>
-        <div class="mission-copy">Halte <b>Asterion</b><i>◆</i>Erobere <b>Varkos</b></div>
+        <div class="mission-copy"><span id="home-goal">Halte</span> <b>Asterion</b><i>◆</i><span id="target-goal">Erobere</span> <b>Varkos</b></div>
       </div>
     </div>
     <div class="resources">
@@ -87,6 +87,15 @@
           <span data-icon="ship"></span>Verlegen
         </button>
       </div>
+      <div id="landing" hidden>
+        <div>
+          <strong id="landing-status"></strong>
+          <span id="landing-reason"></span>
+        </div>
+        <button type="button" class="brass" id="land" aria-describedby="landing-reason">
+          <span data-icon="land"></span>Landung starten
+        </button>
+      </div>
       <div id="journeys" aria-label="Reisende Flotten"></div>
       <section id="transfer" aria-label="Flotte verlegen" hidden>
         <div class="plan-top">
@@ -112,6 +121,10 @@
               <div><dt><i data-icon="timer"></i>Reisezeit</dt><dd id="travel-time"></dd></div>
               <div><dt>Bekannte Gegnerkräfte</dt><dd id="opposition"></dd></div>
             </dl>
+            <button type="button" id="load-troops" aria-pressed="false" aria-labelledby="cargo-label" aria-describedby="cargo-count">
+              <span data-icon="check"></span><span id="cargo-label">Bodentruppen mitnehmen</span><strong id="cargo-count"></strong>
+            </button>
+            <p id="cargo-info" hidden></p>
             <div class="confirm-row">
               <button type="button" id="change-destination">Ziel ändern</button>
               <button type="button" id="send-fleet" class="brass"><span data-icon="ship"></span>Flotte senden</button>
@@ -164,6 +177,8 @@
           <section id="planet-info" aria-label="Planeteninformationen" hidden>
             <div class="rule"></div>
             <dl>
+              <div><dt><i data-icon="ship"></i>Orbit</dt><dd id="orbit-owner"></dd></div>
+              <div><dt><i data-icon="troop"></i>Boden</dt><dd id="ground-owner"></dd></div>
               <div><dt><i data-icon="planet"></i>Planetentyp</dt><dd id="class"></dd></div>
               <div><dt><i data-icon="crown"></i>Status</dt><dd id="role"></dd></div>
             </dl>
@@ -176,6 +191,30 @@
     </aside>
     <div id="order-notice" role="status" aria-atomic="true"></div>
   </main>
+  <dialog id="battle" aria-labelledby="battle-title" aria-describedby="battle-text" closedby="none">
+    <div class="battle-top">
+      <span class="kicker" id="battle-phase"></span>
+      <span id="battle-paused"><i data-icon="pause"></i>Pausiert</span>
+      <button type="button" id="close-battle" aria-label="Bericht schließen" hidden>Schließen<i data-icon="close"></i></button>
+    </div>
+    <div class="battle-body">
+      <canvas id="battle-art" width="1000" height="242" aria-hidden="true"></canvas>
+      <h2 id="battle-title" tabindex="-1" autofocus></h2>
+      <div id="forces">
+        <section id="attack" aria-label="Angriff"></section>
+        <section id="defense" aria-label="Verteidigung"></section>
+      </div>
+      <p id="battle-text" aria-live="polite"></p>
+      <dl class="control-summary">
+        <div><dt>Orbit</dt><dd id="battle-orbit"></dd></div>
+        <div><dt>Boden</dt><dd id="battle-ground"></dd></div>
+      </dl>
+    </div>
+    <div class="battle-footer">
+      <button class="brass" type="button" id="resolve-battle"><i data-icon="battle"></i>Gefecht auswerten</button>
+      <p id="remain-paused" hidden><i data-icon="pause"></i>Die Partie bleibt nach dem Schließen pausiert.</p>
+    </div>
+  </dialog>
   <dialog id="dialog" aria-labelledby="menu-title">
     <div class="panel-top">
       <h2 id="menu-title">Spielmenü</h2>
@@ -186,7 +225,11 @@
       <p>Wähle einen Planeten auf der Karte oder in der Liste der Warp-Routen. Die Auswahl zeigt nur Informationen an.</p>
       <p>Ziehe die Karte zum Verschieben. Zoome mit zwei Fingern, dem Mausrad oder den Tasten + und −.</p>
       <h3 class="kicker">Flotten verlegen</h3>
-      <p>„Verlegen“ wählt alle eigenen Schiffe im Orbit aus. Wähle einen direkt verbundenen Planeten und prüfe die Vorschau. Erst „Flotte senden“ erteilt den Auftrag. In der Pause wartet die Flotte. Bodentruppen bleiben zurück.</p>
+      <p>„Verlegen“ wählt deine Schiffe im Orbit aus. Wähle ein direkt verbundenes Ziel. Mit „Bodentruppen mitnehmen“ schiffst du die örtlichen Trupps ein. Erst „Flotte senden“ erteilt den Auftrag. In der Pause wartet die Flotte.</p>
+      <h3 class="kicker">Orbit und Landung</h3>
+      <p>Bei Feindkontakt pausiert die Partie. „Gefecht auswerten“ entscheidet den Kampf einmalig. Die größere Streitmacht siegt. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger. Der Sieger behält die Differenz, mindestens eine Einheit.</p>
+      <p>Ein Sieg im Orbit ändert den Bodenbesitz nicht. Wähle mit Truppen an Bord „Landung starten“ und werte das Landungsgefecht aus. Bei einem Zwischenstopp bleiben die Truppen an Bord, auf eigenen Welten gehen sie an Land. Geht die Flotte verloren, gehen auch die Truppen an Bord verloren.</p>
+      <p>Bei einem Besitzerwechsel bleiben fertige Gebäude stehen. Offene Aufträge verfallen ohne Erstattung. Nach dem Schließen des Berichts bleibt die Partie pausiert.</p>
       <h3 class="kicker">Zeit und Requisition</h3>
       <p id="economy-help"></p>
       <h3 class="kicker">Ausbau</h3>
