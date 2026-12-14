@@ -1,0 +1,22 @@
+import { readdir, readFile } from 'node:fs/promises'
+import { strict as assert } from 'node:assert'
+
+const files = await readdir('dist')
+assert.deepEqual(files, ['index.html'], 'Der Build muss genau eine index.html enthalten.')
+const html = await readFile('dist/index.html', 'utf8')
+assert.match(html, /<script\b[^>]*>\s*\S[\s\S]+?<\/script>/i, 'Inline-Spielcode fehlt.')
+assert.match(html, /<style\b[^>]*>\s*\S[\s\S]+?<\/style>/i, 'Inline-Stile fehlen.')
+assert.match(html, /<canvas\b/i, 'Sternenkarte fehlt.')
+assert.match(html, /<\/html>\s*$/i, 'HTML ist unvollständig.')
+
+// Pruefe auch relative Dateipfade. Das ns-Attribut von Inline-SVG ist keine Ressource.
+const references = [
+  /\b(?:src|srcset|href|poster|data-src|xlink:href)\s*=\s*["']?\s*(?!data:|#)([^\s"'<>`]+)/gi,
+  /\burl\(\s*["']?\s*(?!data:|#)([^\s"')]+)/gi,
+]
+for (const pattern of references) {
+  const refs = [...html.matchAll(pattern)].map(result => result[1])
+  assert.deepEqual(refs, [], 'Externe Referenzen im Build')
+}
+assert.doesNotMatch(html, /@import\s|\bimport\s*\(|\bimport\s*["']|\bfrom\s*["'][^"']+\.m?js["']/i, 'Dynamische oder externe Imports')
+console.log('Einzeldatei geprüft · ' + Buffer.byteLength(html) + ' Byte')

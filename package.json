@@ -1,0 +1,27 @@
+{
+  "name": "imperium-2d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.24.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "test:smoke": "playwright test",
+    "package:artifacts": "node scripts/package-artifacts.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run check:bundle && npm run test:smoke"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "4.1.12"
+  }
+}

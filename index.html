@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090f18" />
+  <title>Imperium 2D · Vespera</title>
+  <link rel="icon" href="data:," />
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <header class="command">
+    <div class="brand">
+      <svg class="crest" viewBox="0 0 84 54" fill="currentColor" aria-hidden="true">
+        <defs>
+          <path id="wing" d="M1 7 30 12 35 20 9 14ZM8 17 33 23 34 27 15 24ZM15 27 33 30 32 34 23 33ZM24 36 33 37 37 34 38 38 31 43Z"/>
+        </defs>
+        <use href="#wing"/><use href="#wing" transform="translate(84 0) scale(-1 1)"/>
+        <path d="M42 0 45 12 52 8 49 17 42 13 35 17 32 8 39 12ZM42 15 51 24 42 47 33 24ZM42 20 37 25 42 37 47 25ZM37 41 42 50 47 41 54 45 47 45 42 54 37 45 30 45Z" fill-rule="evenodd"/>
+      </svg>
+      <div><h1>Imperium <span>2D</span></h1><div id="version"></div></div>
+    </div>
+    <div class="mission">
+      <span data-icon="target"></span>
+      <div><div class="kicker">Missionsziel</div>
+        <div class="mission-copy">Halte <b>Asterion</b><i>◆</i>Erobere <b>Varkos</b></div>
+      </div>
+    </div>
+    <div class="actions">
+      <div id="clock" role="status"><i></i><span id="status">Pausiert</span></div>
+      <button id="pause" class="brass" type="button"><span id="pause-icon"></span><span id="pause-title">Fortsetzen</span></button>
+      <button type="button" class="square" id="menu" aria-label="Spielmenü öffnen" title="Spielmenü" data-icon="menu"></button>
+    </div>
+  </header>
+  <main>
+    <section class="atlas" aria-label="Sternenkarte">
+      <canvas id="map" aria-label="Interaktive Sternenkarte. Planeten lassen sich auch über die Planetenansicht auswählen."></canvas>
+      <div class="map-heading">
+        <div class="kicker"><i></i>Subsektor</div>
+        <h2>Vespera</h2>
+      </div>
+      <div class="legend" aria-label="Legende">
+        <span class="imperium"><i data-icon="imperium"></i>Imperium</span>
+        <span class="chaos"><i data-icon="chaos"></i>Chaos</span>
+        <span class="neutral"><i data-icon="neutral"></i>Neutral</span>
+        <span class="warp"><i></i>Warp-Route</span>
+      </div>
+      <div class="camera-controls" role="group" aria-label="Kamera">
+        <button type="button" class="square" id="reset" data-icon="frame" title="Karte einpassen" aria-label="Karte einpassen"></button>
+        <div class="zoom">
+          <button type="button" class="square" id="out" data-icon="minus" aria-label="Verkleinern"></button>
+          <output id="scale" aria-label="Zoom">100 %</output>
+          <button type="button" class="square" id="in" data-icon="plus" aria-label="Vergrößern"></button>
+        </div>
+      </div>
+    </section>
+    <aside id="inspector" aria-label="Planetenansicht">
+      <button type="button" id="fold" aria-expanded="false" aria-controls="details">
+        <canvas id="mini" width="144" height="96" aria-hidden="true"></canvas>
+        <span class="summary"><strong id="summary-name"></strong><span id="summary-owner"></span></span>
+        <span class="more">Details</span><i data-icon="up"></i>
+      </button>
+      <section id="details" aria-labelledby="name">
+        <div class="panel-top">
+          <div class="kicker">Planetenansicht</div>
+          <div>
+            <button type="button" id="previous" class="square" aria-label="Vorheriger Planet" data-icon="left"></button>
+            <button type="button" id="next" class="square" aria-label="Nächster Planet" data-icon="right"></button>
+          </div>
+        </div>
+        <div class="portrait">
+          <canvas width="840" height="420" id="portrait" aria-hidden="true"></canvas>
+          <div class="brackets"></div>
+        </div>
+        <div class="information">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="name"></h2>
+            <div class="owner" id="owner"></div>
+          </div>
+          <div class="rule"></div>
+          <dl>
+            <div><dt><i data-icon="planet"></i>Planetentyp</dt><dd id="class"></dd></div>
+            <div><dt><i data-icon="crown"></i>Status</dt><dd id="role"></dd></div>
+          </dl>
+          <p id="description"></p>
+          <h3 class="kicker">Warp-Routen <span id="count"></span></h3>
+          <div id="routes"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <dialog id="dialog" aria-labelledby="menu-title">
+    <div class="panel-top">
+      <h2 id="menu-title">Spielmenü</h2>
+      <button class="square" type="button" data-icon="close" id="close" aria-label="Menü schließen"></button>
+    </div>
+    <div class="guide">
+      <h3 class="kicker">Sternenkarte</h3>
+      <p>Wähle einen Planeten auf der Karte oder in der Liste der Warp-Routen. Die Auswahl zeigt nur Informationen an.</p>
+      <p>Ziehe die Karte zum Verschieben. Zoome mit zwei Fingern, dem Mausrad oder den Tasten + und −.</p>
+      <h3 class="kicker">Kartenvorschau</h3>
+      <p>Pause und Fortsetzen schalten den Spielstatus um. Wirtschaft, Bewegung und Gefechte folgen in späteren Versionen.</p>
+      <button class="brass" id="fit" type="button"><span data-icon="frame"></span>Karte einpassen</button>
+    </div>
+  </dialog>
+</body>
+</html>
