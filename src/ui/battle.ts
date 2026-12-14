@@ -1,6 +1,7 @@
 import { home, target, worlds } from '../data/sector'
 import { outcome } from '../sim/campaign'
 import { battleScene } from '../render/battleScene'
+import { stationed } from '../render/groundForces'
 import { landingBlocker, type Battle, type BattleCommand } from '../sim/combat'
 import { cargoAt, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
@@ -10,7 +11,7 @@ import { icon } from './icons'
 
 type Issue = (command: BattleCommand) => void
 
-function forceColumn(battle: Battle, attacking: boolean) {
+function forceColumn(battle: Battle, attacking: boolean, portrait?: HTMLCanvasElement | null) {
   const { kind, report } = battle
   const side = attacking ? battle.attacker : battle.defender
   const size = attacking ? battle.attack : battle.defense
@@ -22,6 +23,11 @@ function forceColumn(battle: Battle, attacking: boolean) {
   const amount = report ? remaining : size
   units.append(icon(kind === 'orbit' ? 'ship' : 'troop'), kind === 'orbit' ? ships(amount) : troops(amount))
   group.replaceChildren(role, factionTag(side), units)
+  if (portrait) {
+    portrait.className = 'force-art'
+    portrait.setAttribute('aria-hidden', 'true')
+    group.append(portrait)
+  }
   if (report) {
     const losses = attacking ? report.attackerLosses : report.defenderLosses
     const result = document.createElement('small')
@@ -127,9 +133,9 @@ export function battlePanel(issue: Issue) {
     heading.textContent = title(battle)
     dialog.dataset.phase = report ? 'report' : 'contact'
     dialog.dataset.kind = battle.kind
-    if (previous?.battle?.id !== id) battleScene(byId('battle-art'), battle)
-    forceColumn(battle, true)
-    forceColumn(battle, false)
+    const portraits = battleScene(byId('battle-art'), battle, stationed(state, battle.planet))
+    forceColumn(battle, true, portraits?.attack)
+    forceColumn(battle, false, portraits?.defense)
     byId('battle-text').textContent = summary(state, battle)
     byId('battle-orbit').replaceChildren(!report && battle.kind === 'orbit' && !battle.defense
       ? 'Unverteidigt' : orbitTag(state, battle.planet))

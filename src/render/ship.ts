@@ -1,29 +1,11 @@
 import { fleets } from '../assets/sprites/fleets'
 import { factions } from '../data/sector'
 import type { Side } from '../sim/orbit'
+import { sprites } from './sprites'
 import { surface } from './texture'
 
 type Context = CanvasRenderingContext2D
 
-async function decode(side: Side, view: 'map' | 'orbit') {
-  const image = new Image()
-  image.setAttribute('src', fleets[side][view])
-  try {
-    await image.decode()
-  } catch (cause) {
-    throw new Error('Schiffsgrafik nicht lesbar: ' + side + ' / ' + view, { cause })
-  }
-  return image
-}
-
-async function loadFleet(side: Side) {
-  const [map, orbit] = await Promise.all([decode(side, 'map'), decode(side, 'orbit')])
-  return { map, orbit }
-}
-
-// All four data URLs are decoded once, before the first frame or a restored battle.
-const [imperium, chaos] = await Promise.all([loadFleet('imperium'), loadFleet('chaos')])
-const art = { imperium, chaos }
 const still = new Map<Side, HTMLCanvasElement>()
 const moving = new Map<Side, HTMLCanvasElement>()
 
@@ -34,7 +16,7 @@ function shipSprite(side: Side, underway: boolean): HTMLCanvasElement {
   if (cached) return cached
 
   const ctx = surface(192, 120)
-  const hull = art[side].map
+  const hull = sprites[side].map
   // Build a narrow faction rim from the rendered alpha, so it follows every fin.
   for (const [x, y] of [[-2, 0], [2, 0], [0, -2], [0, 2]] as const) {
     ctx.drawImage(hull, x, y)
@@ -87,6 +69,6 @@ export function drawOrbitShip(
   ctx.shadowColor = '#020611'
   ctx.shadowBlur = width * .032
   ctx.shadowOffsetY = width * .02
-  ctx.drawImage(art[side].orbit, -width / 2, -width / 4, width, width / 2)
+  ctx.drawImage(sprites[side].orbit, -width / 2, -width / 4, width, width / 2)
   ctx.restore()
 }

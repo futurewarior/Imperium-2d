@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertGameAsset } from '../scripts/media-policy'
 import { fleets } from '../src/assets/sprites/fleets'
+import { ground } from '../src/assets/sprites/ground'
 import { fractal, generator } from '../src/render/texture'
 import { setOrbit } from '../src/sim/orbit'
 import { initialState } from '../src/sim/state'
@@ -18,9 +19,10 @@ describe('Sternenkarte und Spielgrafiken', () => {
     expect(Array.from({ length: 32 }, generator(897))).toEqual(points)
   })
 
-  it('verwendet pro Fraktion eigene Grafiken für Karte und Orbit', () => {
+  it('verwendet pro Fraktion eigene Grafiken für Karte, Orbit, Trupp und Garnison', () => {
     const views = Object.values(fleets).flatMap(fleet => [fleet.map, fleet.orbit])
-    expect(new Set(views).size).toBe(4)
+    const units = Object.values(ground).flatMap(side => [side.troop, side.garrison])
+    expect(new Set([...views, ...units]).size).toBe(8)
     expect(fleets.imperium.engine).not.toBe(fleets.chaos.engine)
   })
 

@@ -80,6 +80,7 @@
 #close-battle { font-size: 14px; color: var(--paper); gap: 6px }
 #close-battle svg { width: 17px; height: 17px }
 #battle-art { display: block; width: 100%; height: auto }
+.force-art { display: none; pointer-events: none }
 #battle-title {
   color: #fff3da;
   font: clamp(23px, 6vw, 31px)/1.12 var(--serif);
@@ -157,6 +158,10 @@
   #battle { --pad: 18px; width: min(95vw, 650px) }
   .battle-top { min-height: 44px }
   #battle-art { display: none }
+  #forces section:has(.force-art) { position: relative; padding-inline-start: 32% }
+  #forces #defense:has(.force-art) { padding-inline: 0 32% }
+  .force-art { display: block; position: absolute; width: 32%; height: 100%; object-fit: contain; left: 1% }
+  #defense .force-art { left: auto; right: 1% }
   #battle-title { margin: 8px; font-size: 21px }
   #forces section { padding: 5px 0; gap: 1px }
   #forces section > span:first-child { font-size: 9px }

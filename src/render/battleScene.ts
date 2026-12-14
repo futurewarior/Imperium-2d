@@ -1,6 +1,8 @@
 import { factions, worlds, type Faction } from '../data/sector'
 import type { Battle } from '../sim/combat'
 import { drawPlanet, drawSpace } from './celestial'
+import { battlePortrait, horizon } from './ground'
+import { landingForces, type GroundForce } from './groundForces'
 import { emblems } from './marks'
 import { drawOrbitShip } from './ship'
 
@@ -39,7 +41,7 @@ function banner(ctx: Context, x: number, faction: Faction, scale = 1) {
 }
 
 // The same planetary textures and faction seals as the sector map.
-export function battleScene(canvas: HTMLCanvasElement, battle: Battle) {
+export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: GroundForce | null) {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Das Gefechtsfenster benötigt Canvas 2D.')
   const { width, height } = canvas
@@ -66,6 +68,9 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle) {
     }
   } else {
     drawPlanet(ctx, kind, 0, 479, 476)
+    ctx.resetTransform()
+    horizon(ctx, '#d4a36a')
+    ctx.translate(width / 2, height / 2)
     ctx.lineWidth = 5
     ctx.strokeStyle = '#fff1bb'
     ctx.shadowColor = '#fff1bb'
@@ -78,13 +83,17 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle) {
   fade.addColorStop(1, '#0c131d')
   ctx.fillStyle = fade
   ctx.fillRect(0, 0, width, height)
+  banner(ctx, 62, battle.attacker, .67)
+  banner(ctx, width - 62, battle.defender, .67)
   if (orbit && battle.defender !== 'neutral') {
-    banner(ctx, 62, battle.attacker, .67)
-    banner(ctx, width - 62, battle.defender, .67)
     drawOrbitShip(ctx, battle.attacker, 214, 129, 342)
     if (battle.defense > 0) drawOrbitShip(ctx, battle.defender, width - 214, 129, 342, true)
-  } else {
-    banner(ctx, 210, battle.attacker)
-    banner(ctx, 790, battle.defender)
   }
+  if (orbit) return null
+  const forces = landingForces(battle, ground)
+  const attack = battlePortrait(forces.attack)
+  const defense = battlePortrait(forces.defense, true)
+  if (attack) ctx.drawImage(attack, 272 - attack.width / 2, 0)
+  if (defense) ctx.drawImage(defense, width - 272 - defense.width / 2, 0)
+  return { attack, defense }
 }

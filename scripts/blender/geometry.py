@@ -1,4 +1,4 @@
-"""Small modelling primitives for the two Vespera fleet miniatures (Blender 4.3)."""
+"""Small modelling primitives for Vespera miniatures (Blender 4.3)."""
 from math import cos, sin, tau
 
 import bmesh
@@ -73,3 +73,17 @@ def lathe(mat, x, y, z, profile, axial=False, sides=12):
         return (x + d, y + u, z + v) if axial else (x + u, y + v, z + d)
     solid(mat, [[point(r, d, tau * i / sides) for i in range(sides)]
                 for d, r in profile], .02)
+
+
+def tiers(mat, x, y, sections, bevel=.036):
+    """Bevelled octagonal levels. Sections use height and two half-widths."""
+    plan = [(-.62, -1), (.62, -1), (1, -.62), (1, .62),
+            (.62, 1), (-.62, 1), (-1, .62), (-1, -.62)]
+    solid(mat, [[(x + a * w, y + b * d, z) for a, b in plan]
+                for z, w, d in sections], bevel)
+
+
+def relief(mat, side, points, depth=.15, bevel=.026):
+    """Mirror an inset, inlay or raised ornament on the face towards the camera."""
+    solid(mat, [[(side * x, y + offset, z) for x, y, z in points]
+                for offset in (0, depth)], bevel)

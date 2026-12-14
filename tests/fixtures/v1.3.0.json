@@ -1,0 +1,195 @@
+{
+  "format": "imperium-2d",
+  "version": 3,
+  "state": {
+    "selected": "varkos",
+    "paused": true,
+    "speed": 1,
+    "production": {
+      "asterion": {
+        "buildings": [
+          "garrison"
+        ],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "helion": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "varkos": {
+        "buildings": [
+          "garrison"
+        ],
+        "units": {
+          "ship": 0,
+          "troop": 1
+        },
+        "queue": []
+      },
+      "nivis": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "karth": {
+        "buildings": [
+          "shipyard"
+        ],
+        "units": {
+          "ship": 1,
+          "troop": 1
+        },
+        "queue": []
+      },
+      "lyra": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "silex": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "moros": {
+        "buildings": [
+          "garrison"
+        ],
+        "units": {
+          "ship": 1,
+          "troop": 1
+        },
+        "queue": []
+      }
+    },
+    "plan": null,
+    "flights": [],
+    "lastFlightId": 2,
+    "owners": {
+      "asterion": "imperium",
+      "helion": "neutral",
+      "varkos": "chaos",
+      "nivis": "neutral",
+      "karth": "imperium",
+      "lyra": "neutral",
+      "silex": "neutral",
+      "moros": "chaos"
+    },
+    "log": [
+      {
+        "tick": 6,
+        "kind": "garrison",
+        "planet": "asterion",
+        "side": "imperium"
+      },
+      {
+        "tick": 10,
+        "kind": "troop",
+        "planet": "asterion",
+        "side": "imperium"
+      },
+      {
+        "tick": 10,
+        "kind": "departure",
+        "planet": "helion",
+        "side": "imperium"
+      },
+      {
+        "tick": 18,
+        "kind": "arrival",
+        "planet": "helion",
+        "side": "imperium"
+      },
+      {
+        "tick": 18,
+        "kind": "departure",
+        "planet": "varkos",
+        "side": "imperium"
+      },
+      {
+        "tick": 30,
+        "kind": "arrival",
+        "planet": "varkos",
+        "side": "imperium"
+      },
+      {
+        "tick": 30,
+        "kind": "contact",
+        "planet": "varkos",
+        "side": "imperium"
+      },
+      {
+        "tick": 30,
+        "kind": "orbit",
+        "planet": "varkos",
+        "side": "imperium"
+      }
+    ],
+    "visitingShips": {
+      "asterion": 0,
+      "helion": 0,
+      "varkos": 1,
+      "nivis": 0,
+      "karth": 0,
+      "lyra": 0,
+      "silex": 0,
+      "moros": 0
+    },
+    "chaosVisitors": {
+      "asterion": 0,
+      "helion": 0,
+      "varkos": 0,
+      "nivis": 0,
+      "karth": 0,
+      "lyra": 0,
+      "silex": 0,
+      "moros": 0
+    },
+    "cargo": {
+      "imperium": {
+        "asterion": 0,
+        "helion": 0,
+        "varkos": 2,
+        "nivis": 0,
+        "karth": 0,
+        "lyra": 0,
+        "silex": 0,
+        "moros": 0
+      },
+      "chaos": {
+        "asterion": 0,
+        "helion": 0,
+        "varkos": 0,
+        "nivis": 0,
+        "karth": 0,
+        "lyra": 0,
+        "silex": 0,
+        "moros": 0
+      }
+    },
+    "battle": null,
+    "pendingBattles": [],
+    "lastBattleId": 1,
+    "ticks": 30,
+    "remainderMs": 0,
+    "requisition": 80,
+    "lastDebitId": 2
+  }
+}

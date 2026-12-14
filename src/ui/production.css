@@ -52,8 +52,26 @@
 }
 .product:enabled { border-color: #e8c58566; cursor: pointer }
 .product:disabled { opacity: 1; background: #8cafd009; color: #d2dbe5 }
-.product > svg { width: 30px; height: 30px; color: var(--gold); stroke-width: 1.4 }
-#units .product > svg { color: #a7d6ef }
+.product-art { width: 46px; display: grid; place-items: center; pointer-events: none }
+.product-art canvas { display: block; width: 100%; height: auto }
+.product-art svg { width: 30px; height: 30px; color: var(--gold); stroke-width: 1.4 }
+#units .product-art svg { color: #a7d6ef }
+#ground-panel:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+  border-block: 1px solid var(--line);
+  background: linear-gradient(90deg, #0a1321, #29394c66);
+}
+#ground-art {
+  width: min(49%, 178px);
+  height: auto;
+  mask-image: linear-gradient(to right, #000 93%, transparent);
+  pointer-events: none;
+}
+#ground-count { display: block; font-size: 15px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere }
+#ground-building { font-size: 13px; color: #c3cfda }
 .price, .order-action { display: flex; align-items: center }
 .price {
   gap: 5px;
@@ -141,7 +159,8 @@
 }
 @media (min-width: 901px) and (max-width: 1350px), (max-width: 379px) {
   .product { grid-template-columns: auto 1fr minmax(78px, 35%); gap: 7px; padding-inline: 8px; font-size: 15px }
-  .product > svg { width: 24px; height: 24px }
+  .product-art { width: 36px }
+  .product-art svg { width: 24px; height: 24px }
   .order-action { font-size: 12px }
   .price { gap: 3px }
   .price svg + svg { margin-left: 4px }

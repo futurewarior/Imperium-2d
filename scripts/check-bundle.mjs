@@ -11,10 +11,10 @@ assert.match(html, /<\/html>\s*$/i, 'HTML ist unvollständig.')
 assert.doesNotMatch(html, /<(?:video|audio|source|track|iframe|object|embed)\b|data:(?:video|audio)\//i,
   'Audiovisuelle Medien gehören in die externe Produktion.')
 
-// Verify the actual encoded bytes, not just the presence of four image tags.
+// Check each exported image against the bytes in the application.
 const embedded = [...html.matchAll(/data:image\/webp;base64,([a-z0-9+/=]+)/gi)].map(match => match[1])
 for (const side of ['imperium', 'chaos']) {
-  for (const view of ['map', 'orbit']) {
+  for (const view of ['map', 'orbit', 'troop', 'garrison']) {
     const file = side + '-' + view + '.webp'
     const expected = await readFile('src/assets/sprites/' + file, 'base64')
     assert.equal(embedded.filter(entry => entry === expected).length, 1, file + ' muss genau einmal vollständig eingebettet sein.')

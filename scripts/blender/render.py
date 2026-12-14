@@ -24,9 +24,15 @@ def softbox(name, xyz, power, size, color):
     aim(obj, xyz, (0, 0, 0))
 
 
-def render(side, draft):
+def render(side, draft, asset):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    if side == 'imperium':
+    if asset == 'troop':
+        import troop
+        troop.build(side)
+    elif asset == 'garrison':
+        import garrison
+        garrison.build(side)
+    elif side == 'imperium':
         import imperium
         imperium.build()
     else:
@@ -56,10 +62,15 @@ def render(side, draft):
     cam.type = 'ORTHO'
     scene.camera = bpy.data.objects.new('Camera', cam)
     bpy.context.collection.objects.link(scene.camera)
-    frames = [
-        ('map', 192, 120, 32, (-4, 0, 30), (-4, 0, 0)),
-        ('orbit', 448, 224, 18.8, (-8, -26, 15), (.45, 0, .24)),
-    ]
+    if asset == 'troop':
+        frames = [('troop', 256, 224, 10.1, (-9, -26, 7.8), (0, -.2, 3.9))]
+    elif asset == 'garrison':
+        frames = [('garrison', 288, 224, 14.1, (-9, -26, 13), (0, 0, 3.74))]
+    else:
+        frames = [
+            ('map', 192, 120, 32, (-4, 0, 30), (-4, 0, 0)),
+            ('orbit', 448, 224, 18.8, (-8, -26, 15), (.45, 0, .24)),
+        ]
     for view, width, height, span, location, center in frames:
         aim(scene.camera, location, center)
         cam.ortho_scale = span
@@ -70,7 +81,8 @@ def render(side, draft):
         scene.render.filepath = str(path)
         bpy.ops.render.render(write_still=True)
     if not draft:
-        path = MEDIA / 'scenes' / f'{side}.blend'
+        name = side if asset == 'ship' else f'{side}-{asset}'
+        path = MEDIA / 'scenes' / f'{name}.blend'
         path.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
 
@@ -78,8 +90,9 @@ def render(side, draft):
 if __name__ == '__main__':
     args = argparse.ArgumentParser()
     args.add_argument('side', choices=['imperium', 'chaos'])
+    args.add_argument('--asset', choices=['ship', 'troop', 'garrison'], default='ship')
     args.add_argument('--draft', action='store_true')
     if not bpy.app.background:
         raise RuntimeError('Run in a separate background process to preserve open scenes.')
     options = args.parse_args(sys.argv[sys.argv.index('--') + 1:])
-    render(options.side, options.draft)
+    render(options.side, options.draft, options.asset)

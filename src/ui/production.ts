@@ -1,9 +1,12 @@
 import { productIds, products, starting, type ProductId } from '../data/production'
-import { planetIds, worlds } from '../data/sector'
+import { planetIds, worlds, type Faction } from '../data/sector'
+import { groundIcon, groundPortrait } from '../render/ground'
+import { stationed } from '../render/groundForces'
 import { outcome } from '../sim/campaign'
 import { controlBlocker, isBuilding, occupiedSlots, orderBlocker, type Site } from '../sim/production'
 import type { GameState } from '../sim/state'
 import { byId } from './dom'
+import { troops } from './forces'
 import { icon } from './icons'
 
 function orderRow(id: ProductId, order: (id: ProductId) => void) {
@@ -30,13 +33,23 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
   const action = document.createElement('span')
   action.className = 'order-action'
   action.id = 'action-' + id
-  button.append(icon(id), description, action)
+  let drawnOwner: Faction | undefined
+  const picture = document.createElement('span')
+  picture.className = 'product-art'
+  picture.append(icon(id))
+  button.append(picture, description, action)
   const inventory = building ? 'slots' : stock.id
   button.setAttribute('aria-describedby', [price.id, inventory, action.id, 'control-reason'].join(' '))
   byId(building ? 'buildings' : 'units').append(button)
 
   return (state: GameState) => {
     const site = state.production[state.selected]
+    // Product illustrations indicate what can be ordered, independent of inventory.
+    const owner = state.owners[state.selected]
+    if ((id === 'troop' || id === 'garrison') && owner !== drawnOwner) {
+      picture.replaceChildren(owner === 'neutral' ? icon(id) : groundIcon(owner, id))
+      drawnOwner = owner
+    }
     const blocker = orderBlocker(state, state.selected, id)
     button.disabled = blocker !== null
     if (!building) stock.textContent = '× ' + site.units[id]
@@ -50,6 +63,15 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
       action.textContent = blocker ?? verb
     }
   }
+}
+
+function showGround(state: GameState) {
+  const force = stationed(state, state.selected)
+  byId('ground-panel').hidden = !force
+  if (!force) return
+  groundPortrait(byId('ground-art'), force)
+  byId('ground-count').textContent = troops(force.troops)
+  byId('ground-building').textContent = force.garrison ? 'Garnison gebaut' : 'Keine Garnison'
 }
 
 function showQueue(site: Site, state: GameState) {
@@ -113,6 +135,8 @@ export function productionPanel(order: (id: ProductId) => void) {
     if (previous && state.production !== previous.production) reportOrders(state, previous)
     const control = controlBlocker(state, id)
     const lastSite = previous?.selected === id ? previous.production[id] : undefined
+    if (site.buildings !== lastSite?.buildings || site.units.troop !== lastSite.units.troop
+      || state.owners[id] !== previous?.owners[id]) showGround(state)
     if (site !== lastSite || previous?.paused !== state.paused || previous.owners !== state.owners) {
       showQueue(site, state)
       const job = site.queue[0]

@@ -2,19 +2,21 @@
 
 [Im Browser spielen](https://futurewarior.github.io/Imperium-2d/) · [Offline-Ausgabe in GitHub Actions](https://github.com/futurewarior/Imperium-2d/actions/workflows/build-and-deploy.yml)
 
-Die Sternenkarte entsteht in Canvas 2D. Nebel, Sterne und Planetentexturen werden lokal erzeugt. Vier eingebettete Blender-Renderings zeigen die Schiffe von Imperium und Chaos auf der Karte, beim Verlegen, in der Planetenansicht und im Orbitgefecht. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+Die Sternenkarte entsteht in Canvas 2D. Nebel, Sterne und Planetentexturen werden lokal erzeugt. Acht eingebettete Blender-Renderings zeigen die Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+
+„Info & Routen“ zeigt die stationierten Truppen und fertigen Garnisonen unabhängig von der Flotte im Orbit. Die Zahl neben dem Trupp gibt die Stärke an. Eine Garnison ist ein Gebäude und zählt bei einer Landung nicht als zusätzlicher Trupp. Der Bericht zeigt die Überlebenden und den neuen Bodenbesitz.
 
 ## Grafiken und Medien
 
 | Ort | Inhalt | Im Spiel |
 | --- | --- | --- |
 | [src/render](src/render/) | Sternenhimmel, Planeten, Routen, Markierungen und Flottenebene | Als Code eingebettet |
-| [src/assets/sprites](src/assets/sprites/) | Vier transparente WebP-Grafiken | Als Daten-URLs eingebettet |
+| [src/assets/sprites](src/assets/sprites/) | Acht transparente WebP-Grafiken | Als Daten-URLs eingebettet |
 | [scripts/blender](scripts/blender/) | Modellierung, Kamera, Licht und Export | Ausgeschlossen |
 | [media/blender](media/blender/) | Lokale Szenen und ungekürzte Renderausgaben | Ausgeschlossen |
 | [media/trailers](media/trailers/) | Externe Clips, Schnittprojekte und Trailer | Ausgeschlossen |
 
-Die Produktionsordner enthalten im Repository nur ihre Anleitungen. Der Build weist Imports aus `media/` und typische Video- und Quelldateien zurück. `check:bundle` prüft, dass jede Schiffsgrafik genau einmal vollständig enthalten ist, und erkennt ausgelagerte Ressourcen sowie eingebettete Audio- oder Videomedien.
+Die Produktionsordner enthalten im Repository nur ihre Anleitungen. Der Build weist Imports aus `media/` und typische Video- und Quelldateien zurück. `check:bundle` prüft, dass jede Spielgrafik genau einmal vollständig enthalten ist, und erkennt ausgelagerte Ressourcen sowie eingebettete Audio- oder Videomedien.
 
 ## Offline-Ausgabe prüfen
 
