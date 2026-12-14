@@ -8,6 +8,7 @@ import { hud } from './ui/hud'
 import './ui/styles.css'
 import './ui/responsive.css'
 import './ui/production.css'
+import './ui/fleet.css'
 
 let state = initialState({ version: __VERSION__, commit: __COMMIT__ })
 let timer: number | undefined
@@ -16,23 +17,19 @@ let sampledAt = Math.floor(performance.now())
 function apply(command: Command) {
   const result = dispatch(state, command)
   if (!result.ok) {
-    if (command.type === 'order') {
-      ui.notice(result.reason)
-      return
-    }
-    if (command.type === 'debit') {
-      ui.receipt(result.reason)
-      return
-    }
-    throw new Error(result.reason)
+    if (command.type === 'advance') throw new Error(result.reason)
+    // A rejected tap must not leave the previous target ready to send.
+    if (command.type === 'previewMove' && state.plan?.to) apply({ type: 'changeDestination' })
+    if (command.type === 'debit') ui.receipt(result.reason)
+    else ui.notice(result.reason)
+    return
   }
   const previous = state
   state = result.state
-  if (command.type === 'select') {
-    ui.showPlanet(state.selected)
-    map.select(state.selected)
-  }
+  if (command.type === 'previewMove' || command.type === 'cancelMove') ui.notice('')
+  if (command.type === 'select') ui.showPlanet(state.selected)
   ui.refresh(state, previous)
+  map.sync(state, sampledAt)
   if (command.type === 'debit') {
     ui.receipt('Buchung ' + command.id + ' · ' + (previous.requisition - state.requisition)
       + ' Requisition sofort abgezogen.')
@@ -49,8 +46,12 @@ function update(command?: Exclude<Command, { type: 'advance' }>) {
   if (!state.paused && elapsedMs > 0) apply({ type: 'advance', elapsedMs })
   if (command) apply(command)
   if (!state.paused) {
-    const delay = Math.ceil((TICK_MS - state.remainderMs) / state.speed)
-    timer = window.setTimeout(update, delay)
+    // Ships launched between ticks have their own countdown boundaries.
+    let remaining = TICK_MS - state.remainderMs
+    for (const flight of state.flights) {
+      remaining = Math.min(remaining, flight.remainingMs % TICK_MS || TICK_MS)
+    }
+    timer = window.setTimeout(update, Math.ceil(remaining / state.speed))
   }
 }
 
@@ -64,12 +65,17 @@ const ui = hud(state, {
   speed: speed => update({ type: 'speed', speed }),
   debit: () => update({ type: 'debit', id: state.lastDebitId + 1 }),
   order: product => update({ type: 'order', id: state.lastDebitId + 1, planet: state.selected, product }),
+  move: update,
   reset: () => map.reset(),
   zoomBy: factor => map.zoomBy(factor),
 })
 
-const map = mapCanvas(byId('map'), state.selected, {
+const map = mapCanvas(byId('map'), byId('flight-layer'), state, {
   select(id) {
+    if (state.plan) {
+      update({ type: 'previewMove', to: id })
+      return
+    }
     ui.collapse()
     inspect(id)
   },

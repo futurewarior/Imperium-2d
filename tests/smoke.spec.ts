@@ -1,23 +1,6 @@
-import { checkLayout, openOffline, timedControls } from './browser'
-import { test, expect, type Page } from '@playwright/test'
+import { checkLayout, openOffline, pinch, pointOn, timedControls } from './browser'
+import { test, expect } from '@playwright/test'
 import manifest from '../package.json' with { type: 'json' }
-
-async function pointOn(page: Page, name: string) {
-  const box = await page.getByRole('button', { name: name + ' auswählen' }).boundingBox()
-  if (!box) throw new Error('Ziel fehlt auf der Karte: ' + name)
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-}
-
-async function pinch(page: Page, anchor: { x: number; y: number }) {
-  const cdp = await page.context().newCDPSession(page)
-  const first = { id: 1, ...anchor }
-  const second = { id: 2, x: anchor.x + 70, y: anchor.y }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first, second] })
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [first, { ...second, x: second.x + 30 }] })
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await cdp.detach()
-}
 
 test('Eine leere Umgebung reicht für die Karte und alle Bedienelemente', async ({ page, isMobile }) => {
   await openOffline(page, async () => {

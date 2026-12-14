@@ -52,6 +52,7 @@
   <main>
     <section class="atlas" aria-label="Sternenkarte">
       <canvas id="map" aria-label="Interaktive Sternenkarte. Planeten lassen sich auch über die Planetenansicht auswählen."></canvas>
+      <canvas id="flight-layer" aria-hidden="true"></canvas>
       <div class="map-heading">
         <div class="kicker"><i></i>Subsektor</div>
         <h2>Vespera</h2>
@@ -72,11 +73,52 @@
       </div>
     </section>
     <aside id="inspector" aria-label="Planetenansicht">
-      <button type="button" id="fold" aria-expanded="false" aria-controls="details">
-        <canvas id="mini" width="144" height="96" aria-hidden="true"></canvas>
-        <span class="summary"><strong id="summary-name"></strong><span id="summary-owner"></span></span>
-        <span class="more" id="fold-action"></span><i data-icon="up"></i>
-      </button>
+      <div id="dock">
+        <button type="button" id="fold" aria-expanded="false" aria-controls="details">
+          <canvas id="mini" width="144" height="96" aria-hidden="true"></canvas>
+          <span class="summary"><strong id="summary-name"></strong><span id="summary-owner"></span></span>
+          <span class="more" id="fold-action"></span><i data-icon="up"></i>
+        </button>
+        <div class="fleet-strength">
+          <span class="kicker">Eigene Flotte</span>
+          <span id="fleet-count"></span>
+        </div>
+        <button type="button" id="move" class="brass" aria-label="Verlegen" aria-describedby="fleet-count">
+          <span data-icon="ship"></span>Verlegen
+        </button>
+      </div>
+      <div id="journeys" aria-label="Reisende Flotten"></div>
+      <section id="transfer" aria-label="Flotte verlegen" hidden>
+        <div class="plan-top">
+          <span class="kicker"><i data-icon="ship"></i>Verlegen</span>
+          <button type="button" id="cancel-move"><span data-icon="close"></span>Abbrechen</button>
+        </div>
+        <div class="plan-body">
+          <div class="passage" aria-hidden="true">
+            <canvas width="216" height="144" id="origin-art"></canvas>
+            <span data-icon="ship"></span>
+            <canvas width="216" height="144" id="target-art"></canvas>
+          </div>
+          <div class="trip-title">
+            <h2 id="itinerary"></h2>
+            <span id="embarking"></span>
+          </div>
+          <div id="choices">
+            <p>Wähle ein markiertes Ziel auf der Karte oder in der Liste.</p>
+            <div id="destinations"></div>
+          </div>
+          <div id="preview" hidden>
+            <dl>
+              <div><dt><i data-icon="timer"></i>Reisezeit</dt><dd id="travel-time"></dd></div>
+              <div><dt>Bekannte Gegnerkräfte</dt><dd id="opposition"></dd></div>
+            </dl>
+            <div class="confirm-row">
+              <button type="button" id="change-destination">Ziel ändern</button>
+              <button type="button" id="send-fleet" class="brass"><span data-icon="ship"></span>Flotte senden</button>
+            </div>
+          </div>
+        </div>
+      </section>
       <section id="details" aria-labelledby="name">
         <div class="panel-top">
           <div class="views" role="group" aria-label="Planetenansicht">
@@ -114,7 +156,7 @@
                 <div id="buildings" class="orders"></div>
               </div>
               <div>
-                <h3 class="kicker">Einheiten</h3>
+                <h3 class="kicker">Lokale Einheiten</h3>
                 <div id="units" class="orders"></div>
               </div>
             </div>
@@ -143,6 +185,8 @@
       <h3 class="kicker">Sternenkarte</h3>
       <p>Wähle einen Planeten auf der Karte oder in der Liste der Warp-Routen. Die Auswahl zeigt nur Informationen an.</p>
       <p>Ziehe die Karte zum Verschieben. Zoome mit zwei Fingern, dem Mausrad oder den Tasten + und −.</p>
+      <h3 class="kicker">Flotten verlegen</h3>
+      <p>„Verlegen“ wählt alle eigenen Schiffe im Orbit aus. Wähle einen direkt verbundenen Planeten und prüfe die Vorschau. Erst „Flotte senden“ erteilt den Auftrag. In der Pause wartet die Flotte. Bodentruppen bleiben zurück.</p>
       <h3 class="kicker">Zeit und Requisition</h3>
       <p id="economy-help"></p>
       <h3 class="kicker">Ausbau</h3>

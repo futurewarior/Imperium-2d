@@ -4,8 +4,10 @@ import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
 import type { ProductId } from '../data/production'
 import { dayOf, tickOfDay, TICK_MS, TICKS_PER_DAY } from '../sim/clock'
 import { debitBlocker } from '../sim/commands'
+import type { MovementCommand } from '../sim/movement'
 import type { GameState, Speed } from '../sim/state'
 import { byId } from './dom'
+import { fleetPanel } from './fleet'
 import { icon, mountIcons } from './icons'
 import { productionPanel } from './production'
 
@@ -14,6 +16,7 @@ interface Controls {
   pause: () => void
   debit: () => void
   order: (product: ProductId) => void
+  move: (command: MovementCommand) => void
   speed: (speed: Speed) => void
   reset: () => void
   zoomBy: (factor: number) => void
@@ -22,6 +25,7 @@ interface Controls {
 export function hud(initial: GameState, controls: Controls) {
   mountIcons()
   const production = productionPanel(controls.order)
+  const fleet = fleetPanel(controls.move, controls.select, production.notice)
   let selected = initial.selected
   const panel = byId('inspector')
   const details = byId('details')
@@ -149,6 +153,8 @@ export function hud(initial: GameState, controls: Controls) {
   function refresh(state: GameState, previous?: GameState) {
     showEconomy(state, previous)
     production.refresh(state, previous)
+    if (previous?.plan && state.flights.length > previous.flights.length) expand(false)
+    fleet.refresh(state, previous)
   }
 
   showPlanet(initial.selected)

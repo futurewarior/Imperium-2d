@@ -1,0 +1,91 @@
+import type { Spot } from './chart'
+
+type Context = CanvasRenderingContext2D
+const aqua = '#71edeb'
+
+// Route endpoints stay outside both worlds, even after zooming or rotating the phone.
+export function lane(a: Spot, b: Spot, inset: number) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y)
+  const angle = Math.atan2(b.y - a.y, b.x - a.x)
+  const start = Math.min(d / 3, a.radius + inset)
+  const end = d - Math.min(d / 3, b.radius + inset)
+  return { angle, start, end }
+}
+
+export function paintLane(ctx: Context, a: Spot, b: Spot, chosen: boolean) {
+  const { angle, start, end } = lane(a, b, 12)
+  ctx.save()
+  ctx.translate(a.x, a.y)
+  ctx.rotate(angle)
+  ctx.strokeStyle = chosen ? '#fff1be' : aqua
+  ctx.lineWidth = chosen ? 2.8 : 1.8
+  ctx.shadowBlur = 9
+  ctx.shadowColor = ctx.strokeStyle
+  ctx.beginPath()
+  ctx.moveTo(start, 0)
+  ctx.lineTo(end, 0)
+  if (!chosen) ctx.setLineDash([6, 4])
+  ctx.stroke()
+  ctx.setLineDash([])
+  ctx.lineWidth = 2
+  for (const p of [0.42, 0.58]) {
+    const x = start + p * (end - start)
+    ctx.beginPath()
+    ctx.moveTo(x - 3, -5)
+    ctx.lineTo(x + 2, 0)
+    ctx.lineTo(x - 3, 5)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+export function paintDestination(ctx: Context, spot: Spot, chosen: boolean) {
+  const r = spot.radius + 13
+  ctx.save()
+  ctx.translate(spot.x, spot.y)
+  ctx.strokeStyle = ctx.fillStyle = chosen ? '#fff1be' : aqua
+  ctx.shadowColor = ctx.strokeStyle
+  ctx.shadowBlur = 8
+  ctx.lineWidth = chosen ? 3 : 2
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath()
+    ctx.arc(0, 0, r, 0.22, Math.PI / 2 - 0.22)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(r - 2, 0)
+    ctx.lineTo(r + 5, 5)
+    ctx.lineTo(r + 5, -5)
+    ctx.fill()
+    ctx.rotate(Math.PI / 2)
+  }
+  ctx.restore()
+}
+
+export function orbitBadge(spot: Spot) {
+  return { x: spot.x - spot.radius * .85, y: spot.y - spot.radius * .94 }
+}
+
+export function paintStation(ctx: Context, spot: Spot, ships: number) {
+  const { x, y } = orbitBadge(spot)
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.font = 'bold 12px Arial, sans-serif'
+  const w = 26 + ctx.measureText(String(ships)).width
+  ctx.fillStyle = '#101821'
+  ctx.strokeStyle = '#eaca8c'
+  ctx.beginPath()
+  ctx.roundRect(-w / 2, -10, w, 20, 4)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#ffe0a2'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(String(ships), 20 - w / 2, .5)
+  ctx.translate(10 - w / 2, 0)
+  ctx.beginPath()
+  ctx.moveTo(0, -7)
+  ctx.lineTo(6, 5)
+  ctx.lineTo(0, 2)
+  ctx.lineTo(-6, 5)
+  ctx.fill()
+  ctx.restore()
+}

@@ -10,14 +10,18 @@ export async function checkLayout(page: Page) {
       const { width, height } = button.getBoundingClientRect()
       return width > 0 && height > 0 && (width < 44 || height < 44)
     })
-    const overflow = ['body', 'html', '#details', '#production', '.product'].some(selector =>
-      [...document.querySelectorAll(selector)].some(element => element.scrollWidth > element.clientWidth))
+    const overflow = [...document.querySelectorAll(
+      'body, html, #details, #production, .product, #dock, #transfer, .destination, .journey'
+    )].filter(element => element.scrollWidth > element.clientWidth)
     return {
-      overflow,
-      small: tooSmall.map(node => node.id || node.textContent),
+      overflow: overflow.map(node => node.id || node.className || node.tagName),
+      small: tooSmall.map(node => {
+        const { width, height } = node.getBoundingClientRect()
+        return { element: node.id || node.className || node.textContent, width, height }
+      }),
     }
   })
-  expect(metrics).toEqual({ overflow: false, small: [] })
+  expect(metrics).toEqual({ overflow: [], small: [] })
 }
 
 export async function openOffline(page: Page, exercise: () => Promise<void>) {
@@ -56,4 +60,27 @@ export async function timedControls(page: Page, isMobile: boolean) {
     if (isMobile) await control.tap()
     else await control.click()
   }
+}
+
+export async function pointOn(page: Page, name: string) {
+  const box = await page.getByRole('button', { name: new RegExp('^' + name + ' (als Reiseziel )?auswählen$') }).boundingBox()
+  if (!box) throw new Error('Ziel fehlt auf der Karte: ' + name)
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+export async function pinch(page: Page, anchor: { x: number; y: number }, liftSeparately = false) {
+  const cdp = await page.context().newCDPSession(page)
+  const first = { id: 1, ...anchor }
+  const second = { id: 2, x: anchor.x + 70, y: anchor.y }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first, second] })
+  const moved = { ...second, x: second.x + 30 }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [first, moved] })
+  if (liftSeparately) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [moved] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [first] })
+  } else {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  await cdp.detach()
 }

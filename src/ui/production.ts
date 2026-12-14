@@ -120,7 +120,8 @@ export function productionPanel(order: (id: ProductId) => void) {
     }
 
     // Tick progress alone does not affect the action buttons or inventory.
-    if (site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition) return
+    if (site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
+      && site.units.ship === lastSite.units.ship) return
     byId('control-reason').textContent = control ?? ''
     const used = occupiedSlots(site)
     const slots = starting[id].slots
