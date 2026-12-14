@@ -8,6 +8,8 @@ Unter „Info & Routen“ lassen sich alle acht Welten in Großansicht durchblä
 
 „Info & Routen“ zeigt die stationierten Truppen und fertigen Garnisonen unabhängig von der Flotte im Orbit. Die Zahl neben dem Trupp gibt die Stärke an. Eine Garnison ist ein Gebäude und zählt bei einer Landung nicht als zusätzlicher Trupp. Der Bericht zeigt die Überlebenden und den neuen Bodenbesitz.
 
+Unter „Flotten“ stehen alle laufenden Flüge mit Flugnummer, Fraktion, Start, Ziel, Ladung und Restzeit beim gewählten Tempo. Tippe auf einen Flug, um seinen Zielplaneten zu inspizieren. Beim Verlegen zeigt die Vorschau Orbitkontrolle, Bodenbesitz und bekannte Gegner getrennt. Zum Vergleich in Pause von Asterion einen Trupp nach Helion mitnehmen und von Karth ohne Trupp nach Lyra starten. Bei 2× halbiert sich die angezeigte Zeit. Erst „Fortsetzen“ bewegt die Schiffe.
+
 ## Grafiken und Medien
 
 | Ort | Inhalt | Im Spiel |

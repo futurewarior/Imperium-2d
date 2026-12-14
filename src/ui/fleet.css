@@ -169,7 +169,7 @@
   #fold-action { font-size: 12px; font-variant-numeric: tabular-nums }
   #journeys:not(:empty) { order: -1; height: 60px; max-height: 60px }
   .journey { min-height: 60px; padding-block: 4px }
-  main:has(#inspector:not(.planning) .journey) .atlas { margin-bottom: 132px }
+  main:has(#inspector:not(.planning) > #journeys .journey) .atlas { margin-bottom: 132px }
   #inspector.planning { position: relative; flex: none; max-height: 62%; border-color: #76c1cb }
   main:has(.planning) { flex-direction: column }
   main:has(.planning) .atlas { margin-bottom: 0; min-height: 0 }
@@ -201,7 +201,7 @@
 }
 @media (max-width: 900px) and (min-height: 710px) {
   #journeys:has(.journey + .journey) { height: 120px; max-height: 120px }
-  main:has(#inspector:not(.planning) .journey + .journey) .atlas { margin-bottom: 192px }
+  main:has(#inspector:not(.planning) > #journeys .journey + .journey) .atlas { margin-bottom: 192px }
 }
 @media (max-width: 359px) {
   #mini { display: none }
@@ -217,7 +217,7 @@
   #fold { flex: 1 }
   .fleet-strength { font-size: 12px }
   #move { min-width: 110px }
-  main:has(#inspector:not(.planning) .journey) .atlas { margin-bottom: 117px }
+  main:has(#inspector:not(.planning) > #journeys .journey) .atlas { margin-bottom: 117px }
   #choices p { line-height: 1.25 }
 }
 @media (max-height: 510px) and (min-width: 550px) and (max-width: 650px) {
@@ -228,23 +228,23 @@
 
 /* Preserve the map on short phones even while showing flight progress. */
 @media (max-height: 370px) and (min-width: 550px) and (max-width: 960px) {
-  #inspector:not(.planning):has(.journey) {
+  #inspector:not(.planning):has(> #journeys .journey) {
     display: grid;
     grid-template-columns: 56% minmax(0, 1fr);
     grid-template-rows: 71px minmax(0, auto);
     --pad: 10px;
   }
-  #inspector:has(.journey) #details { grid-column: 1 / -1 }
-  #inspector:has(.journey) #dock {
+  #inspector:has(> #journeys .journey) #details { grid-column: 1 / -1 }
+  #inspector:has(> #journeys .journey) #dock {
     display: grid;
     grid-template-columns: 1fr 118px;
     gap: 0;
   }
-  #inspector:has(.journey) #fold { height: 68px; padding-left: 10px }
-  #inspector:has(.journey) :is(#mini, #fold-action) { display: none }
-  #inspector:has(.journey) #journeys { height: 71px; max-height: 71px }
+  #inspector:has(> #journeys .journey) #fold { height: 68px; padding-left: 10px }
+  #inspector:has(> #journeys .journey) :is(#mini, #fold-action) { display: none }
+  #inspector:has(> #journeys .journey) #journeys { height: 71px; max-height: 71px }
   .journey { min-height: 71px; gap: 2px 6px }
-  main:has(#inspector:not(.planning) .journey) .atlas { margin-bottom: 72px }
+  main:has(#inspector:not(.planning) > #journeys .journey) .atlas { margin-bottom: 72px }
 }
 .atlas { container-type: size }
 @container (height < 350px) and (width < 560px), (height < 170px) {

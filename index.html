@@ -8,7 +8,7 @@
   <link rel="icon" href="data:," />
   <script type="module" src="/src/main.ts"></script>
 </head>
-<body>
+<body inert>
   <header class="command">
     <div class="brand">
       <svg class="crest" viewBox="0 0 84 54" fill="currentColor" aria-hidden="true">
@@ -126,6 +126,10 @@
             <div id="destinations"></div>
           </div>
           <div id="preview" hidden>
+            <div id="target-control">
+              <span>Orbit <b id="target-orbit"></b></span>
+              <span>Boden <b id="target-ground"></b></span>
+            </div>
             <dl>
               <div><dt><i data-icon="timer"></i>Reisezeit</dt><dd id="travel-time"></dd></div>
               <div>
@@ -155,6 +159,7 @@
               <span id="cargo-reason"></span>
               <strong id="cargo-info"></strong>
             </div>
+            <p id="route-advice"></p>
             <div class="confirm-row">
               <button type="button" id="change-destination">Ziel ändern</button>
               <button type="button" id="send-fleet" class="brass"><span data-icon="ship"></span>Flotte senden</button>
@@ -167,12 +172,17 @@
           <div class="views" role="group" aria-label="Planetenansicht">
             <button type="button" id="manage" aria-controls="production">Ausbau</button>
             <button type="button" id="overview" aria-controls="planet-info">Info &amp; Routen</button>
+            <button type="button" id="roster" aria-controls="flight-board">Flotten <span id="flight-count">0</span></button>
           </div>
           <div>
             <button type="button" id="previous" class="square" aria-label="Vorheriger Planet" data-icon="left"></button>
             <button type="button" id="next" class="square" aria-label="Nächster Planet" data-icon="right"></button>
           </div>
         </div>
+        <section id="flight-board" aria-labelledby="roster-title" hidden>
+          <h2 id="roster-title">Flottenbewegungen</h2>
+          <p id="flight-status"></p>
+        </section>
         <div class="portrait">
           <canvas width="840" height="420" id="portrait" aria-hidden="true"></canvas>
           <div class="brackets"></div>

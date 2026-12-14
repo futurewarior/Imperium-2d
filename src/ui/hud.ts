@@ -15,6 +15,7 @@ import { fleetPanel } from './fleet'
 import { orbitStatus } from './forces'
 import { icon, mountIcons } from './icons'
 import { productionPanel } from './production'
+import { panelViews } from './panelViews'
 
 interface Controls {
   select: (id: PlanetId) => void
@@ -33,6 +34,7 @@ interface Controls {
 export function hud(initial: GameState, controls: Controls) {
   mountIcons()
   const production = productionPanel(controls.order)
+  const views = panelViews()
   const fleet = fleetPanel(controls.move, controls.select, production.notice)
   const battle = battlePanel(controls.battle)
   const campaign = campaignPanel(controls.restart)
@@ -47,6 +49,7 @@ export function hud(initial: GameState, controls: Controls) {
   byId('version').textContent = 'v' + initial.build.version + ' · ' + initial.build.commit
 
   function expand(open: boolean) {
+    if (!open) views.leaveRoster()
     panel.classList.toggle('open', open)
     fold.setAttribute('aria-expanded', String(open))
     fold.setAttribute('aria-label', worlds[selected].name + (open ? ' – Details schließen' : ' – Details öffnen'))
@@ -123,7 +126,7 @@ export function hud(initial: GameState, controls: Controls) {
     byId('description').textContent = planet.description
     byId('count').textContent = String(adjacent.length)
     byId('routes').replaceChildren(...adjacent.map(other => routeButton(other, state.owners[other])))
-    production.select(state)
+    views.select(state)
     details.scrollTop = 0
     expand(panel.classList.contains('open'))
   }

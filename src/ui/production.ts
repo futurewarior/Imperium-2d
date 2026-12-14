@@ -93,18 +93,6 @@ function showQueue(site: Site, state: GameState) {
 
 export function productionPanel(order: (id: ProductId) => void) {
   const rows = productIds.map(id => orderRow(id, order))
-  const manage = byId('manage')
-  const overview = byId('overview')
-  function view(showProduction: boolean) {
-    manage.setAttribute('aria-pressed', String(showProduction))
-    overview.setAttribute('aria-pressed', String(!showProduction))
-    byId('production').hidden = !showProduction
-    byId('planet-info').hidden = showProduction
-    byId('details').scrollTop = 0
-  }
-  manage.onclick = () => view(true)
-  overview.onclick = () => view(false)
-
   const banner = byId('order-notice')
   let hide: number | undefined
   function notice(message: string) {
@@ -156,5 +144,5 @@ export function productionPanel(order: (id: ProductId) => void) {
     for (const update of rows) update(state)
   }
 
-  return { refresh, notice, select: (state: GameState) => view(controlBlocker(state, state.selected) === null) }
+  return { refresh, notice }
 }

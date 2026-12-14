@@ -15,6 +15,7 @@ import './ui/battle.css'
 import './ui/saves.css'
 import './ui/campaign.css'
 import './ui/cargo.css'
+import './ui/traffic.css'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
 const storage = autosave(initialState(build))
@@ -120,6 +121,8 @@ const saves = savePanel(build, () => {
 saves.status(storage.status)
 map.sync(state, sampledAt)
 if (storage.restored && !state.battle) ui.notice('Spielstand geladen · Pausiert')
+// Sprite decoding is asynchronous. Accept the first tap only once all controls are wired.
+document.body.inert = false
 
 // Persist fractional travel time before leaving and catch up throttled timers.
 function resync() {

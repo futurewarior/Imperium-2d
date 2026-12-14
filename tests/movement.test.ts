@@ -3,6 +3,7 @@ import { home, planetIds, routeBetween, routes, target, type PlanetId } from '..
 import { dispatch, type Command } from '../src/sim/commands'
 import { availableTroops, cargoAt, knownEnemies, moveBlocker, plannedTroops, shipsAt } from '../src/sim/movement'
 import { initialState, type GameState } from '../src/sim/state'
+import { flightStatus, routeAdvice, travelTime } from '../src/ui/travel'
 
 const start = () => initialState({ version: '0.4.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const
@@ -36,6 +37,34 @@ function inventory(state: GameState): number {
   const ready = planetIds.reduce((sum, id) => sum + shipsAt(state, id), 0)
   return state.flights.reduce((sum, flight) => sum + flight.ships, ready)
 }
+
+describe('Flottenübersicht und Routenvorschau', () => {
+  it('unterscheidet leere und beladene Flüge und friert beide bei Pause ein', () => {
+    const first = apply(start(), begin, preview('helion'), { type: 'setCargo', count: 1 }, send)
+    const both = apply(first, select('karth'), begin, preview('lyra'), send)
+    const frozen = apply(both, wait(9000), { type: 'speed', speed: 2 })
+    expect(frozen.flights).toEqual(both.flights)
+    expect(frozen.flights.map(f => [f.from, f.to, f.troops, flightStatus(frozen, f).seconds]))
+      .toEqual([['asterion', 'helion', 1, 4], ['karth', 'lyra', 0, 5]])
+    expect(flightStatus(frozen, frozen.flights[0]!).phase).toBe('Wartet auf Fortsetzen')
+    const stopped = apply(frozen, run, wait(1500), { type: 'pause', paused: true }, wait(60000))
+    expect(flightStatus(stopped, stopped.flights[0]!)).toEqual({ progress: 3000, seconds: 3, phase: 'Pausiert' })
+    expect(stopped.flights[1]?.remainingMs).toBe(7000)
+    expect(stopped.flights[1]?.troops).toBe(0)
+  })
+
+  it('zeigt nur direkte Routen und trennt die Vorschau von der tatsächlichen Abreise', () => {
+    expect(travelTime(home, 'silex', 2).time).toBe('3,5 s')
+    expect(() => travelTime(home, target, 1)).toThrow('Warp-Route fehlt')
+    const empty = apply(start(), begin, preview('helion'))
+    const loaded = apply(empty, { type: 'setCargo', count: 1 })
+    expect(routeAdvice(empty, 'helion')).toContain('Ohne Bodentrupps')
+    expect(routeAdvice(loaded, 'helion')).toContain('Landung starten')
+    expect(loaded.flights).toEqual([])
+    expect(loaded.production).toBe(empty.production)
+    expect(loaded.paused).toBe(true)
+  })
+})
 
 describe('Gezielte Beladung', () => {
   const load = (count: number) => ({ type: 'setCargo', count } as const)

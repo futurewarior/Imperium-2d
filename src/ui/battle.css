@@ -37,7 +37,7 @@
   #move:enabled { box-shadow: inset 0 0 0 3px #f8cc7f, inset 0 0 0 4px #a37d4259 }
 }
 @media (max-height: 370px) and (min-width: 550px) and (max-width: 960px) {
-  #inspector:has(.journey) #landing { grid-column: 1 / -1; order: 0 }
+  #inspector:has(> #journeys .journey) #landing { grid-column: 1 / -1; order: 0 }
 }
 @media (max-width: 359px), (max-height: 510px) and (max-width: 650px) {
   #landing-status { font-size: 13px }
