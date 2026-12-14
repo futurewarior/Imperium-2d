@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import { saveKey } from '../src/persistence/storage'
 import { checkLayout, chooseWorld, openOffline, timedControls } from './browser'
 
 interface SpriteUse {
@@ -60,7 +61,7 @@ async function source(file: string) {
   return 'data:image/webp;base64,' + await readFile('src/assets/sprites/' + file + '.webp', 'base64')
 }
 
-test('Alle acht Blender-Grafiken sind offline lesbar, transparent und richtig zugeordnet', async ({ page, isMobile }) => {
+test('Alle zehn Blender-Grafiken sind offline lesbar, transparent und richtig zugeordnet', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   const snapshot = await traceSprites(page)
 
@@ -69,10 +70,18 @@ test('Alle acht Blender-Grafiken sind offline lesbar, transparent und richtig zu
     const portrait = page.locator('#portrait')
     const signature = () => portrait.evaluate((c: HTMLCanvasElement) => c.toDataURL())
     const occupied = await signature()
+    const home = await source('asterion')
+    const target = await source('varkos')
+    const initial = await snapshot()
+    expect(initial.find(entry => entry.src === home)?.targets).toEqual(expect.arrayContaining(['map', 'mini', 'portrait']))
+    expect(initial.find(entry => entry.src === target)?.targets).not.toContain('portrait')
     await chooseWorld(page, isMobile, 'Varkos')
     if (isMobile) await press('#fold')
     await press('#overview')
     await expect(portrait).toBeVisible()
+    // The full disc occupies 72% of the 2:1 canvas height, even when object-fit crops its margins.
+    const ratio = await portrait.evaluate(c => c.clientWidth / c.clientHeight)
+    expect(ratio * .72 / 2).toBeLessThan(1)
     await expect(page.locator('#orbit-owner')).toHaveText('Chaos')
     await expect(page.locator('#ground-art')).toBeVisible()
     await expect(page.locator('#ground-building')).toHaveText('Garnison gebaut')
@@ -103,7 +112,16 @@ test('Alle acht Blender-Grafiken sind offline lesbar, transparent und richtig zu
     await checkLayout(page)
 
     const uses = await snapshot()
-    expect(uses).toHaveLength(8)
+    expect(uses).toHaveLength(10)
+    for (const src of [home, target]) {
+      const use = uses.find(entry => entry.src === src)
+      expect(use).toMatchObject({ width: 504, height: 504, transparentBorder: true })
+      expect(use?.visiblePixels).toBeGreaterThan(150000)
+      expect(use?.visiblePixels).toBeLessThan(165000)
+      expect(use?.targets).toEqual(expect.arrayContaining(['map', 'mini', 'portrait']))
+      if (src === home) expect(use?.targets).toEqual(expect.arrayContaining(['origin-art', 'battle-art']))
+      else expect(use?.targets).not.toContain('battle-art')
+    }
     for (const side of ['imperium', 'chaos']) {
       for (const view of ['orbit', 'map', 'troop', 'garrison']) {
         const file = side + '-' + view
@@ -128,6 +146,31 @@ test('Alle acht Blender-Grafiken sind offline lesbar, transparent und richtig zu
         if (!map && side === 'chaos') expect(use?.targets).toContain('battle-art')
       }
     }
+  })
+})
+
+test('Nach Eroberung in v1.4.0 bleibt Varkos in Bericht, Porträt und Siegansicht die Vulkanwelt', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  const snapshot = await traceSprites(page)
+  const save = await readFile('tests/fixtures/v1.4.0.json', 'utf8')
+  await page.addInitScript(({ key, save }) => localStorage.setItem(key, save), { key: saveKey, save })
+  await openOffline(page, async () => {
+    await expect(page.locator('#battle-title')).toHaveText('Varkos erobert')
+    await expect(page.locator('#ground-owner')).toHaveText('Imperium')
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+    expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), saveKey)).toEqual(JSON.parse(save))
+    await press('#close-battle')
+    await expect(page.locator('#result-title')).toHaveText('Sieg')
+    await page.clock.runFor(64)
+    const uses = await snapshot()
+    const varkos = await source('varkos')
+    const asterion = await source('asterion')
+    const views = ['portrait', 'mini', 'battle-art', 'result-art']
+    expect(uses.find(entry => entry.src === varkos)?.targets).toEqual(expect.arrayContaining(views))
+    const home = uses.find(entry => entry.src === asterion)
+    expect(home?.targets).toContain('map')
+    expect(home?.targets.filter(id => views.includes(id))).toEqual([])
+    await checkLayout(page)
   })
 })
 

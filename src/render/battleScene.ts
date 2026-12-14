@@ -51,7 +51,7 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: G
   ctx.save()
   ctx.translate(width / 2, height / 2)
   if (orbit) {
-    drawPlanet(ctx, kind, 0, 0, kind === 'gas' ? 70 : 83)
+    drawPlanet(ctx, battle.planet, 0, 0, kind === 'gas' ? 70 : 83)
     for (let i = 0; i < 2; i++) {
       ctx.rotate(Math.PI)
       ctx.strokeStyle = factions[i ? battle.defender : battle.attacker].color
@@ -67,7 +67,7 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: G
       ctx.stroke(new Path2D('M117 -9L108 0L117 9M113 0H146'))
     }
   } else {
-    drawPlanet(ctx, kind, 0, 479, 476)
+    drawPlanet(ctx, battle.planet, 0, 479, 476)
     ctx.resetTransform()
     horizon(ctx, '#d4a36a')
     ctx.translate(width / 2, height / 2)

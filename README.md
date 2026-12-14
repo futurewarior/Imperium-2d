@@ -2,7 +2,9 @@
 
 [Im Browser spielen](https://futurewarior.github.io/Imperium-2d/) · [Offline-Ausgabe in GitHub Actions](https://github.com/futurewarior/Imperium-2d/actions/workflows/build-and-deploy.yml)
 
-Die Sternenkarte entsteht in Canvas 2D. Nebel, Sterne und Planetentexturen werden lokal erzeugt. Acht eingebettete Blender-Renderings zeigen die Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel, Sterne und die Oberflächen von sechs Planeten lokal. Zehn eingebettete Blender-Renderings zeigen die beiden Hauptwelten sowie Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+
+Unter „Info & Routen“ sind Asterions Inselketten und Wirbelsturm sowie die glühenden Bruchlinien von Varkos in Großansicht zu sehen. Bei einer Eroberung bleibt das Planetenbild erhalten. Farbe und Symbol zeigen den aktuellen Besitz an.
 
 „Info & Routen“ zeigt die stationierten Truppen und fertigen Garnisonen unabhängig von der Flotte im Orbit. Die Zahl neben dem Trupp gibt die Stärke an. Eine Garnison ist ein Gebäude und zählt bei einer Landung nicht als zusätzlicher Trupp. Der Bericht zeigt die Überlebenden und den neuen Bodenbesitz.
 
@@ -11,7 +13,7 @@ Die Sternenkarte entsteht in Canvas 2D. Nebel, Sterne und Planetentexturen werde
 | Ort | Inhalt | Im Spiel |
 | --- | --- | --- |
 | [src/render](src/render/) | Sternenhimmel, Planeten, Routen, Markierungen und Flottenebene | Als Code eingebettet |
-| [src/assets/sprites](src/assets/sprites/) | Acht transparente WebP-Grafiken | Als Daten-URLs eingebettet |
+| [src/assets/sprites](src/assets/sprites/) | Zehn transparente WebP-Grafiken | Als Daten-URLs eingebettet |
 | [scripts/blender](scripts/blender/) | Modellierung, Kamera, Licht und Export | Ausgeschlossen |
 | [media/blender](media/blender/) | Lokale Szenen und ungekürzte Renderausgaben | Ausgeschlossen |
 | [media/trailers](media/trailers/) | Externe Clips, Schnittprojekte und Trailer | Ausgeschlossen |

@@ -112,7 +112,7 @@ export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: b
     ctx.fillRect(-radius - 34, -radius - 34, 2 * radius + 68, 2 * radius + 68)
   }
   orbit(ctx, radius, color, selected, id === target)
-  drawPlanet(ctx, world.kind, 0, 0, radius)
+  drawPlanet(ctx, id, 0, 0, radius)
   if (highlighted) {
     ctx.save()
     ctx.strokeStyle = '#ffe4a0'
@@ -147,9 +147,8 @@ export function portrait(canvas: HTMLCanvasElement, id: PlanetId, small = false,
   if (!ctx) throw new Error('Planetenansicht benötigt Canvas 2D')
   const { width, height } = canvas
   ctx.clearRect(0, 0, width, height)
-  const { kind } = worlds[id]
-  const cx = fleet ? width * (small ? .39 : .34) : width / 2
-  const cy = fleet ? height * (small ? .42 : .46) : height / 2
+  const cx = fleet ? width * (small ? .39 : .305) : width / 2
+  const cy = small && fleet ? height * .42 : height / 2
   if (!small) {
     drawSpace(ctx, width, height)
     ctx.save()
@@ -167,7 +166,7 @@ export function portrait(canvas: HTMLCanvasElement, id: PlanetId, small = false,
     }
     ctx.restore()
   }
-  drawPlanet(ctx, kind, cx, cy, height * (small ? (fleet ? .37 : .435) : .376))
+  drawPlanet(ctx, id, cx, cy, height * (small ? (fleet ? .37 : .435) : .36))
   if (fleet) {
     drawOrbitShip(ctx, fleet, width * (small ? .61 : .67), height * (small ? .67 : .57), width * (small ? .77 : .58))
   }

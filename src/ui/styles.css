@@ -250,11 +250,21 @@ main { flex: 1; min-height: 0; display: flex; position: relative }
 .panel-top button svg { width: 18px }
 .portrait {
   position: relative;
+  container-type: size;
   height: clamp(128px, 20vh, 235px);
   background: #080f1c;
   border-bottom: 1px solid var(--line);
 }
-.portrait canvas { width: 100%; height: 100%; display: block; object-fit: cover }
+.portrait canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* At most 2.5:1 so the complete globe stays in view even on a wide bottom sheet. */
+  max-width: 250cqh;
+  margin-inline: auto;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent);
+}
 .portrait::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 26px 8px #080f1b }
 .brackets {
   --corner: linear-gradient(#b29b6d8c 0 0);

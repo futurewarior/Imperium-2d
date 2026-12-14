@@ -13,12 +13,13 @@ assert.doesNotMatch(html, /<(?:video|audio|source|track|iframe|object|embed)\b|d
 
 // Check each exported image against the bytes in the application.
 const embedded = [...html.matchAll(/data:image\/webp;base64,([a-z0-9+/=]+)/gi)].map(match => match[1])
-for (const side of ['imperium', 'chaos']) {
-  for (const view of ['map', 'orbit', 'troop', 'garrison']) {
-    const file = side + '-' + view + '.webp'
-    const expected = await readFile('src/assets/sprites/' + file, 'base64')
-    assert.equal(embedded.filter(entry => entry === expected).length, 1, file + ' muss genau einmal vollständig eingebettet sein.')
-  }
+const views = ['map', 'orbit', 'troop', 'garrison']
+const graphics = ['asterion', 'varkos', ...['imperium', 'chaos'].flatMap(side => views.map(view => side + '-' + view))]
+assert.equal(embedded.length, graphics.length, 'Unerwartete Anzahl eingebetteter Spielgrafiken.')
+for (const name of graphics) {
+  const file = name + '.webp'
+  const expected = await readFile('src/assets/sprites/' + file, 'base64')
+  assert.equal(embedded.filter(entry => entry === expected).length, 1, file + ' muss genau einmal vollständig eingebettet sein.')
 }
 
 // Pruefe auch relative Dateipfade. Das ns-Attribut von Inline-SVG ist keine Ressource.

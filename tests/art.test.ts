@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { assertGameAsset } from '../scripts/media-policy'
 import { fleets } from '../src/assets/sprites/fleets'
 import { ground } from '../src/assets/sprites/ground'
+import { capitalArt, isCapital } from '../src/assets/sprites/planets'
+import { planetIds, worlds } from '../src/data/sector'
 import { fractal, generator } from '../src/render/texture'
 import { setOrbit } from '../src/sim/orbit'
 import { initialState } from '../src/sim/state'
@@ -24,6 +26,14 @@ describe('Sternenkarte und Spielgrafiken', () => {
     const units = Object.values(ground).flatMap(side => [side.troop, side.garrison])
     expect(new Set([...views, ...units]).size).toBe(8)
     expect(fleets.imperium.engine).not.toBe(fleets.chaos.engine)
+  })
+
+  it('ordnet genau den beiden Hauptwelten eigenständige Planetenbilder zu', () => {
+    const capitals = planetIds.filter(isCapital)
+    expect(capitals).toEqual(['asterion', 'varkos'])
+    expect(Object.keys(capitalArt).sort()).toEqual([...capitals].sort())
+    expect(new Set(capitals.map(id => capitalArt[id])).size).toBe(2)
+    expect(capitals.map(id => worlds[id].kind)).toEqual(['ocean', 'volcanic'])
   })
 
   it('wählt das Schiff im Porträt nach dem Orbit statt nach dem Bodenbesitz', () => {

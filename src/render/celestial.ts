@@ -1,41 +1,19 @@
-import type { PlanetKind } from '../data/sector'
+import { isCapital, type CapitalId } from '../assets/sprites/planets'
+import { worlds, type PlanetId } from '../data/sector'
+import { capitals } from './sprites'
 import { clamp, fractal, noise, surface } from './texture'
 
 export { drawSpace } from './space'
+type TerrainKind = (typeof worlds)[Exclude<PlanetId, CapitalId>]['kind']
 type RGB = [number, number, number]
 
-const atmosphere: Record<PlanetKind, RGB> = {
-  ocean: [65, 182, 255],
+const atmosphere: Record<TerrainKind, RGB> = {
   gas: [255, 195, 106],
   ice: [133, 242, 255],
-  volcanic: [255, 58, 12],
   forge: [255, 149, 75],
   jungle: [80, 238, 167],
   dune: [255, 208, 122],
   storm: [170, 114, 255],
-}
-
-function ocean(u: number, v: number, light: number): RGB {
-  const land = fractal(u * 3.4 + 8, v * 3.4 + 9, 7)
-  const elevation = fractal(u * 18, v * 18)
-  const coast = clamp(1 - Math.abs(land - 0.15) * 9)
-  const green = 1 + elevation * 0.88
-  const water = land < 0.15
-  const r = water ? 7 : 99 * green
-  const g = water ? 75 + coast * 88 + land * 66 : 124 * green
-  const b = water ? 151 + coast * 43 + land * 84 : 88 * green
-  const storm = fractal(2 * u, 3 * v + 80)
-  const clouds = clamp((fractal(4 * u + storm, 10 * v + 4 * storm + u, 6) - 0.13) * 1.8)
-  const surfaceLight = light * (1 - clouds)
-  const cloudLight = clouds * light * 253
-  const city = land > 0.04 && land < 0.46 && light < 0.36
-    ? clamp((noise(u * 96, v * 96) + elevation - 0.59) * 3) * (1 - light * 2.7)
-    : 0
-  return [
-    r * surfaceLight + cloudLight + city * 370,
-    g * surfaceLight + cloudLight + city * 209,
-    b * surfaceLight + cloudLight + city * 60,
-  ]
 }
 
 function gas(x: number, y: number, z: number, light: number): RGB {
@@ -61,23 +39,12 @@ function ice(u: number, v: number, light: number): RGB {
   ]
 }
 
-function volcanic(u: number, v: number, light: number): RGB {
-  const plate = fractal(u * 4 + 1, v * 4 + 21, 6)
-  const rock = fractal(13 * u, 13 * v)
-  const fissure = Math.abs(plate + rock * 0.16) * 20
-  const lava = (1 + rock) / (1 + fissure * fissure)
-  const ash = light * (1 + rock + plate * 0.5)
-  return [ash * 128 + lava * 410, ash * 42 + lava * lava * 109, ash * 27 + lava ** 3 * 21]
-}
-
-function terrain(kind: PlanetKind, x: number, y: number, z: number, light: number): RGB {
+function terrain(kind: TerrainKind, x: number, y: number, z: number, light: number): RGB {
   // Foreshorten surface features towards the horizon.
   const scale = 1.6 / (0.6 + z)
   switch (kind) {
     case 'gas': return gas(x, y, z, light)
-    case 'ocean': return ocean(x * scale, y * scale, light)
     case 'ice': return ice(x * scale, y * scale, light)
-    case 'volcanic': return volcanic(x * scale, y * scale, light)
     case 'forge': {
       const u = (x + y * 0.35) * scale
       const v = (y - x * 0.35) * scale
@@ -109,9 +76,9 @@ function terrain(kind: PlanetKind, x: number, y: number, z: number, light: numbe
 
 // One detailed disc per world, shared by the map, portraits and battle view.
 const resolution = 120
-const sprites = new Map<PlanetKind, HTMLCanvasElement>()
+const sprites = new Map<TerrainKind, HTMLCanvasElement>()
 
-function render(kind: PlanetKind): HTMLCanvasElement {
+function render(kind: TerrainKind): HTMLCanvasElement {
   const extent = Math.ceil(resolution * (kind === 'gas' ? 1.76 : 1.32))
   const ctx = surface(extent * 2, extent * 2)
   const pixels = ctx.createImageData(extent * 2, extent * 2)
@@ -130,8 +97,7 @@ function render(kind: PlanetKind): HTMLCanvasElement {
         const light = 0.037 + 1.09 * clamp(direction + 0.37 * z + 0.085) ** 0.76
         const base = terrain(kind, x, y, z, light)
         const rim = (0.34 + light) * (1 - z) ** 2.8
-        const reflection = kind === 'ocean' ? 55 * clamp(1 - 20 * ((x + .42) ** 2 + (y + .37) ** 2)) ** 3 : 0
-        const glare = 163 * rim ** 2 + reflection
+        const glare = 163 * rim ** 2
         r = 2 + base[0] + red * rim + glare
         g = 3 + base[1] + green * rim + glare
         b = 8 + base[2] + blue * rim + glare
@@ -166,17 +132,24 @@ function render(kind: PlanetKind): HTMLCanvasElement {
   return ctx.canvas
 }
 
-export function drawPlanet(
-  ctx: CanvasRenderingContext2D, kind: PlanetKind, x: number, y: number, radius: number,
-): void {
+function terrainSprite(kind: TerrainKind): HTMLCanvasElement {
   let sprite = sprites.get(kind)
   if (!sprite) {
     sprite = render(kind)
     sprites.set(kind, sprite)
   }
-  const size = radius * sprite.width / resolution
+  return sprite
+}
+
+export function drawPlanet(
+  ctx: CanvasRenderingContext2D, id: PlanetId, x: number, y: number, radius: number,
+): void {
+  const capital = isCapital(id)
+  const sprite = capital ? capitals[id] : terrainSprite(worlds[id].kind)
+  // The orthographic Blender camera spans 2.25 radii, including transparent padding.
+  const size = radius * (capital ? 2.25 : sprite.width / resolution)
   ctx.save()
-  ctx.imageSmoothingQuality = 'medium'
+  ctx.imageSmoothingQuality = capital ? 'high' : 'medium'
   ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size)
   ctx.restore()
 }
