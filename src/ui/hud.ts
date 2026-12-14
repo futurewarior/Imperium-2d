@@ -65,7 +65,10 @@ export function hud(initial: GameState, controls: Controls) {
   zoomIn.onclick = () => controls.zoomBy(1.2)
   zoomOut.onclick = () => controls.zoomBy(1 / 1.2)
   fold.onclick = () => expand(!panel.classList.contains('open'))
-  byId('menu').onclick = () => dialog.showModal()
+  byId('menu').onclick = () => {
+    dialog.showModal()
+    dialog.scrollTop = 0
+  }
   byId('close').onclick = () => dialog.close()
   byId('fit').onclick = () => {
     expand(false)

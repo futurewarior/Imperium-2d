@@ -89,10 +89,22 @@ function conquer(state: GameState, planet: PlanetId, side: Side, soldiers: numbe
   }
 }
 
-function resolve(state: GameState, battle: Battle): GameState {
-  const { planet, kind, attack, defense, attacker, defender } = battle
+// The save validator can verify reports without applying combat a second time.
+export function battleOutcome({ kind, attack, defense, attacker, defender }: Battle): Omit<Report, 'cargoLost'> {
   const won = attack > defense || (attack === defense && kind === 'orbit')
   const survivors = Math.max(1, Math.abs(attack - defense))
+  return {
+    winner: won ? attacker : defender, survivors,
+    attackerLosses: attack - (won ? survivors : 0),
+    defenderLosses: defense - (won ? 0 : survivors),
+  }
+}
+
+function resolve(state: GameState, battle: Battle): GameState {
+  const { planet, kind, attacker } = battle
+  const outcome = battleOutcome(battle)
+  const { survivors } = outcome
+  const won = outcome.winner === attacker
   let next: GameState
   let cargoLost = 0
   if (kind === 'orbit') {
@@ -108,12 +120,7 @@ function resolve(state: GameState, battle: Battle): GameState {
     next = setOrbit(state, planet, attacker, shipsAt(state, planet, attacker), 0)
     next = setGround(next, planet, survivors)
   }
-  const report: Report = {
-    winner: won ? attacker : defender, survivors, cargoLost,
-    attackerLosses: attack - (won ? survivors : 0),
-    defenderLosses: defense - (won ? 0 : survivors),
-  }
-  return { ...next, battle: { ...battle, report } }
+  return { ...next, battle: { ...battle, report: { ...outcome, cargoLost } } }
 }
 
 export function handleBattle(state: GameState, command: BattleCommand, side: Side): Result {

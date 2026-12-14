@@ -1,17 +1,22 @@
 import type { PlanetId } from './data/sector'
+import { autosave } from './persistence/storage'
 import { mapCanvas } from './render/mapCanvas'
 import { TICK_MS } from './sim/clock'
 import { dispatch, type Command } from './sim/commands'
-import { initialState } from './sim/state'
+import { initialState, type GameState } from './sim/state'
 import { byId } from './ui/dom'
 import { hud } from './ui/hud'
+import { savePanel } from './ui/saves'
 import './ui/styles.css'
 import './ui/responsive.css'
 import './ui/production.css'
 import './ui/fleet.css'
 import './ui/battle.css'
+import './ui/saves.css'
 
-let state = initialState({ version: __VERSION__, commit: __COMMIT__ })
+const build = { version: __VERSION__, commit: __COMMIT__ }
+const storage = autosave(initialState(build))
+let state = storage.initial
 let timer: number | undefined
 let sampledAt = Math.floor(performance.now())
 
@@ -40,12 +45,15 @@ function apply(command: Command) {
 // Quantize absolute timestamps only, so frequent interactions never lose fractions.
 function update(command?: Exclude<Command, { type: 'advance' }>) {
   window.clearTimeout(timer)
+  const before = state
   const now = Math.floor(performance.now())
   const elapsedMs = now - sampledAt
   sampledAt = now
   if (!state.paused && elapsedMs > 0) apply({ type: 'advance', elapsedMs })
   // Contact during catch-up takes precedence over the tap that triggered this update.
   if (command && (!state.battle || command.type === 'resolveBattle' || command.type === 'closeBattle')) apply(command)
+  // Save the completed transition, including any contact, only once per update.
+  if (state !== before) saves.status(storage.write(state))
   if (!state.paused) {
     // Ships launched between ticks have their own countdown boundaries.
     let remaining = TICK_MS - state.remainderMs
@@ -84,13 +92,42 @@ const map = mapCanvas(byId('map'), byId('flight-layer'), state, {
   scale: ui.scale,
 })
 
-// A background tab can throttle timers. Catch up only when the game was running.
-function resync() {
-  if (!document.hidden && !state.paused) update()
+// Loading starts a fresh, paused session. Do not compare its orders or flights
+// with the abandoned session, or replay a report as a new combat command.
+function restore(next: GameState, restart: boolean) {
+  window.clearTimeout(timer)
+  sampledAt = Math.floor(performance.now())
+  state = next
+  ui.collapse()
+  ui.refresh(state)
+  map.reset()
+  map.sync(state, sampledAt)
+  saves.status(storage.write(state, true))
+  const message = restart ? 'Neue Partie · Pausiert' : 'Spielstand geladen · Pausiert'
+  ui.notice(state.battle ? '' : message)
 }
+
+const saves = savePanel(build, () => {
+  // Export at the instant of the tap, including fractions between timer callbacks.
+  update()
+  return state
+}, restore)
+saves.status(storage.status)
+map.sync(state, sampledAt)
+if (storage.restored && !state.battle) ui.notice('Spielstand geladen · Pausiert')
+
+// Persist fractional travel time before leaving and catch up throttled timers.
+function resync() {
+  if (!state.paused) update()
+}
+function checkStorage() { saves.status(storage.check()) }
 document.addEventListener('visibilitychange', resync)
+window.addEventListener('pagehide', resync)
+window.addEventListener('storage', checkStorage)
 if (import.meta.hot) import.meta.hot.dispose(() => {
   document.removeEventListener('visibilitychange', resync)
+  window.removeEventListener('pagehide', resync)
+  window.removeEventListener('storage', checkStorage)
   window.clearTimeout(timer)
   map.dispose()
 })

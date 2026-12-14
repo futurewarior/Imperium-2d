@@ -1,0 +1,31 @@
+import type { BuildInfo, GameState } from '../sim/state'
+import { format, isSaveFile, record, version, type SaveFile } from './schema'
+import { invalidReason } from './validate'
+
+export const maxBytes = 4 * 1024 * 1024
+export const tooLarge = 'Der Spielstand ist größer als 4 MiB.'
+export type LoadResult = { ok: true, state: GameState } | { ok: false, reason: string }
+
+export function serialize({ build: _build, ...state }: GameState): string {
+  return JSON.stringify({ format, version, state } satisfies SaveFile)
+}
+
+// Parse a detached candidate. No current state, storage or UI is touched here.
+export function deserialize(text: string, build: BuildInfo): LoadResult {
+  const invalid = (reason: string): LoadResult => ({ ok: false, reason })
+  if (text.length > maxBytes) return invalid(tooLarge)
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error
+    return invalid('Die Datei enthält kein gültiges JSON.')
+  }
+  if (!record(value) || value.format !== format) return invalid('Kein Spielstand von Imperium 2D.')
+  if (value.version !== version) return invalid('Unbekannte Speicherversion. Erwartet wird Version ' + version + '.')
+  if (!isSaveFile(value)) return invalid('Der Spielstand enthält fehlende, unbekannte oder ungültige Daten.')
+  const state = { ...value.state, build }
+  const reason = invalidReason(state)
+  if (reason) return invalid(reason)
+  return { ok: true, state: { ...state, paused: true } }
+}

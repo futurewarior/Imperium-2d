@@ -136,7 +136,8 @@ export function flightLayer(canvas: HTMLCanvasElement, initial: GameState, selec
       model = state
       sampledAt = now
       for (const [id, target] of targets) {
-        if (!state.flights.some(f => f.id === id)) {
+        // A different save may reuse an ID for another destination.
+        if (!state.flights.some(f => f.id === id && f.to === target.to)) {
           target.button.remove()
           targets.delete(id)
         }

@@ -40,7 +40,10 @@
       </div>
     </div>
     <div class="actions">
-      <div id="clock" role="status"><i></i><span id="status">Pausiert</span></div>
+      <div class="game-state">
+        <div id="clock" role="status"><i></i><span id="status">Pausiert</span></div>
+        <div id="save-status" role="status"></div>
+      </div>
       <button id="pause" class="brass" type="button"><span id="pause-icon"></span><span id="pause-title">Fortsetzen</span></button>
       <div class="speeds" role="group" aria-label="Spieltempo">
         <button type="button" id="normal" aria-label="Einfaches Tempo" title="Einfaches Tempo">1×</button>
@@ -220,6 +223,28 @@
       <h2 id="menu-title">Spielmenü</h2>
       <button class="square" type="button" data-icon="close" id="close" aria-label="Menü schließen"></button>
     </div>
+    <section class="save-panel" aria-labelledby="save-heading">
+      <div class="save-heading">
+        <h3 id="save-heading" class="kicker"><i data-icon="save"></i>Spielstand</h3>
+        <button id="new-game" type="button">Neue Partie</button>
+      </div>
+      <p id="save-hint"></p>
+      <div class="save-actions">
+        <button id="export-save" type="button"><i data-icon="land"></i>JSON exportieren</button>
+        <button id="import-save" type="button"><i data-icon="upload"></i>JSON importieren</button>
+      </div>
+      <input id="save-file" type="file" accept=".json,application/json" hidden />
+      <p id="file-result" role="status" aria-live="polite"></p>
+      <section id="save-review" aria-labelledby="review-title" hidden>
+        <h3 id="review-title" tabindex="-1"></h3>
+        <p id="review-summary"></p>
+        <p id="review-warning"></p>
+        <div class="save-actions">
+          <button type="button" id="cancel-load">Abbrechen</button>
+          <button type="button" class="brass" id="confirm-load">Laden</button>
+        </div>
+      </section>
+    </section>
     <div class="guide">
       <h3 class="kicker">Sternenkarte</h3>
       <p>Wähle einen Planeten auf der Karte oder in der Liste der Warp-Routen. Die Auswahl zeigt nur Informationen an.</p>

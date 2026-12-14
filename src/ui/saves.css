@@ -1,0 +1,67 @@
+/* Keep time and save status legible in the existing command bar. */
+.game-state { display: grid; gap: 4px; justify-items: center }
+#clock { margin-right: 0 }
+#save-status {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font: 12px/1.1 'Segoe UI', Arial, sans-serif;
+  gap: 4px;
+  color: #ffba80;
+}
+#save-status svg { width: 14px; height: 14px; stroke-width: 2 }
+#save-status[data-status="saved"] { color: #9cddc6 }
+#dialog { max-width: 96vw; scrollbar-width: thin; overscroll-behavior: contain }
+#dialog .panel-top { position: sticky; top: 0; z-index: 1; background: #152130 }
+.save-panel {
+  background: linear-gradient(110deg, #162432, #101b28);
+  border-bottom: 1px solid var(--trim);
+  padding: 5px var(--pad) 18px;
+}
+.save-heading, #save-heading { display: flex; align-items: center; gap: 8px }
+.save-heading { justify-content: space-between }
+#save-heading svg { width: 18px; height: 18px }
+#new-game { color: #d3deeb; font-size: 13px; text-decoration: underline; text-underline-offset: 4px }
+.save-panel p { color: #bdcfdc; font-size: 14px; line-height: 1.4; margin: 0 0 13px }
+#save-hint:not([data-status="saved"]), #file-result.error { color: #ffbd94 }
+.save-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.save-actions button { min-height: 46px; gap: 6px; font-size: 14px; padding: 4px 6px }
+.save-actions button:not(.brass) {
+  color: #ffe0a2;
+  background: #1e2d3b;
+  border: 1px solid #827253;
+}
+.save-actions svg { width: 18px; height: 18px }
+#file-result { margin: 12px 0 0; color: #9ce7c2; overflow-wrap: anywhere }
+#file-result:empty { display: none }
+#save-review { border-top: 1px solid var(--trim); margin-top: 16px; padding-top: 14px }
+#review-title { outline: none; font: 22px/1.2 var(--serif); color: #fff0d6; scroll-margin-top: 70px }
+#review-summary { color: var(--gold); margin: 5px 0 9px }
+#confirm-load { scroll-margin-bottom: 12px }
+@media (hover: hover) {
+  .save-actions button:not(.brass):hover { border-color: var(--gold); background: #293d51 }
+  #new-game:hover { color: var(--gold) }
+}
+@media (max-width: 1150px) {
+  #save-status { font-size: 11px; gap: 3px }
+  #save-status svg { width: 12px; height: 12px }
+}
+@media (max-width: 549px) {
+  .game-state { grid-area: status; gap: 3px }
+  #clock { grid-area: auto }
+  #dialog { --pad: 16px }
+  .save-actions { gap: 8px }
+  .save-actions button { font-size: 13px }
+}
+@media (max-width: 370px) {
+  #save-status { font-size: 10px; gap: 2px }
+  #dialog { --pad: 12px }
+  .save-actions svg { width: 15px; height: 15px }
+  .save-actions button { gap: 4px; font-size: 12px }
+}
+@media (max-height: 500px) {
+  #dialog { width: min(94vw, 560px); max-height: 94dvh; --pad: 16px }
+  .save-panel { padding-block: 0 10px }
+  .save-panel p { font-size: 13px; margin-bottom: 9px }
+  #save-review { margin-top: 10px; padding-top: 9px }
+}

@@ -1,0 +1,109 @@
+import { worlds } from '../data/sector'
+import { downloadSave, readSave } from '../persistence/files'
+import type { SaveStatus } from '../persistence/storage'
+import { dayOf } from '../sim/clock'
+import { initialState, type BuildInfo, type GameState } from '../sim/state'
+import { byId } from './dom'
+import { icon } from './icons'
+
+const hints = {
+  saved: 'Automatisch in diesem Browser gespeichert. Per JSON überträgst du die Partie auf ein anderes Gerät oder in die Offline-Version.',
+  unavailable: 'Automatisches Speichern ist nicht verfügbar. Sichere deinen Spielstand über „JSON exportieren“.',
+  invalid: 'Der lokale Spielstand ist ungültig oder inkompatibel. Er bleibt erhalten. Sichere diese Partie per JSON.',
+  conflict: 'Der lokale Spielstand wurde in einem anderen Fenster geändert. Sichere diese Partie per JSON.',
+} satisfies Record<SaveStatus, string>
+
+export function savePanel(build: BuildInfo, snapshot: () => GameState, restore: (state: GameState, restart: boolean) => void) {
+  const menu = byId<HTMLDialogElement>('dialog')
+  const indicator = byId('save-status')
+  const hint = byId('save-hint')
+  const input = byId<HTMLInputElement>('save-file')
+  const pick = byId<HTMLButtonElement>('import-save')
+  const result = byId('file-result')
+  const review = byId('save-review')
+  const title = byId('review-title')
+  const confirm = byId<HTMLButtonElement>('confirm-load')
+  let pending: { state: GameState, restart: boolean } | null = null
+  let request = 0
+
+  function status(value: SaveStatus) {
+    if (indicator.dataset.status === value) return
+    const saved = value === 'saved'
+    indicator.dataset.status = hint.dataset.status = value
+    indicator.replaceChildren(icon(saved ? 'check' : 'warning'), saved ? 'Gespeichert' : 'Export nötig')
+    indicator.title = hint.textContent = hints[value]
+  }
+
+  function feedback(message = '', error = false) {
+    result.classList.toggle('error', error)
+    result.textContent = message
+  }
+
+  function clear() {
+    request++
+    pending = null
+    review.hidden = true
+    input.value = ''
+    feedback()
+  }
+
+  function preview(candidate: GameState, restart: boolean) {
+    clear()
+    pending = { state: candidate, restart }
+    title.textContent = restart ? 'Neue Partie beginnen?' : 'Spielstand laden?'
+    const { ticks, selected, requisition } = candidate
+    byId('review-summary').textContent = 'Tag ' + dayOf(ticks) + ' · ' + worlds[selected].name
+      + ' · ' + requisition.toLocaleString('de-AT') + ' Requisition'
+    byId('review-warning').textContent = indicator.dataset.status === 'unavailable'
+      ? 'Du ersetzt die aktuelle Partie. Das Spiel startet pausiert. Bitte sichere deinen Fortschritt per JSON.'
+      : 'Du ersetzt die aktuelle Partie und den lokalen Spielstand. Das Spiel startet pausiert.'
+    confirm.textContent = restart ? 'Neu beginnen' : 'Laden'
+    review.hidden = false
+    title.focus()
+    confirm.scrollIntoView({ block: 'nearest' })
+  }
+
+  byId('export-save').onclick = () => {
+    const current = snapshot()
+    if (!menu.open) return
+    try {
+      feedback('Download angefordert · ' + downloadSave(current))
+    } catch {
+      feedback('Der Download konnte nicht gestartet werden. Prüfe die Download-Einstellungen des Browsers.', true)
+    }
+  }
+  pick.onclick = () => {
+    clear()
+    input.click()
+  }
+  input.onchange = async () => {
+    const file = input.files?.[0]
+    if (!file || !menu.open) return
+    clear()
+    const token = request
+    feedback('Datei wird geprüft …')
+    const loaded = await readSave(file, build)
+    // An encounter, cancellation or another selection invalidates an in-flight read.
+    if (!menu.open || token !== request) return
+    if (!loaded.ok) {
+      feedback(loaded.reason + ' Die aktuelle Partie bleibt erhalten.', true)
+      result.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    preview(loaded.state, false)
+  }
+  byId('new-game').onclick = () => preview(initialState(build), true)
+  byId('cancel-load').onclick = () => {
+    clear()
+    pick.focus()
+  }
+  confirm.onclick = () => {
+    if (!pending || !menu.open) return
+    const next = pending
+    clear()
+    menu.close()
+    restore(next.state, next.restart)
+  }
+  menu.addEventListener('close', clear)
+  return { status }
+}

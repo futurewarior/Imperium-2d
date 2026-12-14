@@ -1,0 +1,91 @@
+import { productIds, type BuildingId } from '../data/production'
+import { planetIds, type PlanetId } from '../data/sector'
+import { TICK_MS } from '../sim/clock'
+import type { Battle } from '../sim/combat'
+import type { Flight, MovePlan } from '../sim/movement'
+import type { Job, Site } from '../sim/production'
+import type { GameState } from '../sim/state'
+
+// Version 1 contains the full simulation, never the build identity of the exporting client.
+export type Snapshot = Omit<GameState, 'build'>
+export const version = 1
+export const format = 'imperium-2d'
+export interface SaveFile {
+  readonly format: typeof format
+  readonly version: typeof version
+  readonly state: Snapshot
+}
+
+type Check<T> = (value: unknown) => value is T
+
+export function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+// Only own, declared fields from plain JSON. Adding a required simulation field
+// also requires a deliberate change to the validator and the format version.
+function object<T>(fields: { [K in keyof T]-?: Check<T[K]> }): Check<T> {
+  const keys = Object.keys(fields) as (keyof T & string)[]
+  return (value): value is T => record(value) && Object.keys(value).length === keys.length
+    && keys.every(key => Object.hasOwn(value, key) && fields[key](value[key]))
+}
+
+function byPlanet<T>(check: Check<T>): Check<Record<PlanetId, T>> {
+  return (value): value is Record<PlanetId, T> => record(value) && Object.keys(value).length === planetIds.length
+    && planetIds.every(id => Object.hasOwn(value, id) && check(value[id]))
+}
+
+function choice<const T extends string | number>(...items: T[]): Check<T> {
+  return (value): value is T => items.some(item => item === value)
+}
+
+function list<T>(check: Check<T>, max = Infinity): Check<T[]> {
+  return (value): value is T[] => Array.isArray(value) && value.length <= max && value.every(check)
+}
+
+function nullable<T>(check: Check<T>): Check<T | null> {
+  return (value): value is T | null => value === null || check(value)
+}
+
+function integer(min = 0, max = Number.MAX_SAFE_INTEGER - 1): Check<number> {
+  return (value): value is number => typeof value === 'number' && Number.isSafeInteger(value)
+    && value >= min && value <= max
+}
+
+const positive = integer(1)
+const count = integer()
+const flag = (value: unknown): value is boolean => typeof value === 'boolean'
+const planet = choice(...planetIds)
+const side = choice('imperium', 'chaos')
+const faction = choice('imperium', 'chaos', 'neutral')
+const building: Check<BuildingId> = choice('shipyard', 'garrison')
+const job = object<Job>({ id: positive, product: choice(...productIds), elapsedTicks: count })
+const site = object<Site>({
+  buildings: list(building), queue: list(job), units: object<Site['units']>({ ship: count, troop: count }),
+})
+const plan = object<MovePlan>({ from: planet, to: nullable(planet), ships: positive, loadCargo: flag })
+const flight = object<Flight>({
+  id: positive, faction: side, from: planet, to: planet, ships: positive, troops: count,
+  durationMs: positive, remainingMs: positive,
+})
+const report = object<NonNullable<Battle['report']>>({
+  winner: faction, survivors: positive, attackerLosses: count, defenderLosses: count, cargoLost: count,
+})
+const battle = object<Battle>({
+  id: positive, planet, kind: choice('orbit', 'ground'), attacker: side, defender: faction,
+  attack: positive, defense: count, report: nullable(report),
+})
+
+const snapshot = object<Snapshot>({
+  selected: planet, paused: flag, speed: choice(1, 2),
+  ticks: integer(0, Math.floor(Number.MAX_SAFE_INTEGER / TICK_MS) - 1),
+  remainderMs: integer(0, TICK_MS - 1), requisition: count, lastDebitId: count,
+  production: byPlanet(site), owners: byPlanet(faction),
+  visitingShips: byPlanet(count), chaosVisitors: byPlanet(count),
+  cargo: object<Snapshot['cargo']>({ imperium: byPlanet(count), chaos: byPlanet(count) }),
+  // Each flight creates a map target and is checked against other targets for overlap.
+  flights: list(flight, 128), lastFlightId: count, plan: nullable(plan),
+  battle: nullable(battle), pendingBattles: list(battle, planetIds.length - 1), lastBattleId: count,
+})
+
+export const isSaveFile = object<SaveFile>({ format: choice(format), version: choice(version), state: snapshot })
