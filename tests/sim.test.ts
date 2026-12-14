@@ -4,7 +4,7 @@ import { initialState, type GameState } from '../src/sim/state'
 import { dispatch, type Command } from '../src/sim/commands'
 import { dayOf, tickOfDay } from '../src/sim/clock'
 
-const build = { version: '0.2.0', commit: 'a77e1f2' }
+const build = { version: '0.3.0', commit: 'a77e1f2' }
 
 function apply(state: GameState, command: Command): GameState {
   const result = dispatch(Object.freeze(state), command)
@@ -25,7 +25,7 @@ const advance = (state: GameState, elapsedMs: number) => apply(state, { type: 'a
 
 describe('Sektorkarte', () => {
   it('startet pausiert auf der eigenen Hauptwelt', () => {
-    expect(initialState(build)).toEqual({
+    expect(initialState(build)).toMatchObject({
       selected: home, paused: true, build, speed: 1,
       ticks: 0, remainderMs: 0, requisition: 100, lastDebitId: 0,
     })

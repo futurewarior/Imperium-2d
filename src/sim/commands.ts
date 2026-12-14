@@ -1,6 +1,8 @@
 import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
+import { products, type ProductId } from '../data/production'
 import { planetIds, type PlanetId } from '../data/sector'
 import { dayOf, TICK_MS } from './clock'
+import { advanceProduction, orderBlocker } from './production'
 import type { GameState, Speed } from './state'
 
 export type Command =
@@ -9,6 +11,7 @@ export type Command =
   | { type: 'pause', paused: boolean }
   | { type: 'speed', speed: Speed }
   | { type: 'debit', id: number }
+  | { type: 'order', id: number, planet: PlanetId, product: ProductId }
 
 export type Result =
   | { ok: true, state: GameState }
@@ -37,7 +40,8 @@ function advance(state: GameState, elapsedMs: number): Result {
   if (!Number.isSafeInteger(requisition)) {
     return reject(state, 'Der Requisitionsbestand würde den sicheren Zahlenbereich überschreiten.')
   }
-  return { ok: true, state: { ...state, ticks, remainderMs: totalMs % TICK_MS, requisition } }
+  const production = advanceProduction(state.production, ticks - state.ticks)
+  return { ok: true, state: { ...state, ticks, remainderMs: totalMs % TICK_MS, requisition, production } }
 }
 
 export function debitBlocker(state: GameState): string | null {
@@ -62,12 +66,27 @@ export function dispatch(state: GameState, command: Command): Result {
         return reject(state, 'Nur die Geschwindigkeiten 1× und 2× sind verfügbar.')
       }
       return { ok: true, state: { ...state, speed: command.speed } }
+    case 'order':
     case 'debit': {
       if (!Number.isSafeInteger(command.id) || command.id <= 0) {
         return reject(state, 'Die Buchungsnummer muss eine positive ganze Zahl sein.')
       }
       if (command.id <= state.lastDebitId) {
         return reject(state, 'Diese Buchungsnummer ist bereits verwendet oder veraltet.')
+      }
+      if (command.type === 'order') {
+        const { planet, product, id } = command
+        const reason = orderBlocker(state, planet, product)
+        if (reason) return reject(state, reason)
+        const site = state.production[planet]
+        const queue = [...site.queue, { id, product, elapsedTicks: 0 }]
+        return {
+          ok: true,
+          state: {
+            ...state, lastDebitId: id, requisition: state.requisition - products[product].cost,
+            production: { ...state.production, [planet]: { ...site, queue } },
+          },
+        }
       }
       const reason = debitBlocker(state)
       if (reason) return reject(state, reason)

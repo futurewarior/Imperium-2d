@@ -3,9 +3,11 @@ import { mapCanvas } from './render/mapCanvas'
 import { TICK_MS } from './sim/clock'
 import { dispatch, type Command } from './sim/commands'
 import { initialState } from './sim/state'
-import { byId, hud } from './ui/hud'
+import { byId } from './ui/dom'
+import { hud } from './ui/hud'
 import './ui/styles.css'
 import './ui/responsive.css'
+import './ui/production.css'
 
 let state = initialState({ version: __VERSION__, commit: __COMMIT__ })
 let timer: number | undefined
@@ -14,6 +16,10 @@ let sampledAt = Math.floor(performance.now())
 function apply(command: Command) {
   const result = dispatch(state, command)
   if (!result.ok) {
+    if (command.type === 'order') {
+      ui.notice(result.reason)
+      return
+    }
     if (command.type === 'debit') {
       ui.receipt(result.reason)
       return
@@ -26,7 +32,7 @@ function apply(command: Command) {
     ui.showPlanet(state.selected)
     map.select(state.selected)
   }
-  ui.showEconomy(state, previous)
+  ui.refresh(state, previous)
   if (command.type === 'debit') {
     ui.receipt('Buchung ' + command.id + ' · ' + (previous.requisition - state.requisition)
       + ' Requisition sofort abgezogen.')
@@ -57,6 +63,7 @@ const ui = hud(state, {
   pause: () => update({ type: 'pause', paused: !state.paused }),
   speed: speed => update({ type: 'speed', speed }),
   debit: () => update({ type: 'debit', id: state.lastDebitId + 1 }),
+  order: product => update({ type: 'order', id: state.lastDebitId + 1, planet: state.selected, product }),
   reset: () => map.reset(),
   zoomBy: factor => map.zoomBy(factor),
 })

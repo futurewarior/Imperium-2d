@@ -23,7 +23,7 @@ interface Definition {
 export const worlds = {
   asterion: {
     name: 'Asterion', faction: 'imperium', kind: 'ocean', terrain: 'Ozeanwelt',
-    description: 'Über den tiefen Meeren von Asterion kreisen die Werftringe des Imperiums. Von hier aus sichert die Flotte den Zugang zum Vespera-Subsektor.',
+    description: 'Aus den tiefen Meeren von Asterion ragen die Türme der imperialen Hauptstadt. Von hier aus sichert die Flotte den Zugang zum Vespera-Subsektor.',
     capital: true, wide: [0.17, 0.53], tall: [0.34, 0.83], size: 1.06,
   },
   helion: {

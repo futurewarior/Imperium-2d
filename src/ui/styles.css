@@ -250,7 +250,7 @@ main { flex: 1; min-height: 0; display: flex; position: relative }
 .panel-top button svg { width: 18px }
 .portrait {
   position: relative;
-  height: clamp(138px, 23vh, 246px);
+  height: clamp(128px, 20vh, 235px);
   background: #080f1c;
   border-bottom: 1px solid var(--line);
 }
@@ -269,7 +269,7 @@ main { flex: 1; min-height: 0; display: flex; position: relative }
   background-repeat: no-repeat;
   background-size: 13px 1px,13px 1px,13px 1px,13px 1px,1px 13px,1px 13px,1px 13px,1px 13px;
 }
-.information { padding: 22px var(--pad) 24px }
+.information { padding: 22px var(--pad) 10px }
 #name { font: 34px/1.15 var(--serif); letter-spacing: .6px; margin-bottom: 7px }
 .owner, #summary-owner, .route-owner { color: var(--ink); font-size: 14px }
 .owner svg { width: 22px; height: 22px }

@@ -1,0 +1,132 @@
+import { productIds, products, starting, type ProductId } from '../data/production'
+import { planetIds, worlds, type PlanetId } from '../data/sector'
+import { controlBlocker, isBuilding, occupiedSlots, orderBlocker, type Site } from '../sim/production'
+import type { GameState } from '../sim/state'
+import { byId } from './dom'
+import { icon } from './icons'
+
+function orderRow(id: ProductId, order: (id: ProductId) => void) {
+  const product = products[id]
+  const building = isBuilding(id)
+  const verb = id === 'troop' ? 'Rekrutieren' : 'Bauen'
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.id = 'order-' + id
+  button.className = 'product'
+  button.setAttribute('aria-label', product.name + ' ' + verb.toLowerCase())
+  button.onclick = () => order(id)
+
+  const description = document.createElement('span')
+  const stock = document.createElement('span')
+  stock.id = 'stock-' + id
+  stock.className = 'stock'
+  const price = document.createElement('span')
+  price.id = 'price-' + id
+  price.className = 'price'
+  price.append(icon('requisition'), product.cost + ' Req.', icon('timer'), product.ticks + ' Ticks')
+  description.append(product.name, stock, price)
+
+  const action = document.createElement('span')
+  action.className = 'order-action'
+  action.id = 'action-' + id
+  button.append(icon(id), description, action)
+  const inventory = building ? 'slots' : stock.id
+  button.setAttribute('aria-describedby', [price.id, inventory, action.id, 'control-reason'].join(' '))
+  byId(building ? 'buildings' : 'units').append(button)
+
+  return (state: GameState) => {
+    const site = state.production[state.selected]
+    const blocker = orderBlocker(state, state.selected, id)
+    button.disabled = blocker !== null
+    if (!building) stock.textContent = '× ' + site.units[id]
+    if (building && site.buildings.includes(id)) {
+      action.replaceChildren(icon('check'), 'Gebaut')
+    } else if (building && site.queue.some(job => job.product === id)) {
+      action.textContent = site.queue[0]?.product === id ? 'Beauftragt' : 'Vorgemerkt'
+    } else if (controlBlocker(state.selected)) {
+      action.replaceChildren(icon('lock'), 'Gesperrt')
+    } else {
+      action.textContent = blocker ?? verb
+    }
+  }
+}
+
+function showQueue(site: Site, paused: boolean) {
+  const [job, ...waiting] = site.queue
+  byId('work').hidden = !job
+  if (!job) return
+  const product = products[job.product]
+  byId('active-job').textContent = product.name
+  byId('work-status').textContent = paused ? 'Wartet auf Fortsetzen' : 'In Arbeit'
+  byId('work-ticks').textContent = job.elapsedTicks + '/' + product.ticks
+  const bar = byId<HTMLProgressElement>('work-progress')
+  bar.max = product.ticks
+  bar.value = job.elapsedTicks
+  bar.setAttribute('aria-valuetext', job.elapsedTicks + ' von ' + product.ticks + ' Ticks')
+  byId('waiting').textContent = waiting.length
+    ? 'Danach · ' + waiting.map(entry => products[entry.product].name).join(' → ')
+    : ''
+}
+
+export function productionPanel(order: (id: ProductId) => void) {
+  const rows = productIds.map(id => orderRow(id, order))
+  const manage = byId('manage')
+  const overview = byId('overview')
+  function view(showProduction: boolean) {
+    manage.setAttribute('aria-pressed', String(showProduction))
+    overview.setAttribute('aria-pressed', String(!showProduction))
+    byId('production').hidden = !showProduction
+    byId('planet-info').hidden = showProduction
+    byId('details').scrollTop = 0
+  }
+  manage.onclick = () => view(true)
+  overview.onclick = () => view(false)
+
+  const banner = byId('order-notice')
+  let hide: number | undefined
+  function notice(message: string) {
+    window.clearTimeout(hide)
+    banner.textContent = message
+    hide = window.setTimeout(() => { banner.textContent = '' }, 3200)
+  }
+
+  function reportOrders(state: GameState, previous: GameState) {
+    for (const id of planetIds) {
+      const before = previous.production[id].queue
+      const after = state.production[id].queue
+      const finished = before.length - after.length
+      if (finished > 0) {
+        const label = finished === 1 ? products[before[0]!.product].name : finished + ' Aufträge'
+        notice(worlds[id].name + ' · ' + label + ' fertiggestellt')
+      } else if (after.length > before.length) {
+        const item = products[after[after.length - 1]!.product]
+        notice(worlds[id].name + ' · ' + item.name + ' in Auftrag · −' + item.cost + ' Requisition')
+      }
+    }
+  }
+
+  function refresh(state: GameState, previous?: GameState) {
+    const id = state.selected
+    const site = state.production[id]
+    if (previous && state.production !== previous.production) reportOrders(state, previous)
+    const control = controlBlocker(id)
+    const lastSite = previous?.selected === id ? previous.production[id] : undefined
+    if (site !== lastSite || previous?.paused !== state.paused) {
+      showQueue(site, state.paused)
+      const job = site.queue[0]
+      byId('fold-action').textContent = job
+        ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + products[job.product].ticks
+        : control ? 'Details' : 'Ausbau'
+    }
+
+    // Tick progress alone does not affect the action buttons or inventory.
+    if (site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition) return
+    byId('control-reason').textContent = control ?? ''
+    const used = occupiedSlots(site)
+    const slots = starting[id].slots
+    byId('slots').textContent = used + '/' + slots + (used === slots ? ' · Kein Platz frei' : ' belegt')
+    for (const update of rows) update(state)
+  }
+
+  return { refresh, notice, select: (id: PlanetId) => view(controlBlocker(id) === null) }
+}

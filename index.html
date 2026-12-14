@@ -75,11 +75,14 @@
       <button type="button" id="fold" aria-expanded="false" aria-controls="details">
         <canvas id="mini" width="144" height="96" aria-hidden="true"></canvas>
         <span class="summary"><strong id="summary-name"></strong><span id="summary-owner"></span></span>
-        <span class="more">Details</span><i data-icon="up"></i>
+        <span class="more" id="fold-action"></span><i data-icon="up"></i>
       </button>
       <section id="details" aria-labelledby="name">
         <div class="panel-top">
-          <div class="kicker">Planetenansicht</div>
+          <div class="views" role="group" aria-label="Planetenansicht">
+            <button type="button" id="manage" aria-controls="production">Ausbau</button>
+            <button type="button" id="overview" aria-controls="planet-info">Info &amp; Routen</button>
+          </div>
           <div>
             <button type="button" id="previous" class="square" aria-label="Vorheriger Planet" data-icon="left"></button>
             <button type="button" id="next" class="square" aria-label="Nächster Planet" data-icon="right"></button>
@@ -94,17 +97,42 @@
             <h2 id="name"></h2>
             <div class="owner" id="owner"></div>
           </div>
-          <div class="rule"></div>
-          <dl>
-            <div><dt><i data-icon="planet"></i>Planetentyp</dt><dd id="class"></dd></div>
-            <div><dt><i data-icon="crown"></i>Status</dt><dd id="role"></dd></div>
-          </dl>
-          <p id="description"></p>
-          <h3 class="kicker">Warp-Routen <span id="count"></span></h3>
-          <div id="routes"></div>
+          <section id="production" aria-label="Bau und Rekrutierung">
+            <p id="control-reason"></p>
+            <div id="work" hidden>
+              <div class="current-order">
+                <strong id="active-job"></strong>
+                <span id="work-status"></span>
+                <span id="work-ticks"></span>
+              </div>
+              <progress id="work-progress" aria-label="Auftragsfortschritt"></progress>
+              <div id="waiting"></div>
+            </div>
+            <div class="catalog">
+              <div>
+                <h3 class="kicker">Bauplätze <span id="slots"></span></h3>
+                <div id="buildings" class="orders"></div>
+              </div>
+              <div>
+                <h3 class="kicker">Einheiten</h3>
+                <div id="units" class="orders"></div>
+              </div>
+            </div>
+          </section>
+          <section id="planet-info" aria-label="Planeteninformationen" hidden>
+            <div class="rule"></div>
+            <dl>
+              <div><dt><i data-icon="planet"></i>Planetentyp</dt><dd id="class"></dd></div>
+              <div><dt><i data-icon="crown"></i>Status</dt><dd id="role"></dd></div>
+            </dl>
+            <p id="description"></p>
+            <h3 class="kicker">Warp-Routen <span id="count"></span></h3>
+            <div id="routes"></div>
+          </section>
         </div>
       </section>
     </aside>
+    <div id="order-notice" role="status" aria-atomic="true"></div>
   </main>
   <dialog id="dialog" aria-labelledby="menu-title">
     <div class="panel-top">
@@ -117,6 +145,8 @@
       <p>Ziehe die Karte zum Verschieben. Zoome mit zwei Fingern, dem Mausrad oder den Tasten + und −.</p>
       <h3 class="kicker">Zeit und Requisition</h3>
       <p id="economy-help"></p>
+      <h3 class="kicker">Ausbau</h3>
+      <p>Wähle einen eigenen Planeten und öffne „Ausbau“. Ein Auftrag kostet sofort Requisition und reserviert bei Gebäuden einen Bauplatz. Pro Planet läuft ein Auftrag nach dem anderen. Erst fertige Gebäude schalten Einheiten frei.</p>
       <details class="booking">
         <summary>Testbuchung</summary>
         <p>Die Kosten werden auch während der Pause sofort abgezogen. Diese Testbuchung löst keinen Bauauftrag aus.</p>

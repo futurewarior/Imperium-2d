@@ -1,28 +1,27 @@
 import { factions, neighbours, planetIds, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
+import type { ProductId } from '../data/production'
 import { dayOf, tickOfDay, TICK_MS, TICKS_PER_DAY } from '../sim/clock'
 import { debitBlocker } from '../sim/commands'
 import type { GameState, Speed } from '../sim/state'
+import { byId } from './dom'
 import { icon, mountIcons } from './icons'
+import { productionPanel } from './production'
 
 interface Controls {
   select: (id: PlanetId) => void
   pause: () => void
   debit: () => void
+  order: (product: ProductId) => void
   speed: (speed: Speed) => void
   reset: () => void
   zoomBy: (factor: number) => void
 }
 
-export function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const element = document.getElementById(id)
-  if (!element) throw new Error('Element fehlt: ' + id)
-  return element as T
-}
-
 export function hud(initial: GameState, controls: Controls) {
   mountIcons()
+  const production = productionPanel(controls.order)
   let selected = initial.selected
   const panel = byId('inspector')
   const details = byId('details')
@@ -103,6 +102,7 @@ export function hud(initial: GameState, controls: Controls) {
     byId('routes').replaceChildren(...adjacent.map(routeButton))
     portrait(byId('portrait'), id)
     portrait(byId('mini'), id, true)
+    production.select(id)
     details.scrollTop = 0
     expand(panel.classList.contains('open'))
   }
@@ -146,10 +146,15 @@ export function hud(initial: GameState, controls: Controls) {
     }
   }
 
+  function refresh(state: GameState, previous?: GameState) {
+    showEconomy(state, previous)
+    production.refresh(state, previous)
+  }
+
   showPlanet(initial.selected)
-  showEconomy(initial)
+  refresh(initial)
   return {
-    showEconomy, showPlanet, receipt,
+    refresh, showPlanet, receipt, notice: production.notice,
     collapse: () => expand(false),
     scale(zoom: number) {
       byId('scale').textContent = Math.round(100 * zoom) + ' %'
