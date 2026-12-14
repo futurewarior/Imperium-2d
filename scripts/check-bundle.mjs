@@ -14,7 +14,8 @@ assert.doesNotMatch(html, /<(?:video|audio|source|track|iframe|object|embed)\b|d
 // Check each exported image against the bytes in the application.
 const embedded = [...html.matchAll(/data:image\/webp;base64,([a-z0-9+/=]+)/gi)].map(match => match[1])
 const views = ['map', 'orbit', 'troop', 'garrison']
-const graphics = ['asterion', 'varkos', ...['imperium', 'chaos'].flatMap(side => views.map(view => side + '-' + view))]
+const planets = ['asterion', 'helion', 'varkos', 'nivis', 'karth', 'lyra', 'silex', 'moros']
+const graphics = [...planets, ...['imperium', 'chaos'].flatMap(side => views.map(view => side + '-' + view))]
 assert.equal(embedded.length, graphics.length, 'Unerwartete Anzahl eingebetteter Spielgrafiken.')
 for (const name of graphics) {
   const file = name + '.webp'

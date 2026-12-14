@@ -19,7 +19,7 @@ for side in imperium chaos; do
   done
 done
 
-for world in asterion varkos; do
+for world in asterion varkos helion karth nivis lyra silex moros; do
   blender -b --factory-startup --python-exit-code 1 -P scripts/blender/planet.py -- "$world"
   export_webp "$world" 80
 done

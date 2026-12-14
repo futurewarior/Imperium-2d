@@ -166,7 +166,10 @@ export function portrait(canvas: HTMLCanvasElement, id: PlanetId, small = false,
     }
     ctx.restore()
   }
-  drawPlanet(ctx, id, cx, cy, height * (small ? (fleet ? .37 : .435) : .36))
+  const radius = height * (small ? (fleet ? .37 : .435) : .36)
+  // Leave room on both sides for the rings, including in the small route previews.
+  const fit = id === 'helion' ? Math.min(radius, cx / 1.8) : radius
+  drawPlanet(ctx, id, cx, cy, fit)
   if (fleet) {
     drawOrbitShip(ctx, fleet, width * (small ? .61 : .67), height * (small ? .67 : .57), width * (small ? .77 : .58))
   }

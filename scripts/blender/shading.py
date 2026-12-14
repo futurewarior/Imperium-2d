@@ -1,4 +1,4 @@
-"""Small builders for the procedural Cycles materials used by the capital worlds."""
+"""Small builders for the procedural Cycles materials of Vespera."""
 import bpy
 
 
@@ -39,10 +39,12 @@ class Shader:
     def math(self, operation, a, b=0):
         return self.node('Math', {0: a, 1: b}, operation=operation).outputs[0]
 
-    def vector(self, operation, a, b):
-        inputs = {0: a, 3 if operation == 'SCALE' else 1: b}
+    def vector(self, operation, a, b=None):
+        inputs = {0: rgb(a)[:3] if isinstance(a, str) else a}
+        if b is not None:
+            inputs[3 if operation == 'SCALE' else 1] = b
         n = self.node('VectorMath', inputs, operation=operation)
-        return n.outputs['Value' if operation in ('DOT_PRODUCT', 'DISTANCE') else 'Vector']
+        return n.outputs['Value' if operation in ('DOT_PRODUCT', 'DISTANCE', 'LENGTH') else 'Vector']
 
     def noise(self, coord, scale, detail=6, rough=.58, warp=0, color=False):
         n = self.node('TexNoise', {'Vector': coord, 'Scale': scale, 'Detail': detail,

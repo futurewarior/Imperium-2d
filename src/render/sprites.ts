@@ -1,33 +1,30 @@
 import { fleets } from '../assets/sprites/fleets'
 import { ground } from '../assets/sprites/ground'
-import { capitalArt, type CapitalId } from '../assets/sprites/planets'
+import { planetArt } from '../assets/sprites/planets'
+import { perPlanet } from '../data/sector'
 import type { Side } from '../sim/orbit'
 
-async function decode(label: string, url: string) {
+const ready: Promise<void>[] = []
+
+function load(label: string, url: string) {
   const image = new Image()
   image.setAttribute('src', url)
-  try {
-    await image.decode()
-  } catch (cause) {
+  ready.push(image.decode().catch((cause: unknown) => {
     throw new Error('Spielgrafik nicht lesbar: ' + label, { cause })
-  }
+  }))
   return image
 }
 
-async function loadSide(side: Side) {
-  const [map, orbit, troop, garrison] = await Promise.all([
-    decode(side + ' / map', fleets[side].map),
-    decode(side + ' / orbit', fleets[side].orbit),
-    decode(side + ' / troop', ground[side].troop),
-    decode(side + ' / garrison', ground[side].garrison),
-  ])
-  return { map, orbit, troop, garrison }
+function loadSide(side: Side) {
+  return {
+    map: load(side + ' / map', fleets[side].map),
+    orbit: load(side + ' / orbit', fleets[side].orbit),
+    troop: load(side + ' / troop', ground[side].troop),
+    garrison: load(side + ' / garrison', ground[side].garrison),
+  }
 }
 
 // Resolve once, in parallel, before the first frame or a restored encounter.
-const [imperium, chaos, asterion, varkos] = await Promise.all([
-  loadSide('imperium'), loadSide('chaos'),
-  decode('asterion', capitalArt.asterion), decode('varkos', capitalArt.varkos),
-])
-export const sprites = { imperium, chaos }
-export const capitals = { asterion, varkos } satisfies Record<CapitalId, HTMLImageElement>
+export const sprites = { imperium: loadSide('imperium'), chaos: loadSide('chaos') }
+export const planets = perPlanet(id => load(id, planetArt[id]))
+await Promise.all(ready)

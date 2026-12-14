@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { saveKey } from '../src/persistence/storage'
+import { planetIds, worlds } from '../src/data/sector'
 import { checkLayout, chooseWorld, openOffline, timedControls } from './browser'
 
 interface SpriteUse {
@@ -61,7 +62,35 @@ async function source(file: string) {
   return 'data:image/webp;base64,' + await readFile('src/assets/sprites/' + file + '.webp', 'base64')
 }
 
-test('Alle zehn Blender-Grafiken sind offline lesbar, transparent und richtig zugeordnet', async ({ page, isMobile }) => {
+test('Jede Sektorwelt hat dasselbe eigene Motiv auf Karte und im ausgewählten Porträt', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  const snapshot = await traceSprites(page)
+  await openOffline(page, async () => {
+    await page.clock.runFor(64)
+    if (isMobile) await press('#fold')
+    const seen = new Set<string>()
+    for (const id of planetIds) {
+      await expect(page.locator('#name')).toHaveText(worlds[id].name)
+      await press('#overview')
+      await expect(page.locator('#portrait')).toBeVisible()
+      const current = (await snapshot()).filter(entry => entry.targets.includes('portrait') && !seen.has(entry.src))
+      const image = await source(id)
+      expect(current.filter(entry => entry.src === image).length, id).toBe(1)
+      const sprite = current.find(entry => entry.src === image)!
+      expect(sprite.targets).toEqual(expect.arrayContaining(['map', 'mini']))
+      expect(sprite.transparentBorder).toBe(true)
+      expect([sprite.width, sprite.height]).toEqual(id === 'helion' ? [896, 560] : [504, 504])
+      expect(sprite.visiblePixels).toBeGreaterThan(id === 'helion' ? 175000 : 150000)
+      seen.add(image)
+      await checkLayout(page)
+      await press('#next')
+    }
+    await expect(page.locator('#name')).toHaveText('Asterion')
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+  })
+})
+
+test('Alle 16 Blender-Grafiken sind offline lesbar, transparent und richtig zugeordnet', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   const snapshot = await traceSprites(page)
 
@@ -112,7 +141,9 @@ test('Alle zehn Blender-Grafiken sind offline lesbar, transparent und richtig zu
     await checkLayout(page)
 
     const uses = await snapshot()
-    expect(uses).toHaveLength(10)
+    expect(uses).toHaveLength(16)
+    const helion = await source('helion')
+    expect(uses.find(entry => entry.src === helion)?.targets).toContain('target-art')
     for (const src of [home, target]) {
       const use = uses.find(entry => entry.src === src)
       expect(use).toMatchObject({ width: 504, height: 504, transparentBorder: true })

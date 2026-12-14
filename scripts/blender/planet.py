@@ -1,4 +1,4 @@
-"""Original capital worlds for Vespera. Render in Blender 4.3 background mode."""
+"""Original worlds for Vespera. Render in Blender 4.3 background mode."""
 import argparse
 from pathlib import Path
 import sys
@@ -11,6 +11,8 @@ MEDIA = HERE.parents[1] / 'media' / 'blender'
 sys.path.insert(0, str(HERE))
 
 from shading import Shader
+from surfaces import karth, lyra, nivis, silex
+from weather import helion, moros, rings
 
 
 def ocean(s, p, sun):
@@ -86,20 +88,31 @@ def volcano(s, p, sun):
     return s.mix(body, dust, smoke)
 
 
+WORLDS = {
+    'asterion': (ocean, '083583', '0083ff', '40dcff', 'e0f6ff'),
+    'varkos': (volcano, '6d0818', 'ff3200', 'ff8836', 'ffed7e'),
+    'helion': (helion, '683128', 'e58c56', 'ffcd86', 'fff3c8'),
+    'nivis': (nivis, '095393', '23adee', '89ecff', 'f1ffff'),
+    'karth': (karth, '70200e', 'f56116', 'ffb150', 'fff5cc'),
+    'lyra': (lyra, '005754', '19b98b', 'aeed85', 'ffffb7'),
+    'silex': (silex, '893122', 'f39333', 'ffd888', 'fff4bd'),
+    'moros': (moros, '372392', '7c32df', 'ec8aff', 'faf3ff'),
+}
+
+
 def planet(name):
     s = Shader(name.title())
     p = s.node('NewGeometry', {}).outputs['Position']
     sun = s.vector('DOT_PRODUCT', p, (-.72, -.4, .57))
-    blue = name == 'asterion'
-    body = ocean(s, p, sun) if blue else volcano(s, p, sun)
+    material, dark, middle, bright, rim = WORLDS[name]
+    body = material(s, p, sun)
     facing = s.vector('DOT_PRODUCT', p, (0, -1, 0))
     scatter = s.ramp(facing, (.04, 1), (.22, .58), (.41, .15), (.74, .012), (1, 0))
-    haze = s.ramp(sun, (0, '083583'), (.35, '0083ff'), (.77, '40dcff')) if blue else s.ramp(
-        sun, (0, '6d0818'), (.35, 'ff3200'), (.77, 'ff8836'))
+    haze = s.ramp(sun, (0, dark), (.35, middle), (.77, bright))
     body = s.mix(body, s.vector('SCALE', haze, 1.65), scatter, 'ADD')
     limb = s.ramp(facing, (.03, 1), (.13, .32), (.21, 0))
     glow = s.math('MULTIPLY', limb, s.ramp(sun, (0, .08), (.54, 1)))
-    return s.emit(s.mix(body, 'e0f6ff' if blue else 'ffed7e', glow, 'ADD'))
+    return s.emit(s.mix(body, rim, glow, 'ADD'))
 
 
 def render(name, draft):
@@ -110,9 +123,11 @@ def render(name, draft):
     globe.name = name.title()
     globe.data.materials.append(planet(name))
     bpy.ops.object.shade_smooth()
+    if name == 'helion':
+        rings()
     cam = bpy.data.cameras.new('Planet portrait')
     cam.type = 'ORTHO'
-    cam.ortho_scale = 2.25
+    cam.ortho_scale = 4 if name == 'helion' else 2.25
     scene.camera = bpy.data.objects.new(cam.name, cam)
     bpy.context.collection.objects.link(scene.camera)
     scene.camera.location = (0, -5, 0)
@@ -123,8 +138,10 @@ def render(name, draft):
     scene.cycles.seed = 152
     scene.view_settings.view_transform = 'Standard'
     scene.render.film_transparent = True
-    scene.render.resolution_percentage = 100
-    scene.render.resolution_x = scene.render.resolution_y = 504 if draft else 1008
+    # One radius is 448 pixels in every master, including the wider ring portrait.
+    scene.render.resolution_percentage = 50 if draft else 100
+    scene.render.resolution_x = 1792 if name == 'helion' else 1008
+    scene.render.resolution_y = 1120 if name == 'helion' else 1008
     scene.render.image_settings.file_format = 'PNG'
     scene.render.image_settings.color_mode = 'RGBA'
     path = MEDIA / 'renders' / f'{name}.png'
@@ -139,7 +156,7 @@ def render(name, draft):
 
 if __name__ == '__main__':
     args = argparse.ArgumentParser()
-    args.add_argument('name', choices=['asterion', 'varkos'])
+    args.add_argument('name', choices=WORLDS)
     args.add_argument('--draft', action='store_true')
     if not bpy.app.background:
         raise RuntimeError('Run in a separate background process to preserve open scenes.')

@@ -1,11 +1,17 @@
 # Spielgrafiken
 
-Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht ohne externe Modelle oder Texturen. Die [Exportanleitung](../../../media/blender/) beschreibt den Weg zu den zehn transparenten WebPs.
+Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht ohne externe Modelle oder Texturen. Die [Exportanleitung](../../../media/blender/) beschreibt den Weg zu den 16 transparenten WebPs.
 
 | Bild | Pixel | Bytes | Einsatz |
 | --- | --- | ---: | --- |
 | [asterion.webp](asterion.webp) | 504 × 504 | 40 266 | Asterion, Ozeanwelt |
 | [varkos.webp](varkos.webp) | 504 × 504 | 35 502 | Varkos, Vulkanwelt |
+| [helion.webp](helion.webp) | 896 × 560 | 43 456 | Helion, Gasriese mit Ringen |
+| [nivis.webp](nivis.webp) | 504 × 504 | 38 564 | Nivis, Eiswelt |
+| [karth.webp](karth.webp) | 504 × 504 | 45 990 | Karth, Schmiedewelt |
+| [lyra.webp](lyra.webp) | 504 × 504 | 39 590 | Lyra, Dschungelwelt |
+| [silex.webp](silex.webp) | 504 × 504 | 28 468 | Silex, Wüstenwelt |
+| [moros.webp](moros.webp) | 504 × 504 | 31 718 | Moros, Sturmwelt |
 | [imperium-map.webp](imperium-map.webp) | 192 × 120 | 2 968 | Imperium in Draufsicht |
 | [chaos-map.webp](chaos-map.webp) | 192 × 120 | 4 052 | Chaos in Draufsicht |
 | [imperium-orbit.webp](imperium-orbit.webp) | 448 × 224 | 13 884 | Imperium in Schrägansicht |
@@ -17,7 +23,7 @@ Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../..
 
 [planets.ts](planets.ts), [fleets.ts](fleets.ts) und [ground.ts](ground.ts) importieren jede Grafik mit `?inline`. [sprites.ts](../../render/sprites.ts) dekodiert sie einmal vor dem ersten Bild. Alle Ansichten greifen auf dieselben Bilder zu.
 
-- **Hauptwelten** – Die Planeten-ID bestimmt das Motiv auf der Karte, in Porträts, Routenvorschauen, Gefechten und im Kampagnenergebnis. Der sichtbare Durchmesser beträgt 448 Pixel. Die Fraktionsmarkierungen und Schiffe werden getrennt gezeichnet.
+- **Welten** – Die Planeten-ID bestimmt das Motiv auf der Karte, in Porträts, Routenvorschauen, Gefechten und im Kampagnenergebnis. Der sichtbare Durchmesser beträgt 448 Pixel. Die Fraktionsmarkierungen und Schiffe werden getrennt gezeichnet.
 - **Karte** – Der Bug zeigt nach rechts. Bei 64 × 40 CSS-Pixeln liegt der Drehpunkt (120, 60) bei (40, 20). Die freie Fläche links nimmt den Antrieb auf. Die Trefferfläche um den Drehpunkt bleibt 44 × 44 CSS-Pixel groß. Die Flugrichtung folgt der Route.
 - **Planeten und Gefechte** – Die Schrägansicht zeigt die Flotte im Orbit unabhängig vom Bodenbesitz. Bei freiem oder umkämpftem Orbit fehlt das einzelne Schiff im Planetenbild. Im Orbitgefecht erscheinen die beteiligten Schiffe einander zugewandt.
 - **Verlegen** – Die Vorschau zeigt das eigene Schiff. Bei sehr geringer Bildschirmhöhe haben die Bedienelemente in der Bestätigung Vorrang.

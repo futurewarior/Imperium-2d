@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertGameAsset } from '../scripts/media-policy'
 import { fleets } from '../src/assets/sprites/fleets'
 import { ground } from '../src/assets/sprites/ground'
-import { capitalArt, isCapital } from '../src/assets/sprites/planets'
-import { planetIds, worlds } from '../src/data/sector'
+import { planetArt } from '../src/assets/sprites/planets'
+import { planetIds } from '../src/data/sector'
 import { fractal, generator } from '../src/render/texture'
 import { setOrbit } from '../src/sim/orbit'
 import { initialState } from '../src/sim/state'
@@ -28,12 +29,13 @@ describe('Sternenkarte und Spielgrafiken', () => {
     expect(fleets.imperium.engine).not.toBe(fleets.chaos.engine)
   })
 
-  it('ordnet genau den beiden Hauptwelten eigenständige Planetenbilder zu', () => {
-    const capitals = planetIds.filter(isCapital)
-    expect(capitals).toEqual(['asterion', 'varkos'])
-    expect(Object.keys(capitalArt).sort()).toEqual([...capitals].sort())
-    expect(new Set(capitals.map(id => capitalArt[id])).size).toBe(2)
-    expect(capitals.map(id => worlds[id].kind)).toEqual(['ocean', 'volcanic'])
+  it('ordnet jeder Welt genau ein eigenes Planetenbild zu', () => {
+    expect(Object.keys(planetArt).sort()).toEqual([...planetIds].sort())
+    expect(new Set(planetIds.map(id => planetArt[id])).size).toBe(planetIds.length)
+    for (const id of planetIds) {
+      const bytes = readFileSync(resolve('src/assets/sprites', id + '.webp'), 'base64')
+      expect(planetArt[id] === 'data:image/webp;base64,' + bytes, id).toBe(true)
+    }
   })
 
   it('wählt das Schiff im Porträt nach dem Orbit statt nach dem Bodenbesitz', () => {
