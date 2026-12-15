@@ -1,6 +1,8 @@
 # Spielgrafiken
 
-Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht ohne externe Modelle oder Texturen. Die [Exportanleitung](../../../media/blender/) beschreibt den Weg zu den 16 transparenten WebPs.
+Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht ohne externe Modelle oder Texturen. Die [Exportanleitung](../../../media/blender/) beschreibt die 16 Grundmotive.
+
+Für die zwölf Klassenporträts im Projektstamm `scripts/blender/classes.sh` mit Blender 4.3 und ImageMagick 7 ausführen. `class_models.py` modelliert die Einheiten beider Seiten. `classes.py` rendert sie mit transparentem Hintergrund in doppelter Auflösung. Der Export erzeugt die WebPs für Fregatten, Kreuzer und Schlachtschiffe (320 × 192) sowie Infanterie, Elite und Läufer (224 × 224). `classes.ts` bindet alle zwölf Motive direkt ein.
 
 | Bild | Pixel | Bytes | Einsatz |
 | --- | --- | ---: | --- |

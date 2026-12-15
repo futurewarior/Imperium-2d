@@ -1,0 +1,18 @@
+#codex { margin: 0 var(--pad); border-bottom: 1px solid var(--trim); padding-block: 4px }
+#codex summary { min-height: 48px; color: var(--gold); padding-block: 12px; cursor: pointer }
+#class-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+#class-sides button { background: #101e2b; border: 1px solid var(--line) }
+#class-sides button[aria-pressed=true] { border-color: var(--gold); background: #253646 }
+#codex > p { font-size: 13px; color: #ccd9e5; margin: 10px 0 }
+#class-cards { display: grid; gap: 8px; padding-bottom: 14px }
+.unit-art { width: 100%; height: 100%; object-fit: contain; display: block }
+.design {
+  display: grid; align-items: center; grid-template-columns: 36% 1fr; column-gap: 8px; padding: 8px;
+  background: linear-gradient(120deg, #1d3448, #101b28 70%); border: 1px solid #3c5265;
+}
+.design.chaos { background: linear-gradient(120deg, #452532, #1d1925 70%); border-color: #70414a }
+.design .unit-art { height: 82px }
+.design strong { font: 20px/1.2 var(--serif); display: block; color: var(--ink) }
+.design span, .design small { color: #cedcea; font-size: 12px }
+.design p { grid-column: 1 / -1; margin: 0; color: #8fe6e2; font-size: 13px }
+.design p + p { color: #ffb192 }

@@ -19,8 +19,11 @@ import './ui/cargo.css'
 import './ui/traffic.css'
 import './ui/tactics.css'
 import './ui/support.css'
+import './ui/classes.css'
+import { mountArsenal } from './ui/arsenal'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
+mountArsenal()
 const storage = autosave(initialState(build))
 let state = storage.initial
 // Navigation only. A loaded v3 plan is always a normal, editable transfer.
