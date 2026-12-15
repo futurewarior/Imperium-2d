@@ -4,11 +4,33 @@
 
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 28 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
+## Phase 2 · Paket D · v2.3.0
+
+Öffne **Spielmenü → Neue Partie · Fraktion** oder tippe links oben auf das Wappen. Wähle eine Seite. Die Vorschau zeigt beide Startwelten und das Ziel. Der Wechsel pausiert die Zeit. Erst **Neu beginnen** ersetzt die Partie und den lokalen Spielstand. Sichere eine laufende Partie vorher über **JSON exportieren**.
+
+| Deine Seite | Startwelten | Startvorteil | Sieg durch Landung auf |
+| --- | --- | --- | --- |
+| Imperium · goldener Adler | Asterion und Karth | Karth hat eine Werft | Varkos |
+| Chaos · roter Stern | Varkos und Moros | Beide Welten haben eine Garnison | Asterion |
+
+Beide Seiten beginnen mit 100 Requisition und je einer Fregatte und einem Bodentrupp pro Welt. Die eigene Hauptwelt liefert 10 Requisition pro Tag. Ihr Verlust bedeutet die Niederlage. Ab Tick 30 verstärkt der Gegner seine zweite Welt. Ab Tick 80 kann seine Hauptflotte über Nivis angreifen.
+
+**Chaos spielen.** Errichte eine Werft für neue Schiffe. Die Rissschmiede von Varkos verkürzt den Bau von Gebäuden, die Sturmdocks auf Moros beschleunigen neue Schiffe. Der Kreuzer Nachtwind kostet 44 Requisition und braucht regulär zehn Ticks. Die Blutgarde ist für 34 Requisition in sechs Ticks bereit. Im Kodex stehen die Varianten und Doktrinen deiner Kampagne. Im manuellen Gefecht stehen deine Einheiten immer links.
+
+**Speicherformat v4.** Spielstände ohne Fraktionsangabe laden als Imperium. Die neue Seite wird in `state.player` gespeichert. Lade Chaos-Partien mit v2.3.0 oder neuer. Ein Import zeigt die Fraktion vor der Bestätigung und startet pausiert. Die [Anleitung für lokale Fraktionspakete](src/data/addons/README.md) beschreibt die Registrierung und die Grenzen der aktuellen Karte.
+
+### Testpartie · Der letzte Sprung
+
+1. **Spielmenü → JSON importieren** öffnet die Dateiauswahl. Wähle den [Chaos-Testspielstand](tests/fixtures/paket-d.json) und tippe auf **Laden**. An Tag 7 sind 32 Requisition verfügbar. Auf Helion warten zwei Schiffe und zwei Trupps.
+2. **Verlegen → Asterion → Alle → Flotte senden** nimmt die beiden Trupps mit. In Pause bleibt die Reisezeit stehen. Nach **Fortsetzen** kommt es bei 1× nach acht Sekunden zum Kontakt.
+3. **Selbst führen** und den eigenen Kreuzer gegen die imperiale Fregatte auswählen. **Schutz → Runde spielen** sichert den Orbit. Der Boden gehört weiter dem Imperium.
+4. Den Bericht schließen und **Landung starten → Selbst führen** wählen. Eigene Elite gegen Infanterie auswählen, erneut **Schutz → Runde spielen**. Nach dem Schließen des Berichts erscheint der Sieg.
+
 ## Phase 2 · Paket C · v2.2.0
 
 Öffne **Wirtschaft** im Planetenfenster oder tippe oben auf die **Requisition** für den Sektorüberblick. Auch im Spielmenü findest du den **Kodex · Vespera**. Seine vier Kapitel zeigen die Chronik des Subsektors, acht Welten mit Besitz und Reiserouten, die beiden Kriegsparteien und die neutralen Welten sowie sechs Einheitenklassen mit zwölf Modellen. Die Einträge sind offline verfügbar. Beim Öffnen pausiert die Kampagne. Blättern ändert weder die Kartenauswahl noch dein Guthaben. Erst **Fortsetzen** startet die Zeit wieder.
 
-### Zehnt oder Spezialisierung
+### Zehnt oder Spezialisierung im Imperium
 
 Sobald du den Boden einer Welt hältst, kannst du eine Doktrin wählen. **Zehnt** (Plus) erhöht das Einkommen ab dem nächsten Tageswechsel. **Spezialisierung** (Zahnrad) verkürzt passende neue Aufträge auf allen eigenen Welten. Die Karte zeigt die aktive Wahl, die Vorschau die Auswirkung auf Einkommen oder Bauzeit. Für die Wahl und jeden Wechsel zahlst du sofort 10 Requisition. Ein Wechsel ist nach zehn Spielticks möglich und ersetzt den bisherigen Bonus. Mehrere Spezialisierungen wirken zusammen, bis die Mindestbauzeit von zwei Ticks erreicht ist. Laufende und vorgemerkte Aufträge behalten ihre ursprüngliche Dauer.
 

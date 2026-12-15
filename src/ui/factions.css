@@ -1,0 +1,79 @@
+.brand { position: relative; min-height: 44px }
+#faction-open { position: absolute; inset: 0; width: 100%; height: 100% }
+#commander-mark, #mission-side, #support-crest { color: var(--command-color) }
+#commander-mark { position: relative }
+#commander-mark::after {
+  content: ''; position: absolute; bottom: 3px; right: 0;
+  border-top: 5px solid currentColor; border-inline: 4px solid transparent;
+}
+#legend-own svg, #legend-enemy svg { color: var(--ink) }
+#menu-faction { margin: 0 auto 0 12px }
+#menu-faction .faction-tag { gap: 5px; font-size: 13px }
+#new-game {
+  display: flex; padding-inline: 10px; text-decoration: none; border: 1px solid var(--trim);
+  background: linear-gradient(120deg, #332c25, #222733); color: #ffda92;
+}
+.save-heading { padding-block: 6px 12px }
+#review-summary .faction-tag { display: inline-flex; gap: 4px; vertical-align: middle }
+#dialog[data-picking] { width: min(94vw, 540px); max-height: 96dvh }
+#dialog[data-picking] #menu-faction { visibility: hidden }
+#dialog[data-picking] > :not(.panel-top, .save-panel),
+#dialog[data-picking] .save-panel > :not(#save-review) { display: none }
+#dialog[data-picking] #save-review { margin-top: 0; border-top: 0 }
+#dialog[data-picking] #review-summary { display: none }
+#dialog[data-picking] #review-warning { font-size: 13px; margin: 12px 0; color: #b6c4d2 }
+#faction-choices {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0;
+}
+#faction-choices button {
+  padding: 8px; min-height: 56px; justify-content: flex-start; gap: 8px;
+  color: var(--ink); background: #0e1621; border: 1px solid #536173;
+}
+#faction-choices strong { font: 20px/1.1 var(--serif); overflow-wrap: anywhere }
+#faction-choices button svg:first-child { width: 29px; height: 29px }
+#faction-choices button svg:last-child { margin-left: auto; width: 17px; height: 17px; visibility: hidden }
+#faction-choices button[aria-pressed=true] {
+  border-color: var(--ink); background: linear-gradient(120deg, color-mix(in srgb, var(--ink) 24%, #101728), #111820);
+  box-shadow: inset 0 -2px var(--ink);
+}
+#faction-choices button[aria-pressed=true] svg:last-child { visibility: visible }
+#briefing { border: 1px solid #ffffff25; background: #0d1620 }
+.briefing-art {
+  position: relative; display: grid; align-items: center; min-height: 147px; padding: 16px; isolation: isolate;
+  overflow: hidden; background: radial-gradient(ellipse at 86% 54%, color-mix(in srgb, var(--ink) 35%, #0c1521), #060d18 65%);
+}
+.briefing-art img { position: absolute; z-index: -1; object-fit: contain; pointer-events: none }
+.briefing-art .folio-globe { width: 52%; height: 130%; top: -25%; right: -9%; opacity: .8 }
+.briefing-art .unit-art { width: 49%; height: 82%; bottom: -7%; right: 2%; filter: drop-shadow(0 5px 8px #000) }
+.briefing-art > div { max-width: 53%; color: #c3d1de; font-size: 14px; text-shadow: 0 2px 6px #000 }
+.briefing-art h4 { margin: 6px 0 9px; font: 30px/1.06 var(--serif); color: #fff0d6; text-wrap: balance }
+.briefing-art .kicker { font-size: 11px; color: var(--ink); letter-spacing: 1.5px }
+.briefing-goal { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; padding: 10px 14px; border-block: 1px solid var(--line) }
+.briefing-goal span { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink) }
+#briefing .briefing-text { margin: 12px 14px; line-height: 1.45 }
+@media (max-width: 460px), (max-height: 610px) {
+  #dialog[data-picking] #save-review { padding-top: 6px }
+  #faction-choices { gap: 6px; margin: 9px 0 }
+  #faction-choices button { min-height: 48px; gap: 5px; padding: 6px }
+  #faction-choices strong { font-size: 17px }
+  #faction-choices button svg:first-child { width: 20px; height: 20px }
+  .briefing-art { min-height: 114px; padding: 11px }
+  .briefing-art > div { font-size: 12px }
+  .briefing-art h4 { font-size: 22px }
+  .briefing-art .kicker { letter-spacing: .8px; font-size: 10px }
+  .briefing-goal { padding: 9px; gap: 3px }
+  .briefing-goal span { gap: 4px; font-size: 13px }
+  .briefing-goal svg { width: 16px; height: 16px }
+  #briefing .briefing-text { margin: 9px; font-size: 13px }
+}
+@media (max-width: 370px) {
+  #menu-faction .faction-tag { font-size: 12px }
+  #new-game { font-size: 12px; padding: 4px 6px }
+  #faction-choices strong { font-size: 16px }
+  .briefing-goal span { font-size: 12px }
+  .briefing-art h4 { font-size: 20px }
+}
+@media (hover: hover) {
+  #faction-open:hover { background: #ffde9610 }
+  #faction-choices button:hover { border-color: var(--ink) }
+}

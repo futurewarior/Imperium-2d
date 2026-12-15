@@ -1,3 +1,4 @@
+import { type Army } from '../data/addons/registry'
 import { factions, worlds, type Faction } from '../data/sector'
 import { settlement, type Battle } from '../sim/combat'
 import { drawPlanet, drawSpace } from './celestial'
@@ -41,7 +42,7 @@ function banner(ctx: Context, x: number, faction: Faction, scale = 1) {
 }
 
 // The same planetary textures and faction seals as the sector map.
-export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: GroundForce | null) {
+export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: GroundForce | null, player: Army) {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Das Gefechtsfenster benötigt Canvas 2D.')
   const { width, height } = canvas
@@ -86,7 +87,7 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: G
   banner(ctx, 62, battle.attacker, .67)
   banner(ctx, width - 62, battle.defender, .67)
   if (orbit && battle.defender !== 'neutral') {
-    const remaining = battle.orders && battle.report ? settlement(battle).remaining : null
+    const remaining = battle.orders && battle.report ? settlement(battle, player).remaining : null
     if ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.attacker) {
       drawOrbitShip(ctx, battle.attacker, 214, 129, 342, false, remaining ?? battle.lineup?.offense)
     }

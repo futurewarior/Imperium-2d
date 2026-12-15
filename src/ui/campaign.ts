@@ -1,4 +1,5 @@
-import { home, planetIds, target, worlds, type PlanetId } from '../data/sector'
+import { capitalOf, objectiveOf, packs, playerOf, rivalOf, type Army } from '../data/addons/registry'
+import { planetIds, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { logLimit, outcome, type CampaignEvent } from '../sim/campaign'
 import { dayOf, tickOfDay } from '../sim/clock'
@@ -21,7 +22,7 @@ const descriptions: Record<CampaignEvent['kind'], string> = {
   repelled: 'Landung abgewehrt', victory: 'Sieg im Vespera-Subsektor', defeat: 'Niederlage im Vespera-Subsektor',
 }
 
-function logItem({ tick, side, planet, kind }: CampaignEvent, locate: Locate | null) {
+function logItem({ tick, side, planet, kind }: CampaignEvent, player: Army, locate: Locate | null) {
   const item = document.createElement('li')
   const row = document.createElement('button')
   row.type = 'button'
@@ -31,7 +32,7 @@ function logItem({ tick, side, planet, kind }: CampaignEvent, locate: Locate | n
   time.textContent = 'Tag ' + dayOf(tick) + ' · Tick ' + tickOfDay(tick)
   const text = document.createElement('strong')
   const name = worlds[planet].name
-  const label = kind === 'arrival' && side === 'chaos' ? 'Feindflotte eingetroffen' : descriptions[kind]
+  const label = kind === 'arrival' && side !== player ? 'Feindflotte eingetroffen' : descriptions[kind]
   text.textContent = kind === 'departure' ? label + ' ' + name : name + ' · ' + label
   row.append(factionTag(side), time, text)
   if (locate) {
@@ -55,6 +56,7 @@ function logPanel(locate: Locate) {
   let filter: LogFilter = 'Alle'
   let entries: readonly CampaignEvent[] = []
   let planning = false
+  let player: Army
   const buttons = logFilters.map(name => {
     const button = document.createElement('button')
     button.type = 'button'
@@ -99,7 +101,7 @@ function logPanel(locate: Locate) {
     }
     for (const event of visible) {
       if (rows.has(event)) continue
-      const item = logItem(event, planning ? null : focusEvent)
+      const item = logItem(event, player, planning ? null : focusEvent)
       rows.set(event, item)
       list.prepend(item)
     }
@@ -115,6 +117,7 @@ function logPanel(locate: Locate) {
     if (state.battle && log.open) log.close()
     const changedPlan = planning !== !!state.plan
     if (entries === state.log && !changedPlan) return
+    player = playerOf(state)
     entries = state.log
     planning = !!state.plan
     byId('log-count').textContent = String(entries.length)
@@ -141,14 +144,15 @@ export function campaignPanel(restart: () => void, locate: Locate) {
     // A report always takes precedence. Inspecting the final map must not reopen this dialog.
     if (previous && !previous.battle && outcome(previous) === end) return
     const won = end === 'victory'
+    const home = capitalOf(state), target = objectiveOf(state)
     const planet = won ? target : home
     portrait(byId('result-art'), planet, false, state.owners[planet])
     result.dataset.outcome = end
     byId('result-title').textContent = won ? 'Sieg' : 'Niederlage'
     byId('result-text').textContent = won
-      ? 'Deine Truppen haben Varkos erobert. Asterion bleibt in deiner Hand.'
-      : 'Das Chaos hat Asterion erobert. Deine Hauptwelt ist gefallen.'
-    const held = planetIds.filter(id => state.owners[id] === 'imperium').length
+      ? 'Deine Truppen haben ' + worlds[target].name + ' erobert. ' + worlds[home].name + ' bleibt in deiner Hand.'
+      : packs[rivalOf(state)].article + ' hat ' + worlds[home].name + ' erobert. Deine Hauptwelt ist gefallen.'
+    const held = planetIds.filter(id => state.owners[id] === playerOf(state)).length
     byId('result-stats').textContent = 'Tag ' + dayOf(state.ticks) + ' · ' + held + ' von ' + planetIds.length + ' Welten gehalten'
     result.showModal()
     result.scrollTop = 0

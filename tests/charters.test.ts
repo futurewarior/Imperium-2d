@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { charterCost, industries, type Province } from '../src/data/charters'
-import { products } from '../src/data/production'
+import { armyIds, objectiveOf, packs } from '../src/data/addons/registry'
+import { planetIds } from '../src/data/sector'
+import { charterCost, minBuildTicks } from '../src/data/charters'
+import { productFor, productIds } from '../src/data/production'
 import { deserialize, serialize } from '../src/persistence/format'
-import { buildTicks, currentCharter, dailyIncome, provinces } from '../src/sim/charters'
+import { buildTicks, currentCharter, dailyIncome } from '../src/sim/charters'
 import { dispatch, type Command } from '../src/sim/commands'
 import { initialState, type GameState } from '../src/sim/state'
 import example from './fixtures/paket-c.json' with { type: 'json' }
@@ -95,19 +97,23 @@ describe('Wirtschaft des Vespera-Subsektors', () => {
     rejected(orbit, ring)
     rejected(act(ready, { type: 'beginMove' }), tax)
     rejected(morosContact(), { ...docks, id: 50 })
-    rejected(ready, { ...tax, planet: 'varkos' as Province })
+    rejected(ready, { ...tax, planet: 'varkos' })
     rejected(ready, { ...tax, choice: 'bogus' } as unknown as Command)
   })
 
-  it.each(provinces)('berücksichtigt nur die vorgesehenen Produkte auf %s', planet => {
-    const owned = { ...start, owners: { ...start.owners, [planet]: 'imperium' as const } }
-    const next = act(owned, { ...ring, planet })
-    const rule = industries[planet]
-    for (const id of rule.products) {
-      expect(buildTicks(next, 'imperium', id)).toBe(products[id].ticks - rule.reduction)
-    }
-    expect(dailyIncome(act(owned, { ...tax, planet }))).toBe(10 + rule.tithe)
-  })
+  for (const player of armyIds) {
+    const session = initialState(ready.build, player)
+    it.each(planetIds.filter(id => id !== objectiveOf(session)))(player + ' · Doktrin und Zehnt auf %s', planet => {
+      const owned = { ...session, owners: { ...session.owners, [planet]: player } }
+      const next = act(owned, { ...ring, planet })
+      const rule = packs[player].sites[planet]!
+      for (const id of productIds) {
+        const benefit = rule.products.includes(id) ? rule.reduction : 0
+        expect(buildTicks(next, player, id)).toBe(Math.max(minBuildTicks, productFor(player, id).ticks - benefit))
+      }
+      expect(dailyIncome(act(owned, { ...tax, planet }))).toBe(10 + rule.tithe)
+    })
+  }
 
   it('bleibt bei geteilter Zeit, 2× und gespeichertem Kontakt deterministisch', () => {
     const state = act(ready, tax, docks, order, { type: 'speed', speed: 2 }, play)

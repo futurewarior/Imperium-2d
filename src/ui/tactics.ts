@@ -1,3 +1,4 @@
+import { playerOf, rivalOf } from '../data/addons/registry'
 import { planetIds, worlds, type PlanetId } from '../data/sector'
 import { outcome } from '../sim/campaign'
 import { assessment, battleOutcome, forces, type Battle } from '../sim/combat'
@@ -9,7 +10,7 @@ import { holdsOrbit, landingBalance, supportRoutes } from '../sim/support'
 import { flightsByArrival, flightStatus, travelTime } from './travel'
 
 export function incomingTroops(state: GameState, to: PlanetId) {
-  const inbound = state.flights.filter(f => f.to === to && f.faction === 'imperium' && f.troops > 0)
+  const inbound = state.flights.filter(f => f.to === to && f.faction === playerOf(state) && f.troops > 0)
   return flightsByArrival(inbound)[0]
 }
 
@@ -23,7 +24,7 @@ export function landingForecast(state: GameState, to: PlanetId) {
   for (const [index, flight] of flights.entries()) {
     if (!balance.missing) break
     remainingMs = flight.remainingMs
-    if (flight.faction === 'chaos') return { flights, kind: 'contact', remainingMs } as const
+    if (flight.faction === rivalOf(state)) return { flights, kind: 'contact', remainingMs } as const
     incoming = join(incoming, group(flight.troops, flight.manifest?.troops))
     if (flights[index + 1]?.remainingMs === remainingMs) continue
     balance = landingBalance(state, to, incoming)
@@ -41,7 +42,7 @@ export function landingPreview(state: GameState, id: PlanetId) {
   const aboard = aboardAt(state, id)
   if (!aboard.total || !holdsOrbit(state, id)) return null
   return battleOutcome({
-    kind: 'ground', attacker: 'imperium', defender: state.owners[id], ...forces(aboard, groundAt(state, id)),
+    kind: 'ground', attacker: playerOf(state), defender: state.owners[id], ...forces(aboard, groundAt(state, id)),
   })
 }
 
@@ -51,7 +52,7 @@ export function reportSupport(state: GameState) {
   const to = battle.planet
   if (!holdsOrbit(state, to)) return null
   const preview = landingPreview(state, to)
-  if (preview?.winner === 'imperium') {
+  if (preview?.winner === playerOf(state)) {
     return 'Nach Landung · ' + preview.survivors + (preview.survivors === 1 ? ' Trupp' : ' Trupps') + ' am Boden'
   }
   const flight = incomingTroops(state, to)
@@ -91,7 +92,7 @@ export function routeAdvice(state: GameState) {
   const plan = state.plan
   if (!plan?.to) return null
   const { to } = plan
-  const opponent = fleetAt(state, to, 'chaos')
+  const opponent = fleetAt(state, to, rivalOf(state))
   const enemy = opponent.total
   const fleet = join(planFleet(plan), fleetAt(state, to))
   const { left, right } = compare('orbit', fleet, opponent)
@@ -102,7 +103,7 @@ export function routeAdvice(state: GameState) {
     if (mixed) return { orbit: '', risk: true, text: orbit + ' · +' + missing + (missing === 1 ? ' Fregatte nötig' : ' Fregatten nötig') }
     return { orbit: '', risk: true, text: orbit + ' · ' + missing + (missing === 1 ? ' Schiff fehlt' : ' Schiffe fehlen') }
   }
-  if (state.owners[to] === 'imperium') {
+  if (state.owners[to] === playerOf(state)) {
     return { orbit, risk: false, text: enemy ? 'Orbit zurückerobern' : 'Nachschub landet automatisch' }
   }
   const landing = landingBalance(state, to, embarked(state, plan))

@@ -1,6 +1,7 @@
+import { activeArmies, capitalOf, objectiveOf, packs, playerOf } from '../data/addons/registry'
 import { classNames, theatreOf, unitStats, type Army, type ClassId } from '../data/classes'
 import { classLore, factionLore, sectorLore } from '../data/lore'
-import { products, productIds } from '../data/production'
+import { productFor, products, productIds } from '../data/production'
 import { factions, planetIds, routes, worlds, type Faction } from '../data/sector'
 import { buildTicks } from '../sim/charters'
 import { dayOf } from '../sim/clock'
@@ -14,20 +15,23 @@ import { icon } from './icons'
 
 export function sectorPage(state: GameState, browse: Browse) {
   const page = el('article', 'folio-sector')
-  const header = el('div', 'folio-hero imperium')
+  const player = playerOf(state)
+  const home = capitalOf(state), target = objectiveOf(state)
+  const header = el('div', 'folio-hero ' + player)
   const summary = el('div')
-  const count = planetIds.filter(id => state.owners[id] === 'imperium').length
+  const count = planetIds.filter(id => state.owners[id] === player).length
   summary.append(el('span', 'kicker', 'Subsektor · Tag ' + dayOf(state.ticks)), el('h3', 'folio-title', 'Vespera'),
     el('p', '', count + ' von ' + planetIds.length + ' Welten gehalten · ' + routes.length + ' Routen'))
-  header.append(summary, globe('asterion'))
+  header.append(summary, globe(home))
   page.append(header, el('blockquote', '', sectorLore))
-  const faster = productIds.filter(id => buildTicks(state, 'imperium', id) < products[id].ticks)
+  const faster = productIds.filter(id => buildTicks(state, player, id) < productFor(player, id).ticks)
   const benefits = el('div', 'folio-brief')
   for (const id of faster) {
-    benefits.append(el('span', '', products[id].name + ' ' + products[id].ticks + ' → ' + buildTicks(state, 'imperium', id) + ' T.'))
+    benefits.append(el('span', '', products[id].name + ' ' + productFor(player, id).ticks + ' → ' + buildTicks(state, player, id) + ' T.'))
   }
   page.append(el('h3', 'kicker', 'Wirtschaft der Welten'),
-    el('p', 'folio-note', 'Halte Asterion und lande auf Varkos. Öffne eine Welt, um ihren Zehnt oder ihre Spezialisierung zu wählen.'))
+    el('p', 'folio-note', 'Halte ' + worlds[home].name + ' und lande auf ' + worlds[target].name
+      + '. Öffne eine Welt, um ihren Zehnt oder ihre Spezialisierung zu wählen.'))
   if (faster.length) page.append(benefits)
   const grid = el('div', 'sector-index')
   for (const id of planetIds) {
@@ -54,7 +58,7 @@ export function factionPage(state: GameState, side: Faction, browse: Browse) {
   title.append(factionTag(side), el('h3', 'folio-title', text.title))
   header.append(title, icon(side))
   page.append(header, el('blockquote', '', text.story), el('h3', 'kicker', 'In der Kampagne'),
-    el('p', 'folio-note', text.rule))
+    el('p', 'folio-note', side === 'neutral' || side === playerOf(state) ? text.rule : packs[side].codex.rivalRule))
   const held = planetIds.filter(id => state.owners[id] === side)
   page.append(el('h3', 'kicker', (side === 'neutral' ? 'Freie Welten' : 'Bodenbesitz') + ' · ' + held.length))
   const sites = el('div', 'folio-routes')
@@ -81,13 +85,14 @@ function regiment(state: GameState, id: ClassId, side: Army) {
 
 export function classPage(state: GameState, id: ClassId) {
   const page = el('article', 'folio-class')
-  const stats = unitStats('imperium', id)
+  const [player, rival] = activeArmies(state)
+  const stats = unitStats(player, id)
   const theater = theatreOf(id) === 'orbit' ? 'Orbit · Werft' : 'Boden · Garnison'
   const facts = el('div', 'folio-brief')
-  facts.append(el('span', '', 'Stärke ' + stats.power), el('span', '', hitPoints('imperium', id) + ' LP'),
+  facts.append(el('span', '', 'Stärke ' + stats.power), el('span', '', hitPoints(player, id) + ' LP'),
     el('span', '', 'Kontert ' + classNames[stats.strong]), el('span', '', 'Schwach gegen ' + classNames[stats.weak]))
   const cards = el('div', 'regiments')
-  cards.append(regiment(state, id, 'imperium'), regiment(state, id, 'chaos'))
+  cards.append(regiment(state, id, player), regiment(state, id, rival))
   page.append(el('span', 'kicker', theater), el('h3', 'folio-title', classNames[id]), facts, cards)
   return page
 }

@@ -1,4 +1,5 @@
-import { neighbours, worlds, type PlanetId } from '../data/sector'
+import { playerOf } from '../data/addons/registry'
+import { factions, neighbours, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { outcome } from '../sim/campaign'
 import { travelSeconds } from '../sim/clock'
@@ -19,7 +20,7 @@ function showBalance(state: GameState, id: PlanetId) {
   const enemy = document.createElement('strong')
   own.textContent = String(aboard)
   enemy.textContent = String(defenders)
-  orbit.replaceChildren(factionTag('imperium'), own, 'an Bord')
+  orbit.replaceChildren(factionTag(playerOf(state)), own, 'an Bord')
   ground.replaceChildren(factionTag(state.owners[id]), enemy, 'am Boden')
   const line = byId('support-balance')
   const verdict = missing ? points ? '+' + missing + ' Infanterie nötig' : shortage(missing) + ' zum Vorteil'
@@ -60,7 +61,7 @@ function showIncoming(state: GameState, id: PlanetId) {
     const cargo = document.createElement('span')
     cargo.textContent = ships(flight.ships) + ' · ' + troops(flight.troops)
     row.className = flight.faction
-    row.setAttribute('aria-label', flight.faction === 'chaos' ? 'Chaos' : 'Imperium')
+    row.setAttribute('aria-label', factions[flight.faction].short)
     const track = document.createElement('div')
     track.className = 'flight-track'
     track.setAttribute('aria-hidden', 'true')
@@ -71,7 +72,7 @@ function showIncoming(state: GameState, id: PlanetId) {
   }))
 }
 
-function sourceButton(from: PlanetId, to: PlanetId, issue: (command: SupportPreview) => void) {
+function sourceButton(state: GameState, from: PlanetId, to: PlanetId, issue: (command: SupportPreview) => void) {
   const button = document.createElement('button')
   button.type = 'button'
   button.dataset.source = from
@@ -81,7 +82,7 @@ function sourceButton(from: PlanetId, to: PlanetId, issue: (command: SupportPrev
   planet.setAttribute('aria-hidden', 'true')
   portrait(planet, from, true)
   const title = document.createElement('strong')
-  title.append(icon('imperium'), worlds[from].name)
+  title.append(icon(playerOf(state)), worlds[from].name)
   const eta = document.createElement('b')
   const force = document.createElement('small')
   const projection = document.createElement('small')
@@ -135,7 +136,7 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
     }
     for (const [index, route] of routes.entries()) {
       const { from, aboard, load } = route
-      const row = rows.get(from) ?? sourceButton(from, to, issue)
+      const row = rows.get(from) ?? sourceButton(state, from, to, issue)
       if (!rows.has(from)) {
         rows.set(from, row)
         options.insertBefore(row.button, options.children[index] ?? null)
@@ -168,7 +169,7 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
     }
     if (forcesChanged || speed !== before.speed) showRoutes(state, selected)
     if (forcesChanged || state.flights !== before?.flights || speed !== before.speed) showIncoming(state, selected)
-    const supplied = state.flights.some(f => f.to === selected && f.faction === 'imperium' && f.troops > 0)
+    const supplied = state.flights.some(f => f.to === selected && f.faction === playerOf(state) && f.troops > 0)
     byId('support-available').hidden = !rows.size && (!actions.hidden || supplied)
   }
 

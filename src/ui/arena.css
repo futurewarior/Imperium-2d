@@ -34,11 +34,11 @@
 #standards > div {
   padding: 9px 5%; color: var(--ink); display: flex; justify-content: space-between; align-items: center;
   font-size: 14px; width: 50%; box-shadow: inset 0 -2px var(--ink);
-  background: linear-gradient(85deg, #54381777, transparent);
+  background: linear-gradient(85deg, color-mix(in srgb, var(--ink) 16%, transparent), transparent);
 }
-#standards > .chaos { background: linear-gradient(-85deg, #5e202777, transparent); flex-direction: row-reverse }
+#standards > :last-child { background: linear-gradient(-85deg, color-mix(in srgb, var(--ink) 16%, transparent), transparent); flex-direction: row-reverse }
 #standards strong { font: 19px var(--serif) }
-#standards .chaos strong { flex-direction: row-reverse }
+#standards > :last-child strong { flex-direction: row-reverse }
 #standards span { color: #f0f3f7 }
 #field { position: relative; overflow: hidden; background: #060c15; container-type: size }
 #arena-art, #arena-picks { position: absolute; inset: 0; width: 100%; height: 100% }

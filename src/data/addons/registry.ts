@@ -14,11 +14,13 @@ export const fronts = {
 const positive = (n: number) => Number.isSafeInteger(n) && n > 0
 const present = (s: string) => !!s?.trim()
 export function register<const T extends readonly FactionPack[]>(entries: T) {
+  if (!entries.length) throw new Error('Keine Fraktionspakete registriert')
   const ids = new Set<string>()
   for (const p of entries) {
     const fail = (why: string): never => { throw new Error('Fraktionspaket ' + p.id + ' · ' + why) }
     if (!/^(imperium|chaos|pack-[a-z][a-z0-9-]*)$/.test(p.id) || ids.has(p.id)) fail('Ungültige oder doppelte Kennung')
     ids.add(p.id)
+    if (!Object.hasOwn(fronts, p.seat) || !Object.hasOwn(fronts, p.art)) fail('Unbekannte Startlage oder Grafik')
     const rival = entries.find(other => other.id === p.rival)
     if (!rival || rival.seat === p.seat) throw new Error('Kein passender Gegner für ' + p.id)
     if (!/^#[a-f0-9]{6}$/i.test(p.identity.color) || !/^M[\dMLHVQZCAT. ,+-]+$/i.test(p.emblem)

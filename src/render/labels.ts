@@ -1,3 +1,4 @@
+import { byArmy } from '../data/addons/registry'
 import { factions, worlds, type Faction, type PlanetId } from '../data/sector'
 import { emblems } from './marks'
 import { surface } from './texture'
@@ -5,9 +6,8 @@ import { surface } from './texture'
 type Layout = 'strip' | 'tiny' | 'compact' | 'full'
 const labels = new Map<PlanetId, { key: string, image: HTMLCanvasElement }>()
 const seals = {
-  imperium: new Path2D(emblems.imperium),
+  ...byArmy(id => new Path2D(emblems[id])),
   neutral: new Path2D(emblems.neutral),
-  chaos: new Path2D(emblems.chaos),
 }
 
 function renderLabel(id: PlanetId, owner: Faction, selected: boolean, layout: Layout, scale: number) {

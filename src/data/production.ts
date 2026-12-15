@@ -24,9 +24,9 @@ function unit(id: ClassId, side: Army) {
 export const products = {
   shipyard: { name: 'Werft', cost: 40, ticks: 8, kind: 'building', requires: null },
   garrison: { name: 'Garnison', cost: 30, ticks: 6, kind: 'building', requires: null },
-  ship: unit('ship', 'imperium'), troop: unit('troop', 'imperium'),
-  cruiser: unit('cruiser', 'imperium'), battleship: unit('battleship', 'imperium'),
-  elite: unit('elite', 'imperium'), walker: unit('walker', 'imperium'),
+  ship: unit('ship', defaultPlayer), troop: unit('troop', defaultPlayer),
+  cruiser: unit('cruiser', defaultPlayer), battleship: unit('battleship', defaultPlayer),
+  elite: unit('elite', defaultPlayer), walker: unit('walker', defaultPlayer),
 } as const satisfies Catalog
 
 export const productIds = Object.keys(products) as ProductId[]

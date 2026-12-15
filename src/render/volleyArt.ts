@@ -1,3 +1,4 @@
+import { packs } from '../data/addons/registry'
 import { rankOf, type Army } from '../data/classes'
 import type { Hit } from '../sim/volley'
 import { clamp } from './texture'
@@ -34,8 +35,8 @@ function impact(ctx: Pen, hit: Hit, color: string, t: number) {
 
 // Gold and red paths bend to opposite sides, even if the same two units exchange fire.
 export function drawSalvo(ctx: Pen, side: Army, hit: Hit, from: Point, to: Point, phase: number | null) {
-  const dir = side === 'imperium' ? 1 : -1
-  const color = dir === 1 ? '#ffda86' : '#ff836c'
+  const dir = from.x < to.x ? 1 : -1
+  const color = packs[side].identity.color
   const dx = to.x - from.x, dy = to.y - from.y
   const offset = Math.min(48, Math.abs(dx) * .18, Math.max(12, Math.min(from.y, to.y) * 1.2))
   const x = (t: number) => from.x + t * dx

@@ -1,28 +1,30 @@
-import { charterCost, industries, invasionTick, minBuildTicks, type Choice, type Province } from '../data/charters'
+import { capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
+import { charterCost, invasionTick, minBuildTicks, type Choice } from '../data/charters'
 import { DAILY_INCOME } from '../data/economy'
 import { planetLore } from '../data/lore'
 import { products, starting } from '../data/production'
-import { neighbours, routeBetween, target, worlds, type PlanetId } from '../data/sector'
-import { buildTicks, charterBlocker, currentCharter, dailyIncome } from '../sim/charters'
+import { neighbours, routeBetween, worlds, type PlanetId } from '../data/sector'
+import { buildTicks, charterBlocker, currentCharter, dailyIncome, siteRule } from '../sim/charters'
 import { TICKS_PER_DAY, tickOfDay } from '../sim/clock'
 import type { GameState } from '../sim/state'
 import { factionTag, orbitTag } from './forces'
 import { el, globe, link } from './folio'
 import { icon } from './icons'
 
-export type Enact = (planet: Province, choice: Choice) => void
+export type Enact = (planet: PlanetId, choice: Choice) => void
 export type Browse = (id: PlanetId) => void
 
 export function worldRole(state: GameState, id: PlanetId) {
-  if (id === target) return 'Zitadelle'
+  const site = siteRule(state, id)
+  if (!site) return packs[playerOf(state)].citadel
   const choice = currentCharter(state, id)?.choice
-  const site = industries[id]
   if (choice === 'tithe') return 'Zehnt +' + site.tithe + ' / Tag'
   return (choice === 'industry' ? 'Aktiv · ' : '') + site.name
 }
 
-function option(state: GameState, id: Province, choice: Choice, enact: Enact) {
-  const rule = industries[id]
+function option(state: GameState, id: PlanetId, choice: Choice, enact: Enact) {
+  const rule = siteRule(state, id)
+  if (!rule) throw new Error('Das Kampagnenziel hat keine Wirtschaftswahl.')
   const active = currentCharter(state, id)?.choice === choice
   const title = choice === 'industry' ? rule.name : 'Zehnt'
   const card = el('section', 'decree' + (active ? ' chosen' : ''))
@@ -34,14 +36,14 @@ function option(state: GameState, id: Province, choice: Choice, enact: Enact) {
     { choice, planet: id, tick: state.ticks, id: state.lastDebitId + 1 }] }
   if (choice === 'tithe') {
     card.append(el('strong', '', '+' + rule.tithe + ' Req. pro Tag'))
-    if (state.owners[id] === 'imperium') card.append(el('span', '', 'Gesamt ' + dailyIncome(proposal) + ' / Tag'))
+    if (state.owners[id] === playerOf(state)) card.append(el('span', '', 'Gesamt ' + dailyIncome(proposal) + ' / Tag'))
   } else {
     card.append(el('strong', '', '−' + rule.reduction + ' Ticks'))
     for (const product of rule.products) {
       const row = el('span', '', products[product].name)
-      if (state.owners[id] === 'imperium') {
-        const before = buildTicks(state, 'imperium', product)
-        const after = buildTicks(proposal, 'imperium', product)
+      if (state.owners[id] === playerOf(state)) {
+        const before = buildTicks(state, playerOf(state), product)
+        const after = buildTicks(proposal, playerOf(state), product)
         row.append(el('b', '', before === after ? after + ' T.' : before + ' → ' + after))
       }
       card.append(row)
@@ -58,7 +60,7 @@ function option(state: GameState, id: Province, choice: Choice, enact: Enact) {
   return card
 }
 
-function economy(state: GameState, id: Province, enact: Enact) {
+function economy(state: GameState, id: PlanetId, enact: Enact) {
   const section = el('section', 'charter-panel')
   const active = currentCharter(state, id)?.choice
   const blocker = charterBlocker(state, id, active === 'tithe' ? 'industry' : 'tithe')
@@ -89,18 +91,18 @@ export function worldPage(state: GameState, id: PlanetId, enact: Enact, browse: 
   page.append(heading)
   const brief = el('div', 'folio-brief')
   brief.append(el('span', '', starting[id].slots === 1 ? '1 Bauplatz' : starting[id].slots + ' Bauplätze'))
-  if (id === 'asterion') brief.append(el('span', '', 'Hauptwelt · +' + DAILY_INCOME + ' / Tag'))
-  if (id === 'moros') brief.append(el('span', '', 'Festung · Orbit und Boden getrennt'))
-  if (id !== target) {
-    if (state.owners[id] === 'imperium') {
+  if (id === capitalOf(state)) brief.append(el('span', '', 'Hauptwelt · +' + DAILY_INCOME + ' / Tag'))
+  if (id === frontOf(rivalOf(state)).base) brief.append(el('span', '', 'Festung · Orbit und Boden getrennt'))
+  if (id !== objectiveOf(state)) {
+    if (state.owners[id] === playerOf(state)) {
       brief.append(el('span', '', 'Zahltag in ' + (TICKS_PER_DAY - tickOfDay(state.ticks)) + ' T.'))
     }
     page.append(brief, economy(state, id, enact))
   } else {
-    brief.append(el('span', '', 'Hauptwelt des Chaos'))
-    page.append(brief, el('h3', 'kicker', 'Zitadelle · Kampagnenziel'),
+    brief.append(el('span', '', 'Hauptwelt · ' + packs[rivalOf(state)].identity.short))
+    page.append(brief, el('h3', 'kicker', packs[playerOf(state)].citadel + ' · Kampagnenziel'),
       el('p', 'folio-note', 'Ab Tick ' + invasionTick + ' kann die Flotte über Nivis vorstoßen. '
-        + 'Eine erfolgreiche Landung auf Varkos beendet die Kampagne. Es gibt hier keine imperiale Wirtschaftswahl.'))
+        + 'Eine erfolgreiche Landung auf ' + data.name + ' beendet die Kampagne. Hier gibt es keine Wirtschaftswahl.'))
   }
   page.append(el('blockquote', '', planetLore[id]))
   const routes = el('div', 'folio-routes')

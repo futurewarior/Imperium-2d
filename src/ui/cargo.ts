@@ -1,3 +1,4 @@
+import { byArmy, playerOf, type Army } from '../data/addons/registry'
 import { classNames, land, type LandId } from '../data/classes'
 import { quantity, specialists } from '../sim/formations'
 import { unitArt } from './arsenal'
@@ -8,7 +9,7 @@ import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { troops } from './forces'
 
-function loadRow(id: LandId) {
+function loadRow(id: LandId, side: Army) {
   const row = document.createElement('div')
   row.className = 'load-row'
   const name = document.createElement('span')
@@ -25,11 +26,11 @@ function loadRow(id: LandId) {
   }
   const plus = button('plus')
   const minus = button('minus')
-  row.append(unitArt('imperium', id), name, minus, amount, plus)
+  row.append(unitArt(side, id), name, minus, amount, plus)
   return { row, left, amount, plus, minus }
 }
 
-const controls = land.map(id => ({ id, ...loadRow(id) }))
+const rows = byArmy(side => land.map(id => ({ id, ...loadRow(id, side) })))
 
 export function showCargo(state: GameState, issue: (command: MovementCommand) => void) {
   if (!state.plan) return
@@ -42,7 +43,8 @@ export function showCargo(state: GameState, issue: (command: MovementCommand) =>
   const list = byId('load-classes')
   byId('cargo-picker').classList.toggle('mixed', mixed)
   byId('cargo-label').textContent = mixed ? 'Bodentrupps' : 'Infanterie'
-  if (!list.childElementCount) list.append(...controls.map(c => c.row))
+  const controls = rows[playerOf(state)]
+  if (list.firstElementChild !== controls[0]!.row) list.replaceChildren(...controls.map(c => c.row))
   if (mixed) {
     const selected = planLoad(state.plan)
     for (const { id, row, left, amount, minus, plus } of controls) {

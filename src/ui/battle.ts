@@ -1,4 +1,5 @@
-import { home, target, worlds, type PlanetId } from '../data/sector'
+import { capitalOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
+import { factions, worlds, type PlanetId } from '../data/sector'
 import { outcome } from '../sim/campaign'
 import { battleScene } from '../render/battleScene'
 import { stationed } from '../render/groundForces'
@@ -70,17 +71,19 @@ function showAftermath(battle: Battle, details: ReportDetails | null) {
   else control.replaceChildren(factionTag(garrison.from), ' → ', factionTag(garrison.to))
 }
 
-function title(battle: Battle) {
+function title(state: GameState, battle: Battle) {
   const { report, attacker, kind, planet } = battle
   const name = worlds[planet].name
   if (!report) return kind === 'orbit' ? 'Orbitgefecht über ' + name : 'Landung auf ' + name
-  if (kind === 'orbit') return report.winner === 'imperium' ? 'Orbit gesichert' : 'Chaos sichert den Orbit'
-  if (report.winner === attacker) return name + (attacker === 'imperium' ? ' erobert' : ' verloren')
-  return attacker === 'imperium' ? 'Landung gescheitert' : 'Landung abgewehrt'
+  if (kind === 'orbit') return report.winner === playerOf(state) ? 'Orbit gesichert' : factions[report.winner].short + ' sichert den Orbit'
+  if (report.winner === attacker) return name + (attacker === playerOf(state) ? ' erobert' : ' verloren')
+  return attacker === playerOf(state) ? 'Landung gescheitert' : 'Landung abgewehrt'
 }
 
 function summary(state: GameState, battle: Battle) {
   const { report, kind, planet, attacker, defense } = battle
+  const enemy = packs[rivalOf(state)]
+  const home = capitalOf(state), target = objectiveOf(state)
   const name = worlds[planet].name
   if (!report) {
     if (!defense) return kind === 'orbit'
@@ -95,20 +98,20 @@ function summary(state: GameState, battle: Battle) {
   }
   if (kind === 'ground') {
     if (report.winner === attacker) {
-      if (planet === target && attacker === 'imperium') return 'Sieg! Du hältst Asterion und hast Varkos erobert.'
-      if (planet === home && attacker === 'chaos') return 'Niederlage. Das Chaos hat deine Hauptwelt Asterion erobert.'
-      return attacker === 'imperium' ? 'Deine Truppen halten jetzt den Boden von ' + name + '. Der Ausbau ist freigeschaltet.'
-        : 'Das Chaos hält jetzt ' + name + '.'
+      if (planet === target && attacker === playerOf(state)) return 'Sieg! Du hältst ' + worlds[home].name + ' und hast ' + name + ' erobert.'
+      if (planet === home && attacker === rivalOf(state)) return 'Niederlage. ' + enemy.article + ' hat deine Hauptwelt ' + name + ' erobert.'
+      return attacker === playerOf(state) ? 'Deine Truppen halten jetzt den Boden von ' + name + '. Der Ausbau ist freigeschaltet.'
+        : enemy.article + ' hält jetzt ' + name + '.'
     }
-    return attacker === 'imperium' ? 'Die Verteidiger halten den Boden. Deine Schiffe bleiben im Orbit.'
-      : 'Deine Truppen halten den Boden. Die Chaos-Flotte bleibt im Orbit.'
+    return attacker === playerOf(state) ? 'Die Verteidiger halten den Boden. Deine Schiffe bleiben im Orbit.'
+      : 'Deine Truppen halten den Boden. Die feindliche Flotte bleibt im Orbit.'
   }
   const owner = state.owners[planet]
   if (owner === 'neutral') return name + ' bleibt neutral.'
-  if (owner === report.winner) return (owner === 'imperium' ? 'Du hältst' : 'Das Chaos hält')
+  if (owner === report.winner) return (owner === playerOf(state) ? 'Du hältst' : enemy.article + ' hält')
     + ' den Orbit und den Boden von ' + name + '.'
-  if (owner === 'imperium') return 'Du kontrollierst ' + name + ' weiterhin am Boden.'
-  return 'Chaos hält den Boden von ' + name + '.'
+  if (owner === playerOf(state)) return 'Du kontrollierst ' + name + ' weiterhin am Boden.'
+  return enemy.identity.short + ' hält den Boden von ' + name + '.'
 }
 
 function showLandingAdvice(element: HTMLElement, state: GameState, id: Battle['planet'], inReport = false) {
@@ -123,12 +126,14 @@ function showControl(state: GameState) {
   const id = state.selected
   const owner = state.owners[id]
   const ready = shipsAt(state, id)
-  const enemy = shipsAt(state, id, 'chaos')
+  const rival = rivalOf(state)
+  const enemy = shipsAt(state, id, rival)
+  const occupiedLabel = factions[rival].short + ' im Orbit'
   byId('orbit-owner').replaceChildren(orbitTag(state, id))
   byId('ground-owner').replaceChildren(factionTag(owner))
   const landing = byId('landing')
-  const canInvade = ready > 0 && owner !== 'imperium'
-  const occupied = enemy > 0 && owner === 'imperium'
+  const canInvade = ready > 0 && owner !== playerOf(state)
+  const occupied = enemy > 0 && owner === playerOf(state)
   landing.hidden = !!outcome(state) || (!canInvade && !occupied)
   if (landing.hidden) return
   const button = byId<HTMLButtonElement>('land')
@@ -142,13 +147,13 @@ function showControl(state: GameState) {
   landing.classList.toggle('risk', risk)
   const review = byId<HTMLButtonElement>('review-support')
   review.disabled = !canInvade
-  review.setAttribute('aria-label', canInvade ? 'Verstärkung für ' + worlds[id].name + ' prüfen' : 'Chaos im Orbit')
+  review.setAttribute('aria-label', canInvade ? 'Verstärkung für ' + worlds[id].name + ' prüfen' : occupiedLabel)
   const status = byId('landing-status')
-  if (canInvade) status.replaceChildren(icon('imperium'), 'Verstärkung', icon('right'))
-  else status.replaceChildren(icon('chaos'), 'Chaos im Orbit')
+  if (canInvade) status.replaceChildren(icon(playerOf(state)), 'Verstärkung', icon('right'))
+  else status.replaceChildren(icon(rival), occupiedLabel)
   byId('landing-reason').textContent = canInvade
     ? reason ?? troops(cargoAt(state, id)) + ' an Bord'
-    : ships(enemy) + ' · ' + troops(cargoAt(state, id, 'chaos')) + ' an Bord'
+    : ships(enemy) + ' · ' + troops(cargoAt(state, id, rival)) + ' an Bord'
   landing.classList.toggle('hostile', !canInvade)
 }
 
@@ -172,7 +177,7 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     }
     if (previous?.battle === battle) return
     if (!battle) {
-      arena.refresh(null)
+      arena.refresh(null, playerOf(state))
       if (dialog.open) dialog.close()
       return
     }
@@ -188,8 +193,8 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     pause.hidden = !report
     const next = state.pendingBattles[0]
     const landing = byId('report-landing')
-    landing.hidden = !report || battle.kind !== 'orbit' || report.winner !== 'imperium'
-      || state.owners[battle.planet] === 'imperium' || !!next
+    landing.hidden = !report || battle.kind !== 'orbit' || report.winner !== playerOf(state)
+      || state.owners[battle.planet] === playerOf(state) || !!next
     if (!landing.hidden) showLandingAdvice(landing, state, battle.planet, true)
     else landing.replaceChildren()
     const hint = reportSupport(state)
@@ -210,10 +215,10 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
       const destination = next ? worlds[next.planet].name : finished ? 'Kampagnenergebnis' : worlds[battle.planet].name
       close.setAttribute('aria-label', label + ' · Bericht schließen · ' + destination)
     }
-    heading.textContent = title(battle)
+    heading.textContent = title(state, battle)
     dialog.dataset.phase = report ? 'report' : 'contact'
     dialog.dataset.kind = battle.kind
-    const portraits = battleScene(byId('battle-art'), battle, stationed(state, battle.planet))
+    const portraits = battleScene(byId('battle-art'), battle, stationed(state, battle.planet), playerOf(state))
     const details = reportDetails(state)
     forceColumn(battle, true, details?.attack, portraits?.attack)
     forceColumn(battle, false, details?.defense, portraits?.defense)
@@ -232,7 +237,7 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     resolve.onclick = () => issue({ type: 'resolveBattle', id })
     close.onclick = () => issue({ type: 'closeBattle', id })
     if (!dialog.open) dialog.showModal()
-    arena.refresh(battle)
+    arena.refresh(battle, playerOf(state))
   }
   return { refresh }
 }

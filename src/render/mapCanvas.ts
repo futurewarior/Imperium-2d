@@ -1,6 +1,7 @@
-import { industries, type Choice } from '../data/charters'
-import { currentCharter } from '../sim/charters'
-import { factions, planetIds, routeBetween, routes, target as objective, worlds, type PlanetId } from '../data/sector'
+import { objectiveOf, playerOf, rivalOf } from '../data/addons/registry'
+import { type Choice } from '../data/charters'
+import { currentCharter, siteRule } from '../sim/charters'
+import { factions, planetIds, routeBetween, routes, worlds, type PlanetId } from '../data/sector'
 import { shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { Camera } from './camera'
@@ -68,7 +69,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     }
     return spots.find(s => {
       const badge = orbitBadge(s)
-      return ((shipsAt(model, s.id) > 0 || shipsAt(model, s.id, 'chaos') > 0)
+      return ((shipsAt(model, s.id) > 0 || shipsAt(model, s.id, rivalOf(model)) > 0)
         && Math.abs(x - badge.x) <= 22 && Math.abs(y - badge.y) <= 22)
         || (Math.abs(x - s.x) <= 46 && y > s.y + s.radius && y <= s.y + s.radius + 54)
     })?.id
@@ -136,6 +137,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     cancelAnimationFrame(frame)
     frame = 0
     const { selected, plan } = model
+    const objective = objectiveOf(model)
     const width = canvas.clientWidth
     const height = canvas.clientHeight
     if (!width || !height) return
@@ -178,7 +180,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       target.dataset.highlighted = String(focus)
       target.ariaDisabled = String(disabled)
       target.ariaDescription = factions[model.owners[id]].name + (worlds[id].capital ? ' · Hauptwelt' : '')
-      if (charter && id !== objective) target.ariaDescription += ' · ' + (charter === 'tithe' ? 'Zehnt' : industries[id].name)
+      if (charter && id !== objective) target.ariaDescription += ' · ' + (charter === 'tithe' ? 'Zehnt' : siteRule(model, id)!.name)
       target.setAttribute('aria-label', worlds[id].name + (reachable ? ' als Reiseziel auswählen' : ' auswählen'))
     }
     for (const { from, to } of routes) {
@@ -192,12 +194,12 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       }
     }
     for (const s of spots) {
-      paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny, highlighted && s.id === objective)
+      paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny, highlighted && s.id === objective, s.id === objective)
       if (s.charter && !plan && !s.small) paintCharter(ctx, s, s.charter)
       if (plan && routeBetween(plan.from, s.id)) paintDestination(ctx, s, plan.to === s.id)
-      const side = shipsAt(model, s.id) > 0 ? 'imperium' : 'chaos'
+      const side = shipsAt(model, s.id) > 0 ? playerOf(model) : rivalOf(model)
       const count = shipsAt(model, s.id, side)
-      if (count > 0 && (!plan || plan.from === s.id || side === 'chaos')) paintStation(ctx, s, count, side)
+      if (count > 0 && (!plan || plan.from === s.id || side === rivalOf(model))) paintStation(ctx, s, count, side)
     }
     flights.position(spots, dpr, canvas.width, canvas.height)
     events.scale(camera.zoom)
@@ -236,7 +238,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       if (state.selected !== previous.selected || state.plan?.from !== previous.plan?.from
         || state.plan?.to !== previous.plan?.to || state.owners !== previous.owners || state.charters !== previous.charters
         || planetIds.some(id => shipsAt(state, id) !== shipsAt(previous, id)
-          || shipsAt(state, id, 'chaos') !== shipsAt(previous, id, 'chaos'))) invalidate()
+          || shipsAt(state, id, rivalOf(state)) !== shipsAt(previous, id, rivalOf(previous)))) invalidate()
     },
     zoomBy: (factor: number) => camera.zoomBy(factor),
     reset,
@@ -250,7 +252,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       if (!active) return
       highlighted = true
       events.highlight(true)
-      focus(objective)
+      focus(objectiveOf(model))
     },
     dispose() {
       cancelAnimationFrame(frame)

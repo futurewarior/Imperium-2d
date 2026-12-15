@@ -43,8 +43,6 @@ button:disabled { opacity: .38; cursor: default }
 button:focus-visible { outline: 2px solid #fff3a7; outline-offset: -3px }
 button:active:not(:disabled) { filter: brightness(1.3) }
 svg { flex-shrink: 0; width: 21px; height: 21px; display: block }
-.imperium, #inspector[data-owner="imperium"] { --ink: var(--gold) }
-.chaos, #inspector[data-owner="chaos"] { --ink: #ff8874 }
 .neutral, #inspector[data-owner="neutral"] { --ink: #b0ccdb }
 .square { color: #c6d0dc; width: 44px; height: 44px }
 .brass {

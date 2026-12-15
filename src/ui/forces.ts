@@ -1,3 +1,4 @@
+import { playerOf, rivalOf } from '../data/addons/registry'
 import { factions, type Faction, type PlanetId } from '../data/sector'
 import { shipsAt, type Side } from '../sim/orbit'
 import type { GameState } from '../sim/state'
@@ -21,9 +22,9 @@ export function factionTag(faction: Faction) {
 // Portrait and status text must agree, even when ground and orbit differ.
 export function orbitStatus(state: GameState, id: PlanetId): Side | 'contested' | 'empty' {
   const own = shipsAt(state, id)
-  const enemy = shipsAt(state, id, 'chaos')
+  const enemy = shipsAt(state, id, rivalOf(state))
   if (own && enemy) return 'contested'
-  if (own || enemy) return own ? 'imperium' : 'chaos'
+  if (own || enemy) return own ? playerOf(state) : rivalOf(state)
   return 'empty'
 }
 

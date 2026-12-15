@@ -37,6 +37,7 @@ describe('Paket D · Fraktionspakete und Vespera', () => {
   it('registriert ein drittes Datenpaket und verweigert unvollständige oder mehrdeutige Einträge', () => {
     const extra = { ...chaos, id: 'pack-probe', identity: { ...chaos.identity, short: 'Probe', color: '#b5db78' },
       emblem: 'M1 1L12 23L23 1Z', units: { ...chaos.units, ship: { ...chaos.units.ship, cost: 31 } } } as const
+    expect(() => register([])).toThrow()
     const db = register([imperium, chaos, extra])
     expect(db['pack-probe'].units.ship.cost).toBe(31)
     expect(db.chaos.units.ship.cost).toBe(30)

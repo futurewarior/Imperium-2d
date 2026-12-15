@@ -1,3 +1,4 @@
+import { playerOf } from '../data/addons/registry'
 import { productFor, productIds, products, starting, type ProductId } from '../data/production'
 import { classNames, theatreOf, unitStats } from '../data/classes'
 import { quantity } from '../sim/formations'
@@ -57,12 +58,12 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
     const site = state.production[state.selected]
     // Product illustrations indicate what can be ordered, independent of inventory.
     const owner = state.owners[state.selected]
-    const side = owner === 'chaos' ? owner : 'imperium'
+    const side = owner === 'neutral' ? playerOf(state) : owner
     const design = productFor(side, id)
-    const duration = owner === 'imperium' ? buildTicks(state, side, id) : design.ticks
+    const duration = owner === playerOf(state) ? buildTicks(state, side, id) : design.ticks
     price.classList.toggle('accelerated', duration < design.ticks)
     price.replaceChildren(icon('requisition'), design.cost + ' Req.', icon('timer'), duration + ' Ticks')
-    if (owner !== drawnOwner) {
+    if (owner !== drawnOwner || picture.dataset.army !== side) {
       if (!building) {
         const stats = unitStats(side, id)
         role.textContent = stats.power + ' Pkt. · kontert ' + classNames[stats.strong]
@@ -71,6 +72,7 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
       } else if (id === 'garrison') {
         picture.replaceChildren(owner === 'neutral' ? icon(id) : groundIcon(owner, id))
       }
+      picture.dataset.army = side
       drawnOwner = owner
     }
     const blocker = orderBlocker(state, state.selected, id)
@@ -102,10 +104,10 @@ function showGround(state: GameState) {
 
 function showQueue(site: Site, state: GameState) {
   const [job, ...waiting] = site.queue
-  byId('work').hidden = !job || state.owners[state.selected] !== 'imperium'
-  if (!job || state.owners[state.selected] !== 'imperium') return
+  byId('work').hidden = !job || state.owners[state.selected] !== playerOf(state)
+  if (!job || state.owners[state.selected] !== playerOf(state)) return
   const product = products[job.product]
-  const duration = buildTicks(state, 'imperium', job.product, job.id)
+  const duration = buildTicks(state, playerOf(state), job.product, job.id)
   byId('active-job').textContent = product.name
   byId('work-status').textContent = outcome(state) ? 'Kampagne beendet' : state.paused ? 'Wartet auf Fortsetzen' : 'In Arbeit'
   byId('work-ticks').textContent = job.elapsedTicks + '/' + duration
@@ -114,7 +116,7 @@ function showQueue(site: Site, state: GameState) {
   bar.value = job.elapsedTicks
   bar.setAttribute('aria-valuetext', job.elapsedTicks + ' von ' + duration + ' Ticks')
   byId('waiting').textContent = waiting.length
-    ? 'Danach · ' + waiting.map(entry => products[entry.product].name + ' (' + buildTicks(state, 'imperium', entry.product, entry.id) + ' T.)').join(' → ')
+    ? 'Danach · ' + waiting.map(entry => products[entry.product].name + ' (' + buildTicks(state, playerOf(state), entry.product, entry.id) + ' T.)').join(' → ')
     : ''
 }
 
@@ -130,7 +132,7 @@ export function productionPanel(order: (id: ProductId) => void) {
 
   function reportOrders(state: GameState, previous: GameState) {
     for (const id of planetIds) {
-      if (state.owners[id] !== 'imperium' || state.owners[id] !== previous.owners[id]) continue
+      if (state.owners[id] !== playerOf(state) || state.owners[id] !== previous.owners[id]) continue
       const before = previous.production[id].queue
       const after = state.production[id].queue
       const finished = before.length - after.length
@@ -156,7 +158,7 @@ export function productionPanel(order: (id: ProductId) => void) {
       showQueue(site, state)
       const job = site.queue[0]
       byId('fold-action').textContent = job && !control
-        ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + buildTicks(state, 'imperium', job.product, job.id)
+        ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + buildTicks(state, playerOf(state), job.product, job.id)
         : control ? 'Details' : 'Ausbau'
     }
 

@@ -1,3 +1,4 @@
+import { packs } from '../data/addons/registry'
 import { fleets } from '../assets/sprites/fleets'
 import { factions } from '../data/sector'
 import type { Ranks } from '../sim/formations'
@@ -36,8 +37,8 @@ function shipSprite(side: Side, underway: boolean): HTMLCanvasElement {
     ctx.scale(3, 3)
     ctx.translate(40, 20)
     const jet = ctx.createLinearGradient(-38, 0, -12, 0)
-    jet.addColorStop(0, fleets[side].engine + '00')
-    jet.addColorStop(.7, fleets[side].engine)
+    jet.addColorStop(0, fleets[packs[side].art].engine + '00')
+    jet.addColorStop(.7, fleets[packs[side].art].engine)
     jet.addColorStop(1, '#fff')
     ctx.fillStyle = jet
     for (const y of [-3, 3]) {

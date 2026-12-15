@@ -11,20 +11,15 @@
 <body inert>
   <header class="command">
     <div class="brand">
-      <svg class="crest" viewBox="0 0 84 54" fill="currentColor" aria-hidden="true">
-        <defs>
-          <path id="wing" d="M1 7 30 12 35 20 9 14ZM8 17 33 23 34 27 15 24ZM15 27 33 30 32 34 23 33ZM24 36 33 37 37 34 38 38 31 43Z"/>
-        </defs>
-        <use href="#wing"/><use href="#wing" transform="translate(84 0) scale(-1 1)"/>
-        <path d="M42 0 45 12 52 8 49 17 42 13 35 17 32 8 39 12ZM42 15 51 24 42 47 33 24ZM42 20 37 25 42 37 47 25ZM37 41 42 50 47 41 54 45 47 45 42 54 37 45 30 45Z" fill-rule="evenodd"/>
-      </svg>
+      <span id="commander-mark"></span>
+      <button id="faction-open" type="button" aria-haspopup="dialog" aria-controls="dialog" title="Fraktion wählen"></button>
       <div><h1>Imperium <span>2D</span></h1><div id="version"></div></div>
     </div>
     <div class="mission">
-      <button id="focus-target" type="button" aria-pressed="false" title="Varkos auf der Karte hervorheben" aria-describedby="focus-help">
+      <button id="focus-target" type="button" aria-pressed="false" aria-describedby="focus-help">
         <span data-icon="target"></span>
-        <span><span class="kicker">Missionsziel</span>
-          <span class="mission-copy"><span id="home-goal">Halte</span> <b>Asterion</b><i>◆</i><span id="target-goal">Erobere</span> <b>Varkos</b></span>
+        <span><span class="kicker" id="mission-side"></span>
+          <span class="mission-copy"><span id="home-goal">Halte</span> <b id="home-name"></b><i>◆</i><span id="target-goal">Erobere</span> <b id="target-name"></b></span>
         </span>
       </button>
       <button type="button" id="log-open" aria-label="Meldungen öffnen" aria-haspopup="dialog" title="Meldungen">
@@ -66,8 +61,8 @@
         <h2>Vespera</h2>
       </div>
       <div class="legend" aria-label="Legende">
-        <span class="imperium"><i data-icon="imperium"></i>Imperium</span>
-        <span class="chaos"><i data-icon="chaos"></i>Chaos</span>
+        <span id="legend-own"></span>
+        <span id="legend-enemy"></span>
         <span class="neutral"><i data-icon="neutral"></i>Neutral</span>
         <span class="warp"><i></i>Warp-Route</span>
       </div>
@@ -354,8 +349,8 @@
       </header>
       <div id="theatre">
         <div id="standards">
-          <div class="imperium"><strong><i data-icon="imperium"></i>Imperium</strong><span id="own-hp"></span></div>
-          <div class="chaos"><strong><i data-icon="chaos"></i>Chaos</strong><span id="enemy-hp"></span></div>
+          <div id="own-standard"><strong></strong><span id="own-hp"></span></div>
+          <div id="enemy-standard"><strong></strong><span id="enemy-hp"></span></div>
         </div>
         <div id="field">
           <canvas id="arena-art" aria-hidden="true"></canvas>
@@ -365,8 +360,8 @@
       <div id="console">
         <div id="arena-message" role="status"></div>
         <div id="forecasts" aria-live="polite">
-          <div class="imperium" id="own-strike"></div>
-          <div class="chaos" id="enemy-strike"></div>
+          <div id="own-strike"></div>
+          <div id="enemy-strike"></div>
         </div>
         <div id="reserve">
           <div id="reserve-note"></div>
@@ -400,7 +395,7 @@
         <p id="battle-text" aria-live="polite"></p>
         <p id="report-landing" hidden></p>
         <button type="button" id="report-support" aria-haspopup="dialog" hidden>
-          <i data-icon="imperium"></i>
+          <i id="support-crest"></i>
           <span><span id="report-source"></span><strong>Bericht schließen &amp; prüfen</strong></span>
           <i data-icon="right"></i>
         </button>
@@ -434,7 +429,7 @@
       <p id="arena-export-status" role="status"></p>
       <p>Wähle links eine eigene Klasse und rechts ihr Ziel. Die Pfeile zeigen beide Angriffe. Erst „Runde spielen“ führt sie gleichzeitig aus. Die Kampagne bleibt pausiert.</p>
       <p><b>Salve</b> nutzt die Stärke jeder Einheit der gewählten Klasse. Ein Konter bringt drei Punkte pro passendem Paar. Ein Treffer senkt die Lebenspunkte (LP) der Zielgruppe.</p>
-      <p><b>Eine Reserve pro Seite und Gefecht.</b> Impuls gibt jeder feuernden Einheit zwei zusätzliche Punkte. Schutz fängt die gesamte gegnerische Salve ab. Die Chaos-Absicht steht vor deiner Wahl fest.</p>
+      <p><b>Eine Reserve pro Seite und Gefecht.</b> Impuls gibt jeder feuernden Einheit zwei zusätzliche Punkte. Schutz fängt die gesamte gegnerische Salve ab. Die KI legt ihre Aktion unabhängig von deiner Wahl fest.</p>
       <p><b>Nach acht Runden</b> gewinnt die Seite mit mehr LP. Bei Gleichstand gewinnt der Angriff im Orbit und die Verteidigung am Boden. Mindestens eine Einheit des Siegers überlebt. Nach dem Gefecht erholen sich die Überlebenden.</p>
       <p>Vor der ersten Runde kannst du zur Übersicht zurück. Danach spielt „Rest auto“ mit den bisherigen Verlusten weiter. Gespeichert werden die bestätigten Runden.</p>
     </div>
@@ -452,12 +447,13 @@
   <dialog id="dialog" aria-labelledby="menu-title">
     <div class="panel-top">
       <h2 id="menu-title">Spielmenü</h2>
+      <span id="menu-faction"></span>
       <button class="square" type="button" data-icon="close" id="close" aria-label="Menü schließen"></button>
     </div>
     <section class="save-panel" aria-labelledby="save-heading">
       <div class="save-heading">
         <h3 id="save-heading" class="kicker"><i data-icon="save"></i>Spielstand</h3>
-        <button id="new-game" type="button">Neue Partie</button>
+        <button id="new-game" type="button">Neue Partie · Fraktion</button>
       </div>
       <p id="save-hint"></p>
       <div class="save-actions">
@@ -468,6 +464,10 @@
       <p id="file-result" role="status" aria-live="polite"></p>
       <section id="save-review" aria-labelledby="review-title" hidden>
         <h3 id="review-title" tabindex="-1"></h3>
+        <div id="recruit" hidden>
+          <div id="faction-choices" role="group" aria-label="Fraktion wählen"></div>
+          <div id="briefing" aria-live="polite"></div>
+        </div>
         <p id="review-summary"></p>
         <p id="review-warning"></p>
         <div class="save-actions">
@@ -487,8 +487,8 @@
     </details>
     <div class="guide">
       <h3 class="kicker">Kampagnenziel</h3>
-      <p>Halte Asterion und erobere Varkos durch eine Landung. Fällt Asterion, ist die Kampagne verloren. Beide Hauptwelten tragen eine Krone.</p>
-      <p id="focus-help">Tippe auf das Missionsziel, um Varkos hervorzuheben. Erneutes Tippen zeigt wieder den ganzen Sektor. Das Listensymbol öffnet die letzten Meldungen.</p>
+      <p id="campaign-help"></p>
+      <p id="focus-help">Tippe auf das Missionsziel, um die feindliche Hauptwelt hervorzuheben. Erneutes Tippen zeigt wieder den ganzen Sektor. Das Listensymbol öffnet die letzten Meldungen.</p>
       <h3 class="kicker">Sternenkarte</h3>
       <p>Wähle einen Planeten auf der Karte oder in der Liste der Warp-Routen. Die Auswahl zeigt nur Informationen an.</p>
       <p>Ziehe die Karte zum Verschieben. Zoome mit zwei Fingern, dem Mausrad oder den Tasten + und −.</p>

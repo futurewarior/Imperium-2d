@@ -1,9 +1,9 @@
 import { capitalOf, packs, playerOf } from '../data/addons/registry'
-import { charterCost, choices, minBuildTicks, type Choice, type Province } from '../data/charters'
+import { charterCost, choices, minBuildTicks, type Choice } from '../data/charters'
 import type { Army } from '../data/classes'
 import { DAILY_INCOME } from '../data/economy'
 import { productFor, type ProductId } from '../data/production'
-import { planetIds, target, type PlanetId } from '../data/sector'
+import { planetIds, type PlanetId } from '../data/sector'
 import { outcome, record } from './campaign'
 import { TICKS_PER_DAY } from './clock'
 import type { Result } from './commands'
@@ -17,8 +17,6 @@ export interface Charter {
 }
 
 export type CharterCommand = Omit<Charter, 'tick'> & { type: 'charter' }
-
-export const provinces = planetIds.filter((p): p is Province => p !== target)
 
 export function siteRule(state: GameState, planet: PlanetId) {
   return packs[playerOf(state)].sites[planet]

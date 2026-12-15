@@ -1,3 +1,4 @@
+import { activeArmies, playerOf, rivalOf, seatOf } from '../data/addons/registry'
 import { bonus, classes, classNames, unitStats, type Army, type Theatre } from '../data/classes'
 import { worlds, type Faction } from '../data/sector'
 import { compare, group, join, matchup, quantity, type Formation } from '../sim/formations'
@@ -36,17 +37,17 @@ function snapshot(state: GameState, mode: Mode, kind: Theatre): Contest {
   const transfer = mode === 'route' && plan?.to ? plan : null
   const to = transfer?.to ?? state.selected
   const fleet = join(fleetAt(state, to), transfer ? planFleet(transfer) : group(0))
-  const enemy = fleetAt(state, to, 'chaos')
+  const enemy = fleetAt(state, to, rivalOf(state))
   if (kind === 'orbit') {
-    return { kind, attacker: 'imperium', defender: enemy.total || state.owners[to] === 'chaos' ? 'chaos' : 'neutral',
+    return { kind, attacker: playerOf(state), defender: enemy.total || state.owners[to] === rivalOf(state) ? rivalOf(state) : 'neutral',
       attack: fleet, defense: enemy }
   }
   const attack = join(aboardAt(state, to), transfer ? embarked(state, transfer) : group(0))
   const defender = state.owners[to]
   const notice = !compare('orbit', fleet, enemy).won ? 'Landung blockiert · Orbit unterlegen'
-    : defender === 'imperium' ? 'Eigene Welt · ' + troops(groundAt(state, to).total + attack.total) + ' nach Ankunft'
+    : defender === playerOf(state) ? 'Eigene Welt · ' + troops(groundAt(state, to).total + attack.total) + ' nach Ankunft'
     : !attack.total ? 'Keine Truppen an Bord' : undefined
-  return { kind, attacker: 'imperium', defender, attack, defense: groundAt(state, to), notice }
+  return { kind, attacker: playerOf(state), defender, attack, defense: groundAt(state, to), notice }
 }
 
 function label(tag: 'span' | 'small' | 'strong' | 'p', text: string) {
@@ -142,15 +143,15 @@ export function comparisonPanel() {
     byId('compare-tabs').hidden = mode !== 'route'
     for (const id of ['orbit', 'ground']) byId('compare-' + id).setAttribute('aria-pressed', String(kind === id))
     const rule = kind === 'orbit' ? 'Im Orbit gewinnt bei Gleichstand der Angriff.' : 'Am Boden hält bei Gleichstand die Verteidigung.'
-    const match = report && mode === 'battle' && current.battle?.orders ? replay(current.battle) : null
+    const match = report && mode === 'battle' && current.battle?.orders ? replay(current.battle, playerOf(current)) : null
     byId('round-record').hidden = !match
     if (match?.verdict) {
       const { winner, remaining } = match.verdict
       byId('compare-title').textContent = worlds[target].name + ' · Verlauf'
       showRecord(match)
       if (match.verdict.reason === 'tie') byId('compare-score').append(label('p', rule))
-      const columns = (['imperium', 'chaos'] as const).map(side => {
-        const force = formation(match.initial[side])
+      const columns = activeArmies(current).map(side => {
+        const force = formation(match.initial[seatOf(side)])
         return units(kind, side, force, matchup(kind, force, group(0)), winner === side ? remaining : group(0))
       })
       byId('compare-units').replaceChildren(...columns)

@@ -1,3 +1,4 @@
+import { playerOf, rivalOf } from '../data/addons/registry'
 import { neighbours, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { drawOrbitShip } from '../render/ship'
@@ -76,7 +77,7 @@ function showForces(state: GameState, to: PlanetId) {
   const forces = byId('opposition')
   forces.classList.toggle('hostile', !!(ship || troop))
   if (ship || troop) {
-    forces.replaceChildren(icon('chaos'), ships(ship) + ' · ' + troops(troop))
+    forces.replaceChildren(icon(rivalOf(state)), ships(ship) + ' · ' + troops(troop))
   } else {
     forces.textContent = 'Keine bekannt'
   }
@@ -107,7 +108,7 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
         if (!ctx) throw new Error('Die Flottenvorschau benötigt Canvas 2D.')
         ctx.clearRect(0, 0, vessel.width, vessel.height)
         const fleet = plan.manifest?.fleet
-        drawOrbitShip(ctx, 'imperium', vessel.width / 2, vessel.height / 2, fleet?.heavy || fleet?.medium ? 186 : vessel.width, false, fleet)
+        drawOrbitShip(ctx, playerOf(state), vessel.width / 2, vessel.height / 2, fleet?.heavy || fleet?.medium ? 186 : vessel.width, false, fleet)
       }
     }
     if (plan?.to && (plan !== previous?.plan || state.production !== previous.production || state.cargo !== previous.cargo
@@ -116,7 +117,7 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       showForces(state, plan.to)
     }
     if (plan?.to && (plan !== previous?.plan || state.production[plan.from].units.troop !== previous.production[plan.from].units.troop
-      || state.cargo.imperium !== previous.cargo.imperium)) {
+      || state.cargo !== previous.cargo)) {
       showCargo(state, issue)
     }
     if (plan?.to && (routeChanged || speed !== previous.speed)) {

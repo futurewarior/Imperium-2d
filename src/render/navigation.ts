@@ -1,3 +1,4 @@
+import { byArmy, packs } from '../data/addons/registry'
 import type { Spot } from './chart'
 import type { Side } from '../sim/movement'
 import { factions } from '../data/sector'
@@ -5,7 +6,7 @@ import { emblems } from './marks'
 
 type Context = CanvasRenderingContext2D
 const aqua = '#71edeb'
-const badges = { imperium: new Path2D(emblems.imperium), chaos: new Path2D(emblems.chaos) }
+const badges = byArmy(id => new Path2D(emblems[id]))
 
 // Route endpoints stay outside both worlds, even after zooming or rotating the phone.
 export function lane(a: Spot, b: Spot, inset: number) {
@@ -90,7 +91,7 @@ export function paintStation(ctx: Context, spot: Spot, ships: number, side: Side
   if (spot.small) ctx.scale(.8, .8)
   ctx.font = 'bold 12px Arial, sans-serif'
   const w = 26 + ctx.measureText(String(ships)).width
-  ctx.fillStyle = side === 'chaos' ? '#270f18' : '#151920'
+  ctx.fillStyle = packs[side].art === 'chaos' ? '#270f18' : '#151920'
   ctx.strokeStyle = factions[side].color
   ctx.lineWidth = 1.25
   ctx.beginPath()

@@ -1,3 +1,4 @@
+import { activeArmies, opposing, packs, seatOf } from '../data/addons/registry'
 import { rankOf, type Army, type ClassId, type Theatre } from '../data/classes'
 import type { PlanetId } from '../data/sector'
 import type { Board, Round } from '../sim/rounds'
@@ -8,6 +9,7 @@ import { drawSalvo } from './volleyArt'
 
 export interface Position {
   side: Army
+  own: boolean
   squad: Squad
   x: number
   y: number
@@ -17,17 +19,18 @@ export interface Position {
 
 export function positions(board: Board, width: number, height: number) {
   const result: Position[] = []
-  for (const side of ['imperium', 'chaos'] as const) {
+  for (const side of activeArmies(board)) {
     // A fallen squad keeps its slot. Touch targets do not jump between rounds.
-    const squads = board[side].squads.filter(s => s.maximum)
+    const squads = board[seatOf(side)].squads.filter(s => s.maximum)
     const lane = height / squads.length
     const h = Math.max(44, Math.min(height * .76, lane - 4))
     const w = Math.min(210, width * .425)
     for (const [index, squad] of squads.entries()) {
       const centre = index === 1 && squads.length === 3
       const inset = width * (centre ? .265 : .235)
-      const x = side === 'imperium' ? inset : width - inset
-      result.push({ side, squad, x, y: (index + .5) * lane - 10, w, h })
+      const own = side === board.player
+      const x = own ? inset : width - inset
+      result.push({ side, squad, own, x, y: (index + .5) * lane - 10, w, h })
     }
   }
   return result
@@ -35,12 +38,12 @@ export function positions(board: Board, width: number, height: number) {
 
 function drawSquad(ctx: CanvasRenderingContext2D, pos: Position, kind: Theatre, selected: boolean, t: number | null) {
   const { side, squad, x, y, w, h } = pos
-  const forward = side === 'imperium' ? 1 : -1
+  const forward = pos.own ? 1 : -1
   const images = sprites[side]
   const id = squad.id === 'troop' ? 'infantry' : squad.id === 'ship' ? 'frigate' : squad.id
   const img = images[id]
   const space = kind === 'orbit'
-  const color = side === 'imperium' ? '#ffd78c' : '#ff7664'
+  const color = packs[side].identity.color
   const rank = rankOf[squad.id]
   const ratio = img.naturalWidth / img.naturalHeight
   const height = Math.min(h - 18, (w - 8) / ratio) * (.8 + .1 * rank)
@@ -61,7 +64,7 @@ function drawSquad(ctx: CanvasRenderingContext2D, pos: Position, kind: Theatre, 
   if (space) {
     const jet = ctx.createLinearGradient(-width * .71, 0, -width * .22, 0)
     jet.addColorStop(0, color + '00')
-    jet.addColorStop(1, side === 'imperium' ? '#abefff' : '#ff876c')
+    jet.addColorStop(1, color)
     ctx.fillStyle = jet
     ctx.beginPath()
     ctx.ellipse(-width * .45, 0, width * .26, height * .062, 0, 0, Math.PI * 2)
@@ -109,17 +112,17 @@ export function arenaPainter(canvas: HTMLCanvasElement) {
     ctx.drawImage(cache.sky, 0, 0, width, height)
     const find = (side: Army, id: ClassId) => slots.find(s => s.side === side && s.squad.id === id)!
     function paths() {
-      for (const side of ['imperium', 'chaos'] as const) {
-        const hit = round[side]
-        const other = side === 'imperium' ? 'chaos' : 'imperium'
+      for (const side of activeArmies(round.after)) {
+        const hit = round[seatOf(side)]
+        const other = opposing(round.after, side)
         drawSalvo(ctx, side, hit, find(side, hit.order.source), find(other, hit.order.target), phase)
       }
     }
     if (phase === null) paths()
     for (const slot of slots) {
-      const mine = slot.side === 'imperium'
-      const selected = (mine ? round.imperium.order.source : round.imperium.order.target) === slot.squad.id
-      drawSquad(ctx, slot, kind, selected, slot.squad.id === round[slot.side].order.source ? phase : null)
+      const order = round[seatOf(round.after.player)].order
+      const selected = (slot.own ? order.source : order.target) === slot.squad.id
+      drawSquad(ctx, slot, kind, selected, slot.squad.id === round[seatOf(slot.side)].order.source ? phase : null)
     }
     if (phase !== null) paths()
   }

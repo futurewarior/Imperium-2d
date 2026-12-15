@@ -1,4 +1,6 @@
-import { factions, home, neighbours, planetIds, target, worlds, type Faction, type PlanetId } from '../data/sector'
+import { capitalOf, objectiveOf, playerOf } from '../data/addons/registry'
+import { installColors, showAllegiance } from './factions'
+import { factions, neighbours, planetIds, worlds, type Faction, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
 import type { ProductId } from '../data/production'
@@ -39,6 +41,7 @@ interface Controls {
 }
 
 export function hud(initial: GameState, controls: Controls) {
+  installColors()
   mountIcons()
   const production = productionPanel(controls.order)
   const archive = archivePanel(initial, controls.pause, controls.charter)
@@ -92,6 +95,7 @@ export function hud(initial: GameState, controls: Controls) {
   zoomIn.onclick = () => controls.zoomBy(1.2)
   zoomOut.onclick = () => controls.zoomBy(1 / 1.2)
   fold.onclick = () => expand(!panel.classList.contains('open'))
+  byId('faction-open').onclick = controls.restart
   byId('menu').onclick = () => {
     dialog.showModal()
     dialog.scrollTop = 0
@@ -150,7 +154,7 @@ export function hud(initial: GameState, controls: Controls) {
   progress.replaceChildren(...segments)
   progress.setAttribute('aria-valuemax', String(TICKS_PER_DAY))
   const daySeconds = TICKS_PER_DAY * TICK_MS / 1000
-  byId('economy-help').textContent = 'Solange du Asterion hältst, erhältst du alle ' + TICKS_PER_DAY + ' Ticks ' + DAILY_INCOME
+  byId('economy-help').textContent = 'Solange du deine Hauptwelt hältst, erhältst du alle ' + TICKS_PER_DAY + ' Ticks ' + DAILY_INCOME
     + ' Requisition zuzüglich Zehnt. Ein Spieltag dauert bei 1× ' + daySeconds + ' Sekunden, bei 2× ' + daySeconds / 2
     + ' Sekunden. Während der Pause stehen Zeit und Einkommen still. Du kannst weiterhin Befehle geben.'
 
@@ -191,10 +195,12 @@ export function hud(initial: GameState, controls: Controls) {
   }
 
   function refresh(state: GameState, previous?: GameState, inspect = false) {
+    if (!previous || state.player !== previous.player) showAllegiance(state)
     if (state.owners !== previous?.owners) {
+      const home = capitalOf(state), target = objectiveOf(state)
       const end = outcome(state)
-      byId('home-goal').textContent = state.owners[home] !== 'imperium' ? 'Verloren' : end ? 'Gehalten' : 'Halte'
-      byId('target-goal').textContent = state.owners[target] === 'imperium' ? 'Erobert' : end ? 'Feind' : 'Erobere'
+      byId('home-goal').textContent = state.owners[home] !== playerOf(state) ? 'Verloren' : end ? 'Gehalten' : 'Halte'
+      byId('target-goal').textContent = state.owners[target] === playerOf(state) ? 'Erobert' : end ? 'Feind' : 'Erobere'
     }
     if (inspect || state.selected !== previous?.selected || state.owners !== previous.owners) showPlanet(state)
     const orbit = orbitStatus(state, state.selected)

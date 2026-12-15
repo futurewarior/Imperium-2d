@@ -23,10 +23,10 @@ import './ui/classes.css'
 import './ui/comparison.css'
 import './ui/arena.css'
 import './ui/archive.css'
-import { mountArsenal } from './ui/arsenal'
+import './ui/factions.css'
+import { playerOf } from './data/addons/registry'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
-mountArsenal()
 const storage = autosave(initialState(build))
 let state = storage.initial
 // Navigation only. A restored plan is always a normal, editable transfer.
@@ -143,6 +143,10 @@ function restore(next: GameState, restart: boolean) {
 }
 
 const saves = savePanel(build, () => {
+  // Keep the campaign still during faction selection. A contact at this instant wins.
+  if (!state.paused) update({ type: 'pause', paused: true })
+  return state.battle ? null : playerOf(state)
+}, () => {
   // Export at the instant of the tap, including fractions between timer callbacks.
   update()
   return state

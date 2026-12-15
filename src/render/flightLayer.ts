@@ -1,3 +1,4 @@
+import { byArmy, rivalOf } from '../data/addons/registry'
 import { factions, worlds, type PlanetId } from '../data/sector'
 import { travelSeconds } from '../sim/clock'
 import type { Flight } from '../sim/movement'
@@ -9,7 +10,7 @@ import { drawShip } from './ship'
 
 type Context = CanvasRenderingContext2D
 interface Point { x: number; y: number }
-const seals = { imperium: new Path2D(emblems.imperium), chaos: new Path2D(emblems.chaos) }
+const seals = byArmy(id => new Path2D(emblems[id]))
 
 function drawTime(ctx: Context, flight: Flight, speed: GameState['speed'], point: Point, spots: Spot[], ships: Point[], labels: Point[]) {
   // Choose a clear space near the ship, away from planet names and other countdowns.
@@ -118,7 +119,7 @@ export function flightLayer(canvas: HTMLCanvasElement, initial: GameState, selec
       for (const flight of state.flights) {
         const { button } = targets.get(flight.id) ?? track(flight)
         button.disabled = !!state.plan
-        button.setAttribute('aria-label', (flight.faction === 'chaos' ? 'Chaos-Flotte nach ' : 'Flotte nach ') + worlds[flight.to].name
+        button.setAttribute('aria-label', (flight.faction === rivalOf(state) ? factions[flight.faction].short + '-Flotte nach ' : 'Flotte nach ') + worlds[flight.to].name
           + ' · ' + travelSeconds(flight.remainingMs, state.speed) + ' s')
       }
       paint()

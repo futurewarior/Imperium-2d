@@ -1,3 +1,4 @@
+import type { Seat } from '../../data/atlas'
 import imperium_ship from './imperium-frigate.webp?inline'
 import imperium_cruiser from './imperium-cruiser.webp?inline'
 import imperium_battleship from './imperium-battleship.webp?inline'
@@ -10,7 +11,7 @@ import chaos_battleship from './chaos-battleship.webp?inline'
 import chaos_troop from './chaos-infantry.webp?inline'
 import chaos_elite from './chaos-elite.webp?inline'
 import chaos_walker from './chaos-walker.webp?inline'
-import type { Army, ClassId } from '../../data/classes'
+import type { ClassId } from '../../data/classes'
 
 export const classArt = {
   imperium: {
@@ -29,4 +30,4 @@ export const classArt = {
     elite: chaos_elite,
     walker: chaos_walker,
   },
-} as const satisfies Record<Army, Record<ClassId, string>>
+} as const satisfies Record<Seat, Record<ClassId, string>>

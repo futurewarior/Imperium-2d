@@ -1,3 +1,5 @@
+import { activeArmies, packs, playerOf } from '../data/addons/registry'
+import type { GameState } from '../sim/state'
 import { classArt } from '../assets/sprites/classes'
 import { bonus, classIds, classNames, unitStats, type Army, type ClassId } from '../data/classes'
 import { byId } from './dom'
@@ -7,7 +9,7 @@ export function unitArt(side: Army, id: ClassId) {
   const image = new Image()
   image.alt = ''
   image.className = 'unit-art'
-  image.setAttribute('src', classArt[side][id])
+  image.setAttribute('src', classArt[packs[side].art][id])
   return image
 }
 
@@ -31,7 +33,7 @@ function design(side: Army, id: ClassId) {
   return card
 }
 
-export function mountArsenal() {
+export function mountArsenal(state: GameState) {
   const list = byId('class-cards')
   const tabs = byId('class-sides')
   const select = (side: Army) => {
@@ -40,7 +42,8 @@ export function mountArsenal() {
     }
     list.replaceChildren(...classIds.map(id => design(side, id)))
   }
-  for (const side of ['imperium', 'chaos'] as const) {
+  tabs.replaceChildren()
+  for (const side of activeArmies(state)) {
     const button = document.createElement('button')
     button.type = 'button'
     button.dataset.army = side
@@ -48,5 +51,5 @@ export function mountArsenal() {
     button.onclick = () => select(side)
     tabs.append(button)
   }
-  select('imperium')
+  select(playerOf(state))
 }

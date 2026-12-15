@@ -1,3 +1,4 @@
+import { rivalOf } from '../data/addons/registry'
 import { factions, worlds, type PlanetId } from '../data/sector'
 import type { Flight } from '../sim/movement'
 import type { GameState } from '../sim/state'
@@ -58,7 +59,7 @@ export function journeyList(inspect: (id: PlanetId) => void, notice: (message: s
       list.replaceChildren(...rows.map(entry => entry.row))
       const arrivals = previous?.flights.filter(old => !flights.some(current => current.id === old.id))
       if (arrivals?.length && !state.battle) {
-        notice(arrivals.map(f => (f.faction === 'chaos' ? 'Chaos · ' : '') + ships(f.ships)
+        notice(arrivals.map(f => (f.faction === rivalOf(state) ? factions[f.faction].short + ' · ' : '') + ships(f.ships)
           + ' im Orbit von ' + worlds[f.to].name).join(' · '))
       }
     }

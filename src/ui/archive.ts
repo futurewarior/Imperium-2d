@@ -1,3 +1,4 @@
+import { activeArmies, playerOf } from '../data/addons/registry'
 import { classIds, classNames, type ClassId } from '../data/classes'
 import { factions, planetIds, worlds, type Faction, type PlanetId } from '../data/sector'
 import { dailyIncome } from '../sim/charters'
@@ -10,13 +11,12 @@ import { el, link } from './folio'
 
 const groups = { sector: 'Sektor', worlds: 'Welten', factions: 'Fraktionen', classes: 'Einheiten' }
 type Section = keyof typeof groups
-const armies: readonly Faction[] = ['imperium', 'chaos', 'neutral']
 
 export function archivePanel(initial: GameState, pause: () => void, enact: Enact) {
   let state = initial
   let section: Section = 'sector'
   let world = state.selected
-  let faction: Faction = 'imperium'
+  let faction: Faction = playerOf(initial)
   let unit: ClassId = 'ship'
   const dialog = byId<HTMLDialogElement>('archive')
   const list = byId('archive-index')
@@ -71,7 +71,7 @@ export function archivePanel(initial: GameState, pause: () => void, enact: Enact
         body.replaceChildren(worldPage(state, world, enact, browse))
         break
       case 'factions':
-        index(armies, faction, id => '[' + factions[id].short[0] + '] ' + factions[id].short,
+        index<Faction>([...activeArmies(state), 'neutral'], faction, id => '[' + factions[id].short[0] + '] ' + factions[id].short,
           id => { faction = id; show('factions') }, factionTag)
         selector.style.color = factions[faction].color
         body.replaceChildren(factionPage(state, faction, browse))
@@ -106,6 +106,7 @@ export function archivePanel(initial: GameState, pause: () => void, enact: Enact
 
   return (next: GameState, previous?: GameState) => {
     state = next
+    if (!previous || previous.player !== state.player) faction = playerOf(state)
     if (!previous || previous.selected !== state.selected || state.owners !== previous.owners
       || state.charters !== previous.charters) {
       const label = worldRole(state, state.selected)

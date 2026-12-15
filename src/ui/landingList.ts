@@ -1,3 +1,4 @@
+import { playerOf } from '../data/addons/registry'
 import { worlds, type PlanetId } from '../data/sector'
 import type { GameState } from '../sim/state'
 import { landingBalance } from '../sim/support'
@@ -70,7 +71,7 @@ export function landingList(locate: (id: PlanetId) => void, review: (id: PlanetI
       const cargo = document.createElement('span')
       const inbound = document.createElement('b')
       inbound.className = 'inbound'
-      cargo.append(icon('imperium'), balance.aboard ? troops(balance.aboard) + ' an Bord' : 'Ohne Bodentrupps', inbound)
+      cargo.append(icon(playerOf(state)), balance.aboard ? troops(balance.aboard) + ' an Bord' : 'Ohne Bodentrupps', inbound)
       const detail = document.createElement('span')
       detail.className = 'assessment'
       detail.append(icon(balance.missing ? 'warning' : 'check'),

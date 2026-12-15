@@ -1,6 +1,6 @@
 import type { Choice } from '../data/charters'
 import { seals } from './marks'
-import { factions, target, worlds, type Faction, type PlanetId } from '../data/sector'
+import { factions, worlds, type Faction, type PlanetId } from '../data/sector'
 import type { Side } from '../sim/orbit'
 import { drawPlanet, drawSpace } from './celestial'
 import { paintLabel } from './labels'
@@ -119,7 +119,7 @@ function capitalMark(ctx: Context, radius: number, color: string, small: boolean
   ctx.restore()
 }
 
-export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: boolean, compact: boolean, tiny: boolean, highlighted: boolean): void {
+export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: boolean, compact: boolean, tiny: boolean, highlighted: boolean, goal: boolean): void {
   const { id, radius, x, y, small } = spot
   const world = worlds[id]
   const faction = factions[owner]
@@ -134,7 +134,7 @@ export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: b
     ctx.fillStyle = halo
     ctx.fillRect(-radius - 34, -radius - 34, 2 * radius + 68, 2 * radius + 68)
   }
-  orbit(ctx, radius, color, selected, id === target)
+  orbit(ctx, radius, color, selected, goal)
   drawPlanet(ctx, id, 0, 0, radius)
   if (highlighted) {
     ctx.save()

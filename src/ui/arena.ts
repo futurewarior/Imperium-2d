@@ -1,3 +1,4 @@
+import { defaultPlayer, packs, seatOf, type Army } from '../data/addons/registry'
 import { worlds } from '../data/sector'
 import type { Battle, BattleCommand } from '../sim/combat'
 import { canDirect, exchange, replay, roundLimit, type Board } from '../sim/rounds'
@@ -19,8 +20,9 @@ export function arenaPanel(issue: (command: BattleCommand) => void) {
     button.onclick = () => propose({ ...order, skill })
     return { button, skill }
   })
+  let player: Army = defaultPlayer
   const field = arenaField((side, id) => {
-    propose(side === 'imperium' ? { ...order, source: id } : { ...order, target: id })
+    propose(side === player ? { ...order, source: id } : { ...order, target: id })
   })
   let current: Battle | null = null
   let board: Board | null = null
@@ -33,15 +35,16 @@ export function arenaPanel(issue: (command: BattleCommand) => void) {
     if (!round) return
     order = choice
     for (const { button, skill } of buttons) {
-      button.disabled = skill !== 'salvo' && !board.imperium.reserve
+      button.disabled = skill !== 'salvo' && !board[seatOf(player)].reserve
       button.setAttribute('aria-pressed', String(skill === order.skill))
     }
-    byId('reserve-note').textContent = !board.imperium.reserve ? 'Reserve verbraucht · Salve frei'
+    byId('reserve-note').textContent = !board[seatOf(player)].reserve ? 'Reserve verbraucht · Salve frei'
       : order.skill === 'guard' ? 'Reserve · blockiert den Gegentreffer'
       : order.skill === 'boost' ? 'Reserve · +' + boostPower + ' je eigener Einheit'
       : '1 Reserve für Impuls oder Schutz'
-    strike(byId('own-strike'), 'imperium', round.imperium)
-    strike(byId('enemy-strike'), 'chaos', round.chaos)
+    strike(byId('own-strike'), player, round[seatOf(player)])
+    const enemy = packs[player].rival
+    strike(byId('enemy-strike'), enemy, round[seatOf(enemy)])
     field.show(current, board, round)
   }
 
@@ -58,20 +61,21 @@ export function arenaPanel(issue: (command: BattleCommand) => void) {
   }
 
   function start(battle: Battle) {
-    const match = replay(battle)
+    const match = replay(battle, player)
     if (!match || match.verdict) return
     board = match.board
+    const own = seatOf(player), foe = seatOf(packs[player].rival)
     const last = match.rounds.at(-1)
     showField(true)
     const title = byId('arena-title')
     title.textContent = worlds[battle.planet].name + (battle.kind === 'orbit' ? ' · Orbit' : ' · Boden')
     byId('arena-round').textContent = 'Runde ' + (match.rounds.length + 1) + '/' + roundLimit
-    byId('own-hp').textContent = strength(board.imperium) + ' LP'
-    byId('enemy-hp').textContent = strength(board.chaos) + ' LP'
+    byId('own-hp').textContent = strength(board[own]) + ' LP'
+    byId('enemy-hp').textContent = strength(board[foe]) + ' LP'
     secondary.textContent = last ? 'Rest auto' : 'Zurück'
-    message.textContent = last ? 'Zuletzt ' + last.imperium.damage + ' LP ausgeteilt · ' + last.chaos.damage + ' erlitten'
+    message.textContent = last ? 'Zuletzt ' + last[own].damage + ' LP ausgeteilt · ' + last[foe].damage + ' erlitten'
       : 'Links Einheit wählen · rechts Ziel'
-    propose(chooseShot('imperium', board.imperium, board.chaos, false))
+    propose(chooseShot(player, board[own], board[foe], false))
     title.focus({ preventScroll: true })
   }
 
@@ -138,7 +142,8 @@ export function arenaPanel(issue: (command: BattleCommand) => void) {
     }
   }
 
-  function refresh(battle: Battle | null) {
+  function refresh(battle: Battle | null, commander: Army) {
+    player = commander
     current = battle
     enter.hidden = !battle || !!battle.report || !canDirect(battle)
     byId('resolve-label').textContent = enter.hidden ? 'Gefecht auswerten' : 'Automatisch'
