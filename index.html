@@ -99,8 +99,9 @@
         <div>
           <strong id="landing-status"></strong>
           <span id="landing-reason"></span>
+          <span id="landing-odds" hidden></span>
         </div>
-        <button type="button" class="brass" id="land" aria-describedby="landing-reason">
+        <button type="button" class="brass" id="land" aria-describedby="landing-reason landing-odds">
           <span data-icon="land"></span>Landung starten
         </button>
       </div>
@@ -159,10 +160,10 @@
               <span id="cargo-reason"></span>
               <strong id="cargo-info"></strong>
             </div>
-            <p id="route-advice"></p>
+            <p id="route-advice" role="status" aria-atomic="true"></p>
             <div class="confirm-row">
               <button type="button" id="change-destination">Ziel ändern</button>
-              <button type="button" id="send-fleet" class="brass"><span data-icon="ship"></span>Flotte senden</button>
+              <button type="button" id="send-fleet" class="brass" aria-describedby="itinerary travel-time route-advice"><span data-icon="ship"></span>Flotte senden</button>
             </div>
           </div>
         </div>
@@ -184,6 +185,10 @@
             <h2 id="roster-title">Ankünfte</h2>
             <p id="flight-status"></p>
           </div>
+          <section id="landing-choices" aria-labelledby="landing-title" hidden>
+            <h3 id="landing-title">Landungen prüfen</h3>
+            <div id="landing-sites"></div>
+          </section>
         </section>
         <div class="portrait">
           <canvas width="840" height="420" id="portrait" aria-hidden="true"></canvas>
@@ -280,7 +285,10 @@
         <section id="defense" aria-label="Verteidigung"></section>
       </div>
       <p id="report-cargo-loss" hidden></p>
-      <p id="battle-text" aria-live="polite"></p>
+      <div class="battle-insight">
+        <p id="battle-text" aria-live="polite"></p>
+        <p id="report-landing" hidden></p>
+      </div>
       <dl class="control-summary">
         <div><dt>Orbit</dt><dd id="battle-orbit"></dd><dd id="report-aboard" hidden></dd></div>
         <div><dt>Boden</dt><dd id="battle-ground"></dd><dd id="report-stationed" hidden></dd></div>
@@ -291,7 +299,8 @@
       </dl>
     </div>
     <div class="battle-footer">
-      <button class="brass" type="button" id="resolve-battle"><i data-icon="battle"></i>Gefecht auswerten</button>
+      <button class="brass" type="button" id="resolve-battle" aria-describedby="battle-edge"><i data-icon="battle"></i>Gefecht auswerten</button>
+      <div id="battle-edge"><span class="kicker">Vorteil</span><strong id="favored-side"></strong></div>
       <p id="remain-paused" hidden><i data-icon="pause"></i>Die Partie bleibt nach dem Schließen pausiert.</p>
     </div>
   </dialog>

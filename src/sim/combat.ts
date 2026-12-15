@@ -91,9 +91,14 @@ function conquer(state: GameState, planet: PlanetId, side: Side, soldiers: numbe
   }
 }
 
+// The preview and the resolution share the tie rule. Only a landing requires superiority.
+export function requiredAttack(kind: Battle['kind'], defense: number): number {
+  return kind === 'ground' ? defense + 1 : defense
+}
+
 // The save validator can verify reports without applying combat a second time.
 export function battleOutcome({ kind, attack, defense, attacker, defender }: Battle): Omit<Report, 'cargoLost'> {
-  const won = attack > defense || (attack === defense && kind === 'orbit')
+  const won = attack >= requiredAttack(kind, defense)
   const survivors = Math.max(1, Math.abs(attack - defense))
   return {
     winner: won ? attacker : defender, survivors,

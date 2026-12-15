@@ -140,6 +140,43 @@ test('Autosave und JSON erhalten Bau, Fracht, Reise und den Bruchteil eines Tick
   })
 })
 
+test('Orbitbericht aus v1.9.0 bleibt in v3 erhalten und führt erst nach Schließen zur Landung', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  const legacy = await readFile('tests/fixtures/v1.9.0.json', 'utf8')
+  await openOffline(page, async () => {
+    await press('#menu')
+    await chooseFile(page, press, legacy)
+    await press('#confirm-load')
+    await page.reload()
+    await expect(page.locator('#report-landing.risk')).toContainText('1 Trupp fehlt')
+    await expect(page.locator('#resolve-battle')).toBeHidden()
+    await page.clock.fastForward(60000)
+    expect(JSON.parse((await stored(page))!)).toEqual(JSON.parse(legacy))
+    await press('#close-battle')
+    await page.clock.runFor(64)
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+    await expect(page.locator('#scale')).toHaveText('150 %')
+    await expect(page.locator('#summary-name')).toHaveText('Varkos')
+    await expect(page.locator('#landing-odds.risk')).toContainText('1 Trupp fehlt')
+    if (isMobile) await press('#fold')
+    await press('#roster')
+    const site = page.locator('[data-site=varkos]')
+    await expect(site.locator('.faction-tag.chaos')).toHaveText('Chaos')
+    await expect(site.locator('.assessment')).toContainText('1 Trupp fehlt')
+    if (isMobile) {
+      for (const [width, height] of [[320, 568], [568, 320]] as const) {
+        await page.setViewportSize({ width, height })
+        await expect(site).toBeInViewport({ ratio: 1 })
+      }
+    }
+    await checkLayout(page)
+    await press('[data-site=varkos]')
+    await expect(page.locator('#battle')).toBeHidden()
+    await expect(page.locator('#land')).toBeEnabled()
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+  })
+})
+
 test('Beschädigte, inkompatible und abgebrochene Importe lassen die laufende Partie intakt', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {

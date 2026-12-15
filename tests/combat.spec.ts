@@ -57,6 +57,10 @@ async function reachVarkos(page: Page, press: Press, isMobile: boolean, waypoint
     await page.clock.runFor(64)
   }
   await expect(page.locator('#send-fleet')).toBeInViewport({ ratio: 1 })
+  const outlook = page.locator('#route-advice')
+  await expect(outlook).toBeInViewport({ ratio: 1 })
+  await expect(outlook).toContainText('Orbit 1:1')
+  await expect(outlook).toContainText(count === 2 ? 'Boden 2:1 · Vorteil' : 'Boden 1:1 · 1 Trupp fehlt')
   await checkLayout(page)
   await press('#send-fleet')
   await press('#pause')
@@ -73,6 +77,7 @@ async function reachVarkos(page: Page, press: Press, isMobile: boolean, waypoint
 
 async function secureOrbit(page: Page, press: Press, count: 1 | 2) {
   await contact(page, 'orbit', 'Orbitgefecht über Varkos')
+  await expect(page.locator('#battle-edge .imperium')).toHaveText('Imperium')
   const balance = count === 2 ? '80' : '110'
   await expect(page.locator('#day')).toHaveText(count === 2 ? 'Tag 4' : 'Tag 2')
   await expect(page.locator('#ticks')).toHaveText(count === 2 ? '0/10' : '8/10')
@@ -83,6 +88,10 @@ async function secureOrbit(page: Page, press: Press, count: 1 | 2) {
   await press('#resolve-battle')
   await expect(page.locator('#battle-title')).toHaveText('Orbit gesichert')
   await expect(page.locator('#battle-phase')).toHaveText('Orbitbericht · Varkos')
+  await expect(page.locator('#battle-edge')).toBeHidden()
+  await expect(page.locator('#report-landing')).toHaveText(count === 2 ? 'Landung 2:1 · Vorteil' : 'Landung 1:1 · 1 Trupp fehlt')
+  await expect(page.locator('#remain-paused')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#close-battle')).toHaveText('Zur Karte')
   await expect(page.locator('#attack.victor strong')).toHaveText('1 Raumschiff')
   await expect(page.locator('#defense small')).toHaveText('1 von 1 verloren')
   await expect(page.locator('#report-aboard')).toHaveText(count === 2 ? '2 Trupps an Bord' : '1 Trupp an Bord')
@@ -105,12 +114,19 @@ async function secureOrbit(page: Page, press: Press, count: 1 | 2) {
   await expect(page.locator('#summary-owner')).toHaveText('Chaos')
   await expect(page.locator('#target-goal')).toHaveText('Erobere')
   await expect(page.locator('#land')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#landing-odds')).toHaveText(count === 2 ? '2:1 · Vorteil' : '1:1 · 1 Trupp fehlt')
   await checkLayout(page)
 }
 
 async function fightOnGround(page: Page, press: Press, isMobile: boolean, count: 1 | 2) {
+  const land = await page.locator('#land').boundingBox()
   await press('#land')
   await contact(page, 'ground', 'Landung auf Varkos')
+  const resolve = await page.locator('#resolve-battle').boundingBox()
+  if (!land || !resolve) throw new Error('Gefechtsaktionen fehlen')
+  // Repeating the tap at the landing position must not evaluate the battle.
+  expect(resolve.x + resolve.width <= land.x || resolve.y + resolve.height <= land.y).toBe(true)
+  await expect(page.locator('#battle-edge .faction-tag')).toHaveText(count === 2 ? 'Imperium' : 'Chaos')
   await expect(page.locator('#attack strong')).toHaveText(count === 2 ? '2 Bodentrupps' : '1 Bodentrupp')
   await expect(page.locator('#defense strong')).toHaveText('1 Bodentrupp')
   await expect(page.locator('#battle-ground')).toHaveText('Chaos')
@@ -180,6 +196,44 @@ test('Über Helion mit zwei Trupps erst den Orbit und dann Varkos erobern', asyn
 
 test('Nach gescheiterter Landung hält das Imperium nur den Orbit', async ({ page, isMobile }) => {
   await viaNeutral(page, isMobile, 'Nivis', 1)
+})
+
+test('Gleichzeitige Kontakte warten einzeln auf Auswertung und manuelles Weiter', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  await openOffline(page, async () => {
+    await press('#move')
+    await press('[data-planet=helion]')
+    await press('#load-troops')
+    await press('#send-fleet')
+    await press('.journey')
+    await press('#pause')
+    await page.clock.fastForward(88000)
+    await press('#move')
+    await press('[data-planet=varkos]')
+    await press('#send-fleet')
+    await page.clock.fastForward(12000)
+    await contact(page, 'orbit', 'Orbitgefecht über Asterion')
+    await press('#resolve-battle')
+    await expect(page.locator('#close-battle')).toHaveText('Weiter')
+    await expect(page.locator('#remain-paused')).toContainText('Nächster Kontakt bei Varkos')
+    await expect(page.locator('#report-landing')).toBeHidden()
+    await page.clock.fastForward(30000)
+    await expect(page.locator('#battle-phase')).toHaveText('Orbitbericht · Asterion')
+    await press('#close-battle')
+    await contact(page, 'orbit', 'Orbitgefecht über Varkos')
+    await expect(page.locator('#day')).toHaveText('Tag 11')
+    await press('#resolve-battle')
+    await expect(page.locator('#close-battle')).toHaveText('Zur Karte')
+    // Varkos sent its only troop to Asterion at tick 80.
+    await expect(page.locator('#report-stationed')).toHaveText('0 Trupps am Boden')
+    await expect(page.locator('#report-landing')).toHaveText('Boden unverteidigt')
+    await press('#close-battle')
+    await page.clock.fastForward(30000)
+    await expect(page.locator('#summary-name')).toHaveText('Varkos')
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+    await expect(page.locator('#day')).toHaveText('Tag 11')
+    await expect(page.locator('#battle')).toBeHidden()
+  })
 })
 
 test('Der Orbitbericht trennt Schiffs- und Transportverluste auch nach dem Laden', async ({ page, isMobile }) => {

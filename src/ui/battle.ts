@@ -9,6 +9,7 @@ import { byId } from './dom'
 import { factionTag, orbitTag, ships, troops } from './forces'
 import { icon } from './icons'
 import { reportDetails, transportLoss, type ReportDetails } from './report'
+import { favoredSide, landingAdvice, landingBalance } from './tactics'
 
 type Issue = (command: BattleCommand) => void
 
@@ -104,8 +105,15 @@ function summary(state: GameState, battle: Battle) {
   if (owner === report.winner) return (owner === 'imperium' ? 'Du hältst' : 'Das Chaos hält')
     + ' den Orbit und den Boden von ' + name + '.'
   if (owner === 'imperium') return 'Du kontrollierst ' + name + ' weiterhin am Boden.'
-  const next = cargoAt(state, planet) ? 'Du kannst jetzt die Landung starten.' : 'Zur Landung fehlen Truppen an Bord.'
-  return 'Das Chaos hält weiterhin den Boden von ' + name + '. ' + next
+  return 'Chaos hält den Boden von ' + name + '.'
+}
+
+function showLandingAdvice(element: HTMLElement, state: GameState, id: Battle['planet'], inReport = false) {
+  const balance = landingBalance(state, id)
+  element.classList.toggle('risk', balance.missing > 0)
+  const prefix = balance.aboard && balance.defenders && inReport ? 'Landung ' : ''
+  element.replaceChildren(icon(balance.missing ? 'warning' : 'check'), prefix + landingAdvice(balance))
+  return balance.missing > 0
 }
 
 function showControl(state: GameState) {
@@ -124,6 +132,11 @@ function showControl(state: GameState) {
   button.hidden = !canInvade
   const reason = landingBlocker(state, id)
   button.disabled = !!reason
+  const odds = byId('landing-odds')
+  odds.hidden = !!reason
+  if (reason) odds.replaceChildren()
+  const risk = !reason && showLandingAdvice(odds, state, id)
+  landing.classList.toggle('risk', risk)
   byId('landing-status').replaceChildren(icon(canInvade ? 'imperium' : 'chaos'),
     canInvade ? 'Orbit gesichert' : 'Chaos im Orbit')
   byId('landing-reason').textContent = canInvade
@@ -144,6 +157,7 @@ export function battlePanel(issue: Issue) {
   function refresh(state: GameState, previous?: GameState) {
     const { battle, selected } = state
     if (state.owners !== previous?.owners || state.production !== previous.production || !!state.plan !== !!previous.plan
+      || state.visitingShips !== previous.visitingShips || state.chaosVisitors !== previous.chaosVisitors
       || state.cargo !== previous.cargo || selected !== previous.selected || battle !== previous.battle) {
       land.onclick = () => issue({ type: 'land', planet: selected })
       showControl(state)
@@ -159,7 +173,25 @@ export function battlePanel(issue: Issue) {
       ? (battle.kind === 'orbit' ? 'Orbitbericht' : 'Landungsbericht') + ' · ' + worlds[battle.planet].name
       : battle.kind === 'orbit' ? 'Orbitkontakt' : 'Landungsgefecht'
     byId('battle-paused').hidden = !!report
-    byId('remain-paused').hidden = !report
+    byId('battle-edge').hidden = !!report
+    if (!report) byId('favored-side').replaceChildren(factionTag(favoredSide(battle)))
+    const pause = byId('remain-paused')
+    pause.hidden = !report
+    const next = state.pendingBattles[0]
+    const landing = byId('report-landing')
+    landing.hidden = !report || battle.kind !== 'orbit' || report.winner !== 'imperium'
+      || state.owners[battle.planet] === 'imperium' || !!next
+    if (!landing.hidden) showLandingAdvice(landing, state, battle.planet, true)
+    if (report) {
+      const finished = outcome(state)
+      const label = next ? 'Weiter' : finished ? 'Schließen' : 'Zur Karte'
+      const message = next ? 'Pausiert · Nächster Kontakt bei ' + worlds[next.planet].name
+        : 'Die Partie bleibt nach dem Schließen pausiert.'
+      pause.replaceChildren(icon('pause'), message)
+      close.replaceChildren(label, icon(next ? 'right' : finished ? 'close' : 'target'))
+      const destination = next ? worlds[next.planet].name : finished ? 'Kampagnenergebnis' : worlds[battle.planet].name
+      close.setAttribute('aria-label', label + ' · Bericht schließen · ' + destination)
+    }
     heading.textContent = title(battle)
     dialog.dataset.phase = report ? 'report' : 'contact'
     dialog.dataset.kind = battle.kind

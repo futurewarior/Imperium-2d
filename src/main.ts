@@ -1,6 +1,7 @@
 import type { PlanetId } from './data/sector'
 import { autosave } from './persistence/storage'
 import { mapCanvas } from './render/mapCanvas'
+import { outcome } from './sim/campaign'
 import { TICK_MS } from './sim/clock'
 import { dispatch, type Command } from './sim/commands'
 import { initialState, type GameState } from './sim/state'
@@ -16,6 +17,7 @@ import './ui/saves.css'
 import './ui/campaign.css'
 import './ui/cargo.css'
 import './ui/traffic.css'
+import './ui/tactics.css'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
 const storage = autosave(initialState(build))
@@ -38,6 +40,7 @@ function apply(command: Command) {
   if (command.type === 'previewMove' || command.type === 'cancelMove') ui.notice('')
   ui.refresh(state, previous, command.type === 'select')
   map.sync(state, sampledAt)
+  if (command.type === 'closeBattle' && !state.battle && !outcome(state)) map.focusSelection()
   if (command.type === 'debit') {
     ui.receipt('Buchung ' + command.id + ' · ' + (previous.requisition - state.requisition)
       + ' Requisition sofort abgezogen.')

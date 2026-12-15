@@ -7,7 +7,9 @@ import { showCargo } from './cargo'
 import { byId } from './dom'
 import { factionTag, orbitTag, ships, troops } from './forces'
 import { journeyList } from './journeys'
-import { course, routeAdvice, travelTime } from './travel'
+import { course, travelTime } from './travel'
+import { routeAdvice } from './tactics'
+import { landingList } from './landingList'
 import { icon } from './icons'
 
 type Issue = (command: MovementCommand) => void
@@ -59,7 +61,17 @@ function showPlan(state: GameState, issue: Issue) {
 function showForces(state: GameState, to: PlanetId) {
   byId('target-orbit').replaceChildren(orbitTag(state, to))
   byId('target-ground').replaceChildren(factionTag(state.owners[to]))
-  byId('route-advice').textContent = routeAdvice(state, to)
+  const advice = routeAdvice(state)
+  if (advice) {
+    const feedback = byId('route-advice')
+    feedback.classList.toggle('risk', advice.risk)
+    feedback.replaceChildren(icon(advice.risk ? 'warning' : 'check'), advice.text)
+    if (advice.orbit) {
+      const orbit = document.createElement('span')
+      orbit.append(icon('check'), advice.orbit)
+      feedback.prepend(orbit)
+    }
+  }
   const { ship, troop } = knownEnemies(state, to)
   const forces = byId('opposition')
   forces.classList.toggle('hostile', !!(ship || troop))
@@ -77,6 +89,7 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
   drawOrbitShip(ctx, 'imperium', vessel.width / 2, vessel.height / 2, vessel.width)
   const move = byId<HTMLButtonElement>('move')
   const updateFlights = journeyList(inspect, notice)
+  const updateLandings = landingList(inspect)
   move.onclick = () => issue({ type: 'beginMove' })
   byId('cancel-move').onclick = () => issue({ type: 'cancelMove' })
   byId('change-destination').onclick = () => issue({ type: 'changeDestination' })
@@ -100,7 +113,10 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       showCargo(state, issue)
     }
     if (plan?.to && (routeChanged || speed !== previous.speed)) {
-      byId('travel-time').textContent = travelTime(plan.from, plan.to, speed).detail
+      const duration = travelTime(plan.from, plan.to, speed)
+      const ticks = document.createElement('span')
+      ticks.textContent = duration.ticks + ' Ticks · '
+      byId('travel-time').replaceChildren(ticks, duration.atSpeed)
     }
     const ready = shipsAt(state, selected)
     if (!previous || previous.selected !== selected || state.owners !== previous.owners || ready !== shipsAt(previous, selected)) {
@@ -112,6 +128,10 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
     }
 
     updateFlights(state, previous)
+    const sites = updateLandings(state, previous)
+    const total = String(sites + state.flights.length)
+    const badge = byId('flight-count')
+    if (badge.textContent !== total) badge.textContent = total
   }
   return { refresh }
 }

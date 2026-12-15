@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { home, target, type PlanetId } from '../src/data/sector'
-import { landingBlocker } from '../src/sim/combat'
+import { battleOutcome, landingBlocker, type Battle } from '../src/sim/combat'
 import { dailyIncome, dispatch, type Command } from '../src/sim/commands'
 import { cargoAt, knownEnemies, plannedTroops, shipsAt, type Flight, type Side } from '../src/sim/movement'
 import { controlBlocker, orderBlocker } from '../src/sim/production'
 import { initialState, type GameState } from '../src/sim/state'
 import { reportDetails, transportLoss } from '../src/ui/report'
+import { favoredSide, landingBalance, landingSites, routeAdvice } from '../src/ui/tactics'
 
 const start = () => initialState({ version: '0.5.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const
@@ -43,6 +44,49 @@ function blocked(state: GameState, ...commands: Command[]): void {
 function flight(id: number, faction: Side, from: PlanetId, to: PlanetId, ships: number, troops: number): Flight {
   return { id, faction, from, to, ships, troops, remainingMs: 200, durationMs: 8000 }
 }
+
+describe('Taktische Vorschau', () => {
+  it('wertet Gleichstand nur im Orbit als Angriffsvorteil und ändert kein Gefecht', () => {
+    for (const kind of ['ground', 'orbit'] as const) {
+      for (const [attack, defense] of [[1, 0], [1, 1], [1, 3], [3, 1], [3, 3]] as const) {
+        const battle: Battle = Object.freeze({ id: 1, planet: target, kind, attack, defense,
+          attacker: 'imperium', defender: 'chaos', report: null })
+        const expected = (kind === 'orbit' ? attack >= defense : attack > defense) ? 'imperium' : 'chaos'
+        expect(favoredSide(battle)).toBe(expected)
+        expect(battleOutcome(battle).winner).toBe(expected)
+      }
+    }
+  })
+
+  it('zählt nur vorhandene Trupps und geplante Fracht, keine noch reisenden Verstärkungen', () => {
+    const sent = apply(start(), begin, preview('helion'), load, send, select('karth'), begin, preview('helion'), load, send)
+    expect(landingSites(sent)).toEqual([])
+    const one = apply(sent, run, wait(7000))
+    expect(landingSites(one)).toEqual(['helion'])
+    expect(landingBalance(one, 'helion').aboard).toBe(1)
+    const plan = apply(one, select('helion'), begin, preview(target))
+    const snapshot = structuredClone(plan)
+    expect(routeAdvice(plan)).toEqual({ orbit: 'Orbit 1:1', risk: true, text: 'Boden 1:1 · 1 Trupp fehlt' })
+    expect(landingSites(plan)).toEqual([])
+    expect(plan).toEqual(snapshot)
+    const reinforced = apply(plan, wait(1000))
+    expect(routeAdvice(reinforced)).toEqual({ orbit: 'Orbit 1:1', risk: false, text: 'Boden 2:1 · Vorteil' })
+    const canceled = apply(reinforced, { type: 'cancelMove' })
+    expect(landingSites(canceled)).toEqual(['helion'])
+    expect(landingSites(apply(canceled, land('helion')))).toEqual([])
+    expect(routeAdvice(canceled)).toBeNull()
+  })
+
+  it('warnt zuerst bei Unterlegenheit im Orbit und berücksichtigt eigene Trupps im Zielorbit', () => {
+    const plan = apply(start(), begin, preview('helion'))
+    const enemy = { ...plan, chaosVisitors: { ...plan.chaosVisitors, helion: 3 } }
+    expect(routeAdvice(enemy)).toMatchObject({ risk: true, text: 'Orbit 1:3 · 2 Schiffe fehlen' })
+    const ready = apply(start(), select('karth'), begin, preview('helion'), load, send, run, wait(7000),
+      select(home), begin, preview('helion'))
+    expect(plannedTroops(ready)).toBe(0)
+    expect(routeAdvice(ready)).toMatchObject({ risk: false, text: 'Nach Ankunft Landung starten' })
+  })
+})
 
 describe('Transport und getrennte Landung', () => {
   it('schifft nur bei Bestätigung ein und nimmt die Fracht über neutrale Zwischenstopps mit', () => {

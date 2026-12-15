@@ -62,6 +62,25 @@ test('Beladung bleibt bei Nachschub fest und nur die gewählten Trupps landen', 
     await press('#resolve-battle')
     await press('#close-battle')
     await expect(page.locator('#stock-troop')).toHaveText('× 2')
+    await press('#move')
+    await press('[data-planet=varkos]')
+    await expect(page.locator('#route-advice')).toContainText('Keine Landung möglich')
+    await press('#cargo-more')
+    await expect(page.locator('#route-advice.risk')).toContainText('Boden 1:1 · 1 Trupp fehlt')
+    const sizes = isMobile ? [[568, 320], [667, 375], [320, 568]] as const : [[1024, 640]] as const
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height })
+      await page.clock.runFor(64)
+      await checkLayout(page)
+      for (const id of ['travel-time', 'opposition', 'cargo-more', 'route-advice', 'send-fleet']) {
+        await expect(page.locator('#' + id)).toBeInViewport({ ratio: 1 })
+      }
+    }
+    await press('#cargo-more')
+    await expect(page.locator('#route-advice:not(.risk)')).toContainText('Boden 2:1 · Vorteil')
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+    await press('#cancel-move')
+    await expect(page.locator('#stock-troop')).toHaveText('× 2')
   })
 })
 
@@ -75,13 +94,15 @@ test('Truppenauswahl und Bestätigung sind vollständig erreichbar und Abbrechen
       await page.setViewportSize({ width, height })
       await page.clock.runFor(64)
       await checkLayout(page)
-      for (const id of ['cargo-less', 'cargo-more', 'load-troops', 'cargo-summary', 'send-fleet', 'cancel-move']) {
+      for (const id of ['cargo-less', 'cargo-more', 'load-troops', 'cargo-summary', 'route-advice', 'send-fleet', 'cancel-move']) {
         await expect(page.locator('#' + id)).toBeInViewport({ ratio: 1 })
       }
       await press('#cargo-more')
       await preview(page, 1, 1)
+      await expect(page.locator('#route-advice')).toContainText('Landung starten')
       await press('#cargo-less')
       await preview(page, 0, 1)
+      await expect(page.locator('#route-advice.risk')).toContainText('keine Landung')
     }
     await press('#cargo-more')
     await press('#change-destination')

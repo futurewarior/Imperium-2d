@@ -3,7 +3,8 @@ import { home, planetIds, routeBetween, routes, target, type PlanetId } from '..
 import { dispatch, type Command } from '../src/sim/commands'
 import { availableTroops, cargoAt, knownEnemies, moveBlocker, plannedTroops, shipsAt } from '../src/sim/movement'
 import { initialState, type GameState } from '../src/sim/state'
-import { flightsByArrival, flightStatus, routeAdvice, travelTime } from '../src/ui/travel'
+import { flightsByArrival, flightStatus, travelTime } from '../src/ui/travel'
+import { routeAdvice } from '../src/ui/tactics'
 
 const start = () => initialState({ version: '0.4.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const
@@ -68,8 +69,8 @@ describe('Flottenübersicht und Routenvorschau', () => {
     expect(() => travelTime(home, target, 1)).toThrow('Warp-Route fehlt')
     const empty = apply(start(), begin, preview('helion'))
     const loaded = apply(empty, { type: 'setCargo', count: 1 })
-    expect(routeAdvice(empty, 'helion')).toContain('Ohne Bodentrupps')
-    expect(routeAdvice(loaded, 'helion')).toContain('Landung starten')
+    expect(routeAdvice(empty)?.text).toContain('Ohne Bodentrupps')
+    expect(routeAdvice(loaded)?.text).toContain('Landung starten')
     expect(loaded.flights).toEqual([])
     expect(loaded.production).toBe(empty.production)
     expect(loaded.paused).toBe(true)

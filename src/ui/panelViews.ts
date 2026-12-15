@@ -16,7 +16,7 @@ export function panelViews() {
     board.hidden = tab !== 'roster'
     details.setAttribute('aria-labelledby', board.hidden ? 'name' : 'roster-title')
     // Keep a single set of live rows, including their progress and inspection handlers.
-    if (tab === 'roster') board.append(flights)
+    if (tab === 'roster') byId('landing-choices').before(flights)
     else {
       planetView = tab
       if (board.contains(flights)) byId('transfer').before(flights)

@@ -62,10 +62,9 @@ export function journeyList(inspect: (id: PlanetId) => void, notice: (message: s
           + ' im Orbit von ' + worlds[f.to].name).join(' · '))
       }
     }
-    byId('flight-count').textContent = String(flights.length)
     byId('flight-status').textContent = flights.length
       ? 'Restzeit bei ' + speed + '×'
-      : 'Keine Flotten unterwegs. Wähle eine Welt mit eigenen Schiffen und tippe auf „Verlegen“.'
+      : 'Keine Flotten unterwegs.'
     flights.forEach((flight, index) => rows[index]!.update(state, flight))
   }
 }

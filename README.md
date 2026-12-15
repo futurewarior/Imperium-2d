@@ -10,7 +10,13 @@ Unter „Info & Routen“ lassen sich alle acht Welten in Großansicht durchblä
 
 Unter „Flotten“ steht die nächste Ankunft ganz oben. Bei gleicher Ankunftszeit entscheidet die Flugnummer. Zum Vergleich in Pause zuerst von Karth nach Lyra starten und dann von Asterion einen Trupp nach Helion mitnehmen. Der Flug nach Helion steht mit 8 Sekunden vor dem nach Lyra mit 10 Sekunden. Bei 2× halbiert sich die angezeigte Restzeit. Erst „Fortsetzen“ bewegt die Schiffe. Tippe auf einen Flug, um den Zielplaneten auf der Karte zu zentrieren.
 
+Die Vorschau beim Verlegen vergleicht deine Kräfte links mit den bekannten Gegnern rechts. Bei 1 gegen 1 gewinnt im Orbit der Angreifer, am Boden die Verteidigung. Ändere die Zahl der mitreisenden Bodentrupps, um sofort zu sehen, wie viele zur Eroberung fehlen. Die Vorschau zählt die geplante Flotte und bereits am Ziel eingetroffene Kräfte. Weitere Ankünfte können die Lage verändern.
+
+Die Zahl am Reiter „Flotten“ zählt laufende Flüge und Planeten mit möglicher Landung. Unter „Landungen prüfen“ siehst du die Trupps an Bord und die Lage am Boden. Ein Tipp auf den Eintrag zeigt den Planeten auf der Karte. Erst „Landung starten“ öffnet das Gefecht, „Gefecht auswerten“ entscheidet es.
+
 Im Gefechtsbericht markieren Krone und „Sieg“ die siegreiche Seite. Die Balken zeigen, welcher Anteil der Schiffe oder Bodentrupps übrig ist. Gehen im Orbit mit den Schiffen auch Trupps verloren, erscheint ihr Verlust in einer eigenen Zeile mit Fraktionssymbol. Darunter stehen die aktuellen Truppenzahlen im Orbit und am Boden. Eine fertige Garnison wechselt erst nach einer erfolgreichen Landung den Besitzer. Der Bericht lässt sich auch aus Spielständen im Format v3 öffnen.
+
+Bei mehreren gleichzeitigen Kontakten zeigt „Weiter“ das nächste Gefecht. „Zur Karte“ zentriert nach dem letzten Bericht den betroffenen Planeten. Die Partie bleibt pausiert, bis du sie bewusst fortsetzt.
 
 „Meldungen“ öffnet die letzten 64 Einträge. Filtere nach „Gefechte“, „Flotten“ oder „Ausbau“. Beim Nachlesen bleibt die Leseposition erhalten, wenn neue Meldungen eintreffen. Ein Tipp auf einen Eintrag zentriert den Planeten bei 150 % Zoom, bei einem Abflug den Zielplaneten. Der Fokus bleibt beim Drehen des Geräts erhalten, bis du die Karte selbst verschiebst, zoomst oder eine andere Welt auswählst. Die Spielzeit behält ihren bisherigen Status. Während einer offenen Verlegung kannst du das Log lesen. Bestätige die Route oder brich sie ab, um wieder Planeten aus dem Log auszuwählen.
 
