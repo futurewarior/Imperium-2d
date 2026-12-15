@@ -1,5 +1,6 @@
 import { planetIds, worlds, type PlanetId } from '../data/sector'
-import { landingBlocker, requiredAttack, type Battle } from '../sim/combat'
+import { outcome } from '../sim/campaign'
+import { battleOutcome, requiredAttack, type Battle } from '../sim/combat'
 import { knownEnemies, plannedTroops, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { holdsOrbit, landingBalance, supportRoutes } from '../sim/support'
@@ -29,18 +30,35 @@ export function landingForecast(state: GameState, to: PlanetId) {
   return { flights, kind, remainingMs, balance } as const
 }
 
+export function shortage(count: number) {
+  return count + (count === 1 ? ' Trupp fehlt' : ' Trupps fehlen')
+}
+
+// Only the force already in orbit can participate in a landing now.
+export function landingPreview(state: GameState, id: PlanetId) {
+  const { aboard, defenders } = landingBalance(state, id)
+  if (!aboard || !holdsOrbit(state, id)) return null
+  return battleOutcome({
+    kind: 'ground', attacker: 'imperium', defender: state.owners[id], attack: aboard, defense: defenders,
+  })
+}
+
 export function reportSupport(state: GameState) {
   const { battle } = state
-  if (!battle?.report || state.pendingBattles.length) return null
+  if (!battle?.report || state.pendingBattles.length || outcome(state)) return null
   const to = battle.planet
-  if (!holdsOrbit(state, to) || !landingBalance(state, to).missing) return null
+  if (!holdsOrbit(state, to)) return null
+  const preview = landingPreview(state, to)
+  if (preview?.winner === 'imperium') {
+    return 'Nach Landung · ' + preview.survivors + (preview.survivors === 1 ? ' Trupp' : ' Trupps') + ' am Boden'
+  }
   const flight = incomingTroops(state, to)
   if (flight) {
     const cargo = flight.troops === 1 ? '1 Trupp' : flight.troops + ' Trupps'
     return cargo + ' im Anflug aus ' + worlds[flight.from].name + ' · ' + flightStatus(state, flight).seconds + ' s'
   }
   const option = supportRoutes(state, to)[0]
-  if (!option) return null
+  if (!option) return shortage(landingBalance(state, to).missing) + ' zum Vorteil'
   return 'Verstärkung ab ' + worlds[option.from].name + ' möglich · ' + travelTime(option.from, to, state.speed).time
 }
 
@@ -49,11 +67,12 @@ export function landingAdvice({ aboard, defenders, missing }: ReturnType<typeof 
   if (!defenders) return 'Boden unverteidigt'
   const ratio = aboard + ':' + defenders + ' · '
   if (!missing) return ratio + 'Vorteil'
-  return ratio + missing + (missing === 1 ? ' Trupp fehlt' : ' Trupps fehlen')
+  return ratio + shortage(missing)
 }
 
 export function landingSites(state: GameState) {
-  return planetIds.filter(id => landingBlocker(state, id) === null)
+  if (state.battle || state.plan || outcome(state)) return []
+  return planetIds.filter(id => holdsOrbit(state, id))
 }
 
 export function favoredSide(battle: Battle) {

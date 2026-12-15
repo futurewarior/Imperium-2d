@@ -4,7 +4,7 @@ import { landingBalance } from '../sim/support'
 import { byId } from './dom'
 import { factionTag, troops } from './forces'
 import { icon } from './icons'
-import { incomingTroops, landingAdvice, landingSites } from './tactics'
+import { incomingTroops, landingAdvice, landingSites, shortage } from './tactics'
 import { flightStatus } from './travel'
 
 function showArrival(button: HTMLButtonElement, state: GameState, id: PlanetId) {
@@ -18,20 +18,30 @@ function showArrival(button: HTMLButtonElement, state: GameState, id: PlanetId) 
   badge.setAttribute('aria-label', troops(flight.troops) + ' im Anflug aus ' + worlds[flight.from].name + ' · ' + time)
 }
 
-// An arrived fleet leaves the flight list. Keep a direct route to its planet until it moves or lands.
-export function landingList(locate: (id: PlanetId) => void) {
+// A repelled landing can leave ships in orbit without any troops.
+export function landingList(locate: (id: PlanetId) => void, review: (id: PlanetId) => void) {
   const section = byId('landing-choices')
   const list = byId('landing-sites')
-  const buttons = new Map<PlanetId, HTMLButtonElement>()
+  const rows = new Map<PlanetId, ReturnType<typeof createRow>>()
 
-  function buttonFor(id: PlanetId) {
+  function createRow(id: PlanetId) {
+    const row = document.createElement('div')
+    row.className = 'orbit-row'
     const button = document.createElement('button')
     button.type = 'button'
     button.dataset.site = id
-    button.setAttribute('aria-description', worlds[id].name + ' auf der Karte anzeigen und Landung prüfen')
+    button.setAttribute('aria-description', worlds[id].name + ' auf der Karte anzeigen')
     button.onclick = () => locate(id)
-    buttons.set(id, button)
-    return button
+    const check = document.createElement('button')
+    check.type = 'button'
+    check.dataset.review = id
+    check.setAttribute('aria-label', 'Landung und Verstärkung bei ' + worlds[id].name + ' prüfen')
+    check.setAttribute('aria-haspopup', 'dialog')
+    check.setAttribute('aria-controls', 'support')
+    check.append(icon('inspect'), 'Prüfen')
+    check.onclick = () => review(id)
+    row.append(button, check)
+    return { row, button }
   }
 
   return (state: GameState, previous?: GameState) => {
@@ -40,35 +50,39 @@ export function landingList(locate: (id: PlanetId) => void) {
       && state.chaosVisitors === previous.chaosVisitors && state.battle === previous.battle
       && !!state.plan === !!previous.plan) {
       if (state.flights !== previous.flights || state.speed !== previous.speed) {
-        for (const [id, button] of buttons) showArrival(button, state, id)
+        for (const [id, { button }] of rows) showArrival(button, state, id)
       }
-      return buttons.size
+      return rows.size
     }
     const sites = landingSites(state)
     section.hidden = !sites.length
-    for (const [id, button] of buttons) {
+    for (const [id, { row }] of rows) {
       if (!sites.includes(id)) {
-        button.remove()
-        buttons.delete(id)
+        row.remove()
+        rows.delete(id)
       }
     }
     for (const [index, id] of sites.entries()) {
-      const button = buttons.get(id) ?? buttonFor(id)
+      const { row, button } = rows.get(id) ?? createRow(id)
       const balance = landingBalance(state, id)
       const title = document.createElement('strong')
-      title.textContent = worlds[id].name
+      title.append(icon('target'), worlds[id].name)
       const cargo = document.createElement('span')
       const inbound = document.createElement('b')
       inbound.className = 'inbound'
-      cargo.append(icon('imperium'), troops(balance.aboard) + ' an Bord', inbound)
+      cargo.append(icon('imperium'), balance.aboard ? troops(balance.aboard) + ' an Bord' : 'Ohne Bodentrupps', inbound)
       const detail = document.createElement('span')
       detail.className = 'assessment'
-      detail.append(icon(balance.missing ? 'warning' : 'check'), landingAdvice(balance))
+      detail.append(icon(balance.missing ? 'warning' : 'check'),
+        balance.aboard ? landingAdvice(balance) : shortage(balance.missing))
       button.classList.toggle('risk', balance.missing > 0)
-      button.replaceChildren(title, factionTag(state.owners[id]), cargo, detail, icon('target'))
+      button.replaceChildren(title, factionTag(state.owners[id]), cargo, detail)
       showArrival(button, state, id)
-      if (!button.isConnected) list.insertBefore(button, list.children[index] ?? null)
+      if (!rows.has(id)) {
+        rows.set(id, { row, button })
+        list.insertBefore(row, list.children[index] ?? null)
+      }
     }
-    return buttons.size
+    return rows.size
   }
 }

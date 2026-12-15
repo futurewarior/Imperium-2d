@@ -12,7 +12,9 @@ Unter „Flotten“ steht die nächste Ankunft ganz oben. Bei gleicher Ankunftsz
 
 Die Vorschau beim Verlegen vergleicht deine Kräfte links mit den bekannten Gegnern rechts. Bei 1 gegen 1 gewinnt im Orbit der Angreifer, am Boden die Verteidigung. Ändere die Zahl der mitreisenden Bodentrupps, um sofort zu sehen, wie viele zur Eroberung fehlen. Die Vorschau zählt die geplante Flotte und bereits am Ziel eingetroffene Kräfte. Weitere Ankünfte können die Lage verändern.
 
-Die Zahl am Reiter „Flotten“ zählt laufende Flüge und Planeten mit möglicher Landung. Unter „Landungen prüfen“ siehst du die Trupps an Bord und die Lage am Boden. Ein Tipp auf den Eintrag zeigt den Planeten auf der Karte. Erst „Landung starten“ öffnet das Gefecht, „Gefecht auswerten“ entscheidet es.
+Die Zahl am Reiter „Flotten“ zählt laufende Flüge und eigene Orbits über fremden oder neutralen Welten. Auch nach einer gescheiterten Landung bleiben die Schiffe hier auffindbar. Tippe auf den Planetennamen für die Karte oder auf „Prüfen“ für die Landungsvorschau. Mit den Pfeilen wechselst du zwischen gehaltenen Orbits.
+
+„Bei Landung jetzt“ zeigt, wer mit wie vielen Trupps den Boden halten würde. Die Vorschau zählt nur bereits eingetroffene Kräfte. Erst „Landung starten“ öffnet das Gefecht, „Gefecht auswerten“ entscheidet es.
 
 **Verstärkung vor der Landung.** Wenn Trupps fehlen, nennt der Bericht die nächste eigene Flotte mit Trupps im Anflug oder die kürzeste verfügbare direkte Route. „+1 · 7 s“ im Flottenreiter bedeutet, dass der nächste Transport bei aktuellem Tempo noch sieben Sekunden Flugzeit hat und einen Trupp bringt. In der Pause bleibt die Restzeit stehen.
 

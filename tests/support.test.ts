@@ -5,7 +5,7 @@ import { plannedTroops, type Flight } from '../src/sim/movement'
 import { setGround, setOrbit } from '../src/sim/orbit'
 import { initialState, type GameState } from '../src/sim/state'
 import { landingBalance, supportRoutes } from '../src/sim/support'
-import { landingForecast, reportSupport, routeAdvice } from '../src/ui/tactics'
+import { landingForecast, landingPreview, landingSites, reportSupport, routeAdvice } from '../src/ui/tactics'
 
 const build = { version: '1.11.0', commit: 'd608f96' }
 const first = initialState(build)
@@ -67,6 +67,52 @@ describe('Landungsvorschau für anfliegende Flotten', () => {
   })
 })
 
+describe('Gehaltene Orbits und Landungsvorschau', () => {
+  const land = { type: 'land', planet: 'varkos' } as const
+  const resolve = { type: 'resolveBattle', id: 1 } as const
+  const close = { type: 'closeBattle', id: 1 } as const
+  const cleared = setOrbit(first, 'varkos', 'chaos', 0, 0)
+
+  it('unterscheidet leere und umkämpfte Orbits und wartet auf die tatsächliche Ankunft', () => {
+    expect(landingSites(empty)).toEqual(['helion'])
+    expect(landingPreview(empty, 'helion')).toBeNull()
+    const contested = setOrbit(setOrbit(empty, 'helion', 'imperium', 1, 1), 'helion', 'chaos', 1, 0)
+    expect(landingSites(contested)).toEqual([])
+    expect(landingPreview(contested, 'helion')).toBeNull()
+    const sent = apply(empty, help, launch, wait(60000))
+    expect(dispatch(sent, { type: 'land', planet: 'helion' }).ok).toBe(false)
+    expect(landingPreview(sent, 'helion')).toBeNull()
+    const near = apply(sent, resume, wait(6999))
+    expect(landingPreview(near, 'helion')).toBeNull()
+    const ready = apply(near, wait(1), pause)
+    expect(landingPreview(ready, 'helion')).toMatchObject({ winner: 'imperium', survivors: 1 })
+  })
+
+  it.each([[1, 'chaos', 1], [2, 'imperium', 1], [4, 'imperium', 3]] as const)(
+    'sagt bei %i Trupps die Überlebenden voraus und ändert keinen Spielwert', (count, winner, survivors) => {
+      const state = setOrbit(cleared, 'varkos', 'imperium', 1, count)
+      const before = structuredClone(state)
+      const preview = landingPreview(state, 'varkos')
+      expect(preview).toMatchObject({ winner, survivors })
+      expect(state).toEqual(before)
+      const report = apply(state, land, resolve)
+      expect(report.battle?.report).toEqual({ ...preview, cargoLost: 0 })
+      expect(landingSites(report)).toEqual([])
+      if (winner === 'imperium') expect(reportSupport(report)).toBeNull()
+    })
+
+  it('hält den leeren Orbit in v3 erreichbar und sperrt eine weitere Landung ohne Trupps', () => {
+    const report = apply(setOrbit(cleared, 'varkos', 'imperium', 1, 1), land, resolve)
+    expect(reportSupport(report)).toBe('2 Trupps fehlen zum Vorteil')
+    const state = apply(report, close, wait(30000))
+    expect(state.paused).toBe(true)
+    expect(landingSites(state)).toEqual(['varkos'])
+    expect(landingPreview(state, 'varkos')).toBeNull()
+    expect(dispatch(state, land)).toMatchObject({ ok: false, state })
+    expect(deserialize(serialize(state), build)).toMatchObject({ ok: true, state })
+  })
+})
+
 describe('Verstärkung bei einer Landung', () => {
   it('bereitet nur eine normale, änderbare v3-Verlegung vor und startet nie beim Prüfen', () => {
     const snapshot = structuredClone(empty)
@@ -118,7 +164,10 @@ describe('Verstärkung bei einer Landung', () => {
     expect(landingBalance(report, 'varkos')).toEqual({ aboard: 1, defenders: 1, missing: 1 })
     const closed = apply(report, { type: 'closeBattle', id: 1 }, wait(10000))
     expect(closed.flights[0]?.remainingMs).toBe(1000)
-    expect(landingBalance(apply(closed, resume, wait(1000)), 'varkos').missing).toBe(0)
+    expect(landingPreview(closed, 'varkos')).toMatchObject({ winner: 'chaos', survivors: 1 })
+    const reinforced = apply(closed, resume, wait(1000))
+    expect(landingBalance(reinforced, 'varkos').missing).toBe(0)
+    expect(landingPreview(reinforced, 'varkos')).toMatchObject({ winner: 'imperium', survivors: 1 })
   })
 
   it('verwirft veraltete, falsche und blockierte Routen ohne Teiländerung', () => {

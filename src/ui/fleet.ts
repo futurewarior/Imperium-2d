@@ -82,14 +82,17 @@ function showForces(state: GameState, to: PlanetId) {
   }
 }
 
-export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice: (message: string) => void) {
+export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice: (message: string) => void,
+  review: (id: PlanetId) => void) {
   const vessel = byId<HTMLCanvasElement>('transfer-ship')
   const ctx = vessel.getContext('2d')
   if (!ctx) throw new Error('Die Flottenvorschau benötigt Canvas 2D.')
   drawOrbitShip(ctx, 'imperium', vessel.width / 2, vessel.height / 2, vessel.width)
   const move = byId<HTMLButtonElement>('move')
   const updateFlights = journeyList(inspect, notice)
-  const updateLandings = landingList(inspect)
+  const updateLandings = landingList(inspect, review)
+  const heading = byId('roster-title')
+  const badge = byId('flight-count')
   move.onclick = () => issue({ type: 'beginMove' })
   byId('cancel-move').onclick = () => issue({ type: 'cancelMove' })
   byId('change-destination').onclick = () => issue({ type: 'changeDestination' })
@@ -129,8 +132,9 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
 
     updateFlights(state, previous)
     const sites = updateLandings(state, previous)
+    const title = sites && !state.flights.length ? 'Im Orbit' : 'Ankünfte'
+    if (heading.textContent !== title) heading.textContent = title
     const total = String(sites + state.flights.length)
-    const badge = byId('flight-count')
     if (badge.textContent !== total) badge.textContent = total
   }
   return { refresh }

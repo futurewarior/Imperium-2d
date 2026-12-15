@@ -194,6 +194,37 @@ test('Über Helion mit zwei Trupps erst den Orbit und dann Varkos erobern', asyn
   await viaNeutral(page, isMobile, 'Helion', 2)
 })
 
+test('Orbitbericht mit Vorteil öffnet die Vorschau, auch ein Doppeltipp landet nicht', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  await openOffline(page, async () => {
+    await reachVarkos(page, press, isMobile, 'Helion', 2)
+    await press('#resolve-battle')
+    const review = page.locator('#report-support')
+    await expect(review).toHaveText(/Nach Landung · 1 Trupp am Boden/)
+    await expect(review).toBeInViewport({ ratio: 1 })
+    const button = await review.boundingBox()
+    if (!button) throw new Error('Zugang zur Vorschau fehlt')
+    await press('#report-support')
+    const x = button.x + button.width / 2
+    const y = button.y + button.height / 2
+    if (isMobile) await page.touchscreen.tap(x, y)
+    else await page.mouse.click(x, y)
+    await expect(page.locator('#battle')).toBeHidden()
+    await expect(page.locator('#support-result .imperium')).toHaveText('Imperium')
+    await expect(page.locator('#support-result')).toContainText('1 Trupp')
+    await expect(page.locator('#support-next')).toBeHidden()
+    await expect(page.locator('#support-previous')).toBeHidden()
+    await expect(page.locator('#support-land')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+    await checkLayout(page)
+    await press('#support-land')
+    await contact(page, 'ground', 'Landung auf Varkos')
+    await press('#resolve-battle')
+    await expect(page.locator('#battle-title')).toHaveText('Varkos erobert')
+    await expect(page.locator('#report-support')).toBeHidden()
+  })
+})
+
 test('Nach gescheiterter Landung hält das Imperium nur den Orbit', async ({ page, isMobile }) => {
   await viaNeutral(page, isMobile, 'Nivis', 1)
 })
@@ -217,6 +248,7 @@ test('Gleichzeitige Kontakte warten einzeln auf Auswertung und manuelles Weiter'
     await expect(page.locator('#close-battle')).toHaveText('Weiter')
     await expect(page.locator('#remain-paused')).toContainText('Nächster Kontakt bei Varkos')
     await expect(page.locator('#report-landing')).toBeHidden()
+    await expect(page.locator('#report-support')).toBeHidden()
     await page.clock.fastForward(30000)
     await expect(page.locator('#battle-phase')).toHaveText('Orbitbericht · Asterion')
     await press('#close-battle')

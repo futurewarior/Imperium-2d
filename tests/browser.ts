@@ -20,7 +20,8 @@ export async function checkLayout(page: Page) {
       + '#route-advice, #landing-sites button, #landing-odds, #land, #battle-edge, #report-landing, .battle-footer, '
       + '#review-support, #support-body, #support-routes, #support-forces, #support-options button, '
       + '#support-flights > div, #support-pause, #support-hint, #support-forecast, #report-support, '
-      + '#support-actions, #support-land, #support-return, .battle-insight, #support-options .projection'
+      + '#support-actions, #support-land, #support-return, .battle-insight, #support-options .projection, '
+      + '#support-navigation, #support-result, .orbit-row, [data-review]'
     )].filter(element => element.scrollWidth > element.clientWidth)
     return {
       overflow: overflow.map(node => node.id || node.className || node.tagName),

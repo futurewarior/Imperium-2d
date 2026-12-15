@@ -96,8 +96,9 @@ export function requiredAttack(kind: Battle['kind'], defense: number): number {
   return kind === 'ground' ? defense + 1 : defense
 }
 
-// The save validator can verify reports without applying combat a second time.
-export function battleOutcome({ kind, attack, defense, attacker, defender }: Battle): Omit<Report, 'cargoLost'> {
+// Preview and save validation use the resolution rules without applying a battle.
+type Forces = Pick<Battle, 'kind' | 'attack' | 'defense' | 'attacker' | 'defender'>
+export function battleOutcome({ kind, attack, defense, attacker, defender }: Forces): Omit<Report, 'cargoLost'> {
   const won = attack >= requiredAttack(kind, defense)
   const survivors = Math.max(1, Math.abs(attack - defense))
   return {

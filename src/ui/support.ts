@@ -8,7 +8,7 @@ import { holdsOrbit, landingBalance, supportRoutes, type SupportPreview } from '
 import { byId } from './dom'
 import { factionTag, ships, troops } from './forces'
 import { icon } from './icons'
-import { landingAdvice, landingForecast } from './tactics'
+import { landingAdvice, landingForecast, landingPreview, landingSites, shortage } from './tactics'
 import { flightStatus, travelTime } from './travel'
 
 function showBalance(state: GameState, id: PlanetId) {
@@ -22,10 +22,18 @@ function showBalance(state: GameState, id: PlanetId) {
   orbit.replaceChildren(factionTag('imperium'), own, 'an Bord')
   ground.replaceChildren(factionTag(state.owners[id]), enemy, 'am Boden')
   const line = byId('support-balance')
-  const text = missing ? missing + (missing === 1 ? ' Trupp fehlt' : ' Trupps fehlen') + ' zum Vorteil'
+  const text = missing ? shortage(missing) + ' zum Vorteil'
     : defenders ? 'Vorteil bei der Landung' : 'Boden unverteidigt'
   line.classList.toggle('risk', missing > 0)
   if (line.textContent !== text) line.replaceChildren(icon(missing ? 'warning' : 'check'), text)
+  const result = byId('support-result')
+  const preview = landingPreview(state, id)
+  result.hidden = !preview
+  if (preview) {
+    const force = document.createElement('span')
+    force.append(factionTag(preview.winner), '· ' + preview.survivors + (preview.survivors === 1 ? ' Trupp' : ' Trupps'))
+    result.replaceChildren('Bei Landung jetzt', force)
+  } else result.replaceChildren()
 }
 
 function showIncoming(state: GameState, id: PlanetId) {
@@ -85,18 +93,34 @@ function sourceButton(from: PlanetId, to: PlanetId, issue: (command: SupportPrev
 }
 
 export function supportPanel(issue: (command: SupportPreview) => void, pause: () => void,
-  battle: (command: BattleCommand) => void) {
+  battle: (command: BattleCommand) => void, locate: (id: PlanetId) => void) {
   const dialog = byId<HTMLDialogElement>('support')
   const clock = byId('support-pause')
   const options = byId('support-options')
   const actions = byId('support-actions')
   let current: GameState | undefined
   const rows = new Map<PlanetId, ReturnType<typeof sourceButton>>()
+  const previousOrbit = byId('support-previous')
+  const nextOrbit = byId('support-next')
+  const position = byId('support-position')
   clock.onclick = pause
   byId('support-return').onclick = () => dialog.close()
   byId('support-close').onclick = () => dialog.close()
   byId('support-land').onclick = () => {
     if (dialog.open && current && !actions.hidden) battle({ type: 'land', planet: current.selected })
+  }
+
+  function showNavigation(state: GameState) {
+    const sites = landingSites(state)
+    const index = sites.indexOf(state.selected)
+    previousOrbit.hidden = nextOrbit.hidden = position.hidden = sites.length < 2
+    if (sites.length < 2) {
+      previousOrbit.onclick = nextOrbit.onclick = null
+      return
+    }
+    position.textContent = (index + 1) + ' / ' + sites.length
+    previousOrbit.onclick = () => locate(sites[(index + sites.length - 1) % sites.length]!)
+    nextOrbit.onclick = () => locate(sites[(index + 1) % sites.length]!)
   }
 
   // Update existing controls in place so travel ticks cannot steal a tap or keyboard focus.
@@ -135,8 +159,9 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
       clock.setAttribute('aria-label', paused ? 'Partie fortsetzen' : 'Partie pausieren')
     }
     const forcesChanged = !before || state.production !== before.production || state.owners !== before.owners
-      || state.cargo !== before.cargo || state.visitingShips !== before.visitingShips
+      || state.cargo !== before.cargo || state.visitingShips !== before.visitingShips || state.chaosVisitors !== before.chaosVisitors
     if (forcesChanged) {
+      showNavigation(state)
       showBalance(state, selected)
       actions.hidden = landingBalance(state, selected).missing > 0 || !!landingBlocker(state, selected)
     }
@@ -146,15 +171,21 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
     byId('support-available').hidden = !rows.size && (!actions.hidden || supplied)
   }
 
-  function open(id: PlanetId) {
-    if (dialog.open || !current || id !== current.selected) return
+  function showWorld(state: GameState) {
+    const id = state.selected
     byId('support-world').textContent = worlds[id].name
     portrait(byId('support-art'), id, true)
+    // A neighbouring source can serve both worlds. Its order must use the new destination.
     rows.clear()
     options.replaceChildren()
-    display(current)
-    dialog.showModal()
+    display(state)
     byId('support-body').scrollTop = 0
+  }
+
+  function open(id: PlanetId) {
+    if (dialog.open || !current || id !== current.selected) return
+    showWorld(current)
+    dialog.showModal()
   }
 
   function refresh(state: GameState, previous?: GameState) {
@@ -162,7 +193,8 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
     const available = !state.battle && !state.plan && !outcome(state) && holdsOrbit(state, selected)
     current = available ? state : undefined
     if (dialog.open) {
-      if (!available || selected !== previous?.selected) dialog.close()
+      if (!available) dialog.close()
+      else if (selected !== previous?.selected) showWorld(state)
       else display(state, previous)
     }
     byId('review-support').onclick = available ? () => open(selected) : null

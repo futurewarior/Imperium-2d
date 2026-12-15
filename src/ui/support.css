@@ -42,7 +42,7 @@
   --pad: clamp(12px, 4vw, 20px);
   --warp: #80e4e6;
   /* The pause and close buttons stay put when the last flight arrives. */
-  --offset: clamp(3dvh, 50dvh - 186px, 26dvh);
+  --offset: clamp(3dvh, 50dvh - 225px, 26dvh);
   margin-block-start: var(--offset);
   width: min(94vw, 444px);
   max-height: calc(97dvh - var(--offset));
@@ -67,7 +67,21 @@
   background: radial-gradient(ellipse at center, #25374a, transparent 80%), #0b1521;
   border-bottom: 1px solid var(--line);
 }
+#support-navigation { display: flex; justify-content: space-between; align-items: center }
+#support-navigation [hidden] { display: none }
+#support-navigation > div { flex: 1 }
+#support-navigation button { border: 1px solid var(--trim); color: var(--gold); background: #152938 }
+#support-position { font-size: 12px; color: #b7c8d6; font-variant-numeric: tabular-nums }
 #support-world { font-size: 25px }
+#support-result:not([hidden]), #support-result > span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+#support-result { margin: 6px 0 0; flex-wrap: wrap; color: #c2d2df }
+#support-result > span { white-space: nowrap; color: var(--paper); font-weight: 600 }
 #support-forces {
   display: grid;
   grid-template-columns: 1fr 35% 1fr;
@@ -197,9 +211,12 @@
 @media (max-height: 530px) and (min-width: 500px) {
   #support { width: min(96vw, 670px); --offset: clamp(2dvh, 50dvh - 130px, 18dvh); --pad: 12px }
   #support-body { display: grid; grid-template-columns: 43% 57% }
-  #support-routes:has(#support-available[hidden]) { align-self: center }
+  #support-routes:has(#support-available[hidden]) { align-self: start }
   #support-overview { border-right: 1px solid var(--line); border-bottom: 0; padding-inline: 6px }
-  #support-forces { grid-template-columns: 1fr 30% 1fr; margin-block: 14px }
+  #support-forces { grid-template-columns: 1fr 30% 1fr; margin-block: 7px }
+  #support-world { font-size: 21px }
+  #support-overview { padding-block: 6px }
+  #support-result:not([hidden]), #support-result > span { font-size: 12px }
   #support-forces .faction-tag { font-size: 12px; gap: 2px }
   #support-options button { grid-template-columns: 32px minmax(0, 1fr) auto auto; padding: 5px; gap: 3px }
   #support-options small { font-size: 12px }
