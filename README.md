@@ -2,6 +2,10 @@
 
 [Im Browser spielen](https://futurewarior.github.io/Imperium-2d/) · [Offline-Ausgabe in GitHub Actions](https://github.com/futurewarior/Imperium-2d/actions/workflows/build-and-deploy.yml)
 
+[Handytest der Grafikversion v2.0.1](https://futurewarior.github.io/Imperium-2d/v2.0.1/) · [Quellstand 5586d0d](https://github.com/futurewarior/Imperium-2d/tree/5586d0da1701e131fb917c7245660576cecd16c3)
+
+Der Test hat einen eigenen automatischen Spielstand. Die Kampagne der Hauptversion bleibt erhalten.
+
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 38 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium, Chaos und Nietklans. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
 ## Erstes Fraktionspaket · Nietklans von Vespera · v2.4.0
