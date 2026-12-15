@@ -1,5 +1,6 @@
 import { fleets } from '../assets/sprites/fleets'
 import { factions } from '../data/sector'
+import type { Ranks } from '../sim/formations'
 import type { Side } from '../sim/orbit'
 import { sprites } from './sprites'
 import { surface } from './texture'
@@ -60,7 +61,7 @@ export function drawShip(ctx: Context, x: number, y: number, angle: number, side
 }
 
 export function drawOrbitShip(
-  ctx: Context, side: Side, x: number, y: number, width: number, faceLeft = false,
+  ctx: Context, side: Side, x: number, y: number, width: number, faceLeft = false, fleet?: Ranks,
 ): void {
   ctx.save()
   ctx.translate(x, y)
@@ -69,6 +70,8 @@ export function drawOrbitShip(
   ctx.shadowColor = '#020611'
   ctx.shadowBlur = width * .032
   ctx.shadowOffsetY = width * .02
-  ctx.drawImage(sprites[side].orbit, -width / 2, -width / 4, width, width / 2)
+  const ship = fleet?.heavy ? sprites[side].battleship : fleet?.medium ? sprites[side].cruiser : sprites[side].orbit
+  const height = width * ship.naturalHeight / ship.naturalWidth
+  ctx.drawImage(ship, -width / 2, -height / 2, width, height)
   ctx.restore()
 }

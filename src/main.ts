@@ -20,13 +20,14 @@ import './ui/traffic.css'
 import './ui/tactics.css'
 import './ui/support.css'
 import './ui/classes.css'
+import './ui/comparison.css'
 import { mountArsenal } from './ui/arsenal'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
 mountArsenal()
 const storage = autosave(initialState(build))
 let state = storage.initial
-// Navigation only. A loaded v3 plan is always a normal, editable transfer.
+// Navigation only. A restored plan is always a normal, editable transfer.
 let supportTarget: PlanetId | undefined
 let timer: number | undefined
 let sampledAt = Math.floor(performance.now())

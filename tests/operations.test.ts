@@ -90,6 +90,19 @@ describe('Paket A · gemischte Verbände', () => {
     expect(act(capture, { type: 'closeBattle', id: 3 }).paused).toBe(true)
   })
 
+  it('zeigt für denselben Orbit je nach Beladung eine gehaltene oder eine eroberte Welt an', () => {
+    const equal = act(plan, { ...medium, count: 1 }, send, play, wait(7000), stop,
+      { type: 'select', id: 'silex' }, begin, { type: 'previewMove', to: 'moros' })
+    expect(routeAdvice(equal)).toEqual({ orbit: 'Orbit 18:18 Pkt.', text: 'Boden 18:18 Pkt. · +1 Infanterie nötig', risk: true })
+    expect(routeAdvice(next)).toEqual({ orbit: 'Orbit 18:18 Pkt.', text: 'Boden 21:18 Pkt. · Vorteil', risk: false })
+    const repelled = act(equal, send, play, wait(10000), { type: 'resolveBattle', id: 2 }, { type: 'closeBattle', id: 2 },
+      { type: 'land', planet: 'moros' }, { type: 'resolveBattle', id: 3 })
+    expect(repelled.owners.moros).toBe('chaos')
+    expect(groundAt(repelled, 'moros')).toEqual(group(1, { medium: 0, heavy: 1 }))
+    expect(repelled.paused).toBe(true)
+    reload(repelled)
+  })
+
   it('verwirft überzählige Klassen, gefälschte Manifeste und widersprüchliche Berichte', () => {
     for (const state of [
       { ...ready, chaosOrders: 9 },

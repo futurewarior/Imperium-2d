@@ -12,6 +12,7 @@ import type { SupportPreview } from '../sim/support'
 import { byId } from './dom'
 import { battlePanel } from './battle'
 import { campaignPanel } from './campaign'
+import { comparisonPanel } from './comparison'
 import { fleetPanel } from './fleet'
 import { orbitStatus } from './forces'
 import { icon, mountIcons } from './icons'
@@ -44,6 +45,7 @@ export function hud(initial: GameState, controls: Controls) {
     support.open(id)
   })
   const battle = battlePanel(controls.battle, support.open)
+  const comparison = comparisonPanel()
   const campaign = campaignPanel(controls.restart, controls.locate)
   const focus = byId('focus-target')
   const heading = byId('sector-heading')
@@ -201,6 +203,7 @@ export function hud(initial: GameState, controls: Controls) {
     if (state.battle || (previous?.plan && !state.plan && state.flights.length > previous.flights.length)) expand(false)
     fleet.refresh(state, previous)
     if (state.battle && !previous?.battle) production.notice('')
+    comparison.refresh(state, previous)
     support.refresh(state, previous)
     battle.refresh(state, previous)
     campaign.refresh(state, previous)

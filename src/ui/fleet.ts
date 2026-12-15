@@ -85,9 +85,6 @@ function showForces(state: GameState, to: PlanetId) {
 export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice: (message: string) => void,
   review: (id: PlanetId) => void) {
   const vessel = byId<HTMLCanvasElement>('transfer-ship')
-  const ctx = vessel.getContext('2d')
-  if (!ctx) throw new Error('Die Flottenvorschau benötigt Canvas 2D.')
-  drawOrbitShip(ctx, 'imperium', vessel.width / 2, vessel.height / 2, vessel.width)
   const move = byId<HTMLButtonElement>('move')
   const updateFlights = journeyList(inspect, notice)
   const updateLandings = landingList(inspect, review)
@@ -105,6 +102,13 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       || plan?.ships !== previous.plan?.ships
     if (routeChanged || (plan && !plan.to && (speed !== previous?.speed || state.owners !== previous?.owners))) {
       showPlan(state, issue)
+      if (plan) {
+        const ctx = vessel.getContext('2d')
+        if (!ctx) throw new Error('Die Flottenvorschau benötigt Canvas 2D.')
+        ctx.clearRect(0, 0, vessel.width, vessel.height)
+        const fleet = plan.manifest?.fleet
+        drawOrbitShip(ctx, 'imperium', vessel.width / 2, vessel.height / 2, fleet?.heavy || fleet?.medium ? 186 : vessel.width, false, fleet)
+      }
     }
     if (plan?.to && (plan !== previous?.plan || state.production !== previous.production || state.cargo !== previous.cargo
       || state.owners !== previous.owners || state.visitingShips !== previous.visitingShips

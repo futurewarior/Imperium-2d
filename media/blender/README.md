@@ -19,6 +19,10 @@ Die [Modell- und Render-Skripte](../../scripts/blender/) erzeugen die acht Welte
 
 Für die Vorschau eines einzelnen Modells im Projektstamm etwa `blender -b --factory-startup --python-exit-code 1 -P scripts/blender/render.py -- chaos --asset garrison --draft` ausführen. Der Entwurf ersetzt nur das zugehörige lokale PNG. Für eine neue Spielgrafik anschließend den vollständigen Export ausführen.
 
+## Klassenporträts ab v2.0
+
+Im Projektstamm mit Blender 4.3 und ImageMagick 7 `sh scripts/blender/classes.sh` ausführen. [class_models.py](../../scripts/blender/class_models.py) definiert die zwölf Modelle. [classes.py](../../scripts/blender/classes.py) baut Szenen, Beleuchtung und Kamera auf. Das [Exportskript](../../scripts/blender/classes.sh) schreibt die transparenten WebP-Dateien direkt nach `src/assets/sprites/`. Ein Spiel-Build verwendet die eingecheckten WebP-Dateien.
+
 ## Planeten
 
 [planet.py](../../scripts/blender/planet.py) baut alle acht Welten mit eigenen Cycles-Materialien auf. [shading.py](../../scripts/blender/shading.py) verbindet die Shader-Knoten. Die Beleuchtung ist in den Materialien berechnet. Asterion nutzt dieselbe Küstenlinie für Inseln und Siedlungslichter. Auf Varkos verbinden sich zwei unterschiedlich feine Netze aus Lavabrüchen.

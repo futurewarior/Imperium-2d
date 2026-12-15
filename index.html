@@ -164,6 +164,7 @@
             <p id="route-advice" role="status" aria-atomic="true"></p>
             <div class="confirm-row">
               <button type="button" id="change-destination">Ziel ändern</button>
+              <button type="button" id="route-tactics" aria-haspopup="dialog" aria-controls="comparison">Konter</button>
               <button type="button" id="send-fleet" class="brass" aria-describedby="itinerary travel-time route-advice"><span data-icon="ship"></span>Flotte senden</button>
             </div>
           </div>
@@ -290,7 +291,10 @@
         </div>
         <div id="support-forces">
           <div id="support-orbit"></div>
-          <canvas id="support-art" width="216" height="144" aria-hidden="true"></canvas>
+          <button type="button" id="support-tactics" aria-haspopup="dialog" aria-controls="comparison">
+            <canvas id="support-art" width="216" height="144" aria-hidden="true"></canvas>
+            <span>Konter</span>
+          </button>
           <div id="support-ground"></div>
         </div>
         <p id="support-balance" role="status"></p>
@@ -315,9 +319,29 @@
     </div>
   </dialog>
 
+  <dialog id="comparison" aria-labelledby="compare-title">
+    <header>
+      <div>
+        <div class="kicker" id="compare-phase"></div>
+        <h2 id="compare-title"></h2>
+      </div>
+      <button type="button" class="square" id="compare-close" data-icon="close" aria-label="Kräftevergleich schließen" autofocus></button>
+    </header>
+    <div id="compare-tabs" role="group" aria-label="Einsatzgebiet">
+      <button type="button" id="compare-orbit"><i data-icon="ship"></i>Orbit</button>
+      <button type="button" id="compare-ground"><i data-icon="troop"></i>Boden</button>
+    </div>
+    <div id="compare-body" tabindex="0">
+      <div id="compare-score" aria-live="polite"></div>
+      <div id="compare-units"></div>
+      <p id="compare-rule"></p>
+    </div>
+  </dialog>
+
   <dialog id="battle" aria-labelledby="battle-title" aria-describedby="battle-text report-landing report-support" closedby="none">
     <div class="battle-top">
       <span class="kicker" id="battle-phase"></span>
+      <button type="button" id="battle-tactics" aria-haspopup="dialog" aria-controls="comparison">Konter</button>
       <span id="battle-paused"><i data-icon="pause"></i>Pausiert</span>
       <button type="button" id="close-battle" aria-label="Bericht schließen" hidden>Schließen<i data-icon="close"></i></button>
     </div>
@@ -394,10 +418,11 @@
       <p>Wähle einen Planeten auf der Karte oder in der Liste der Warp-Routen. Die Auswahl zeigt nur Informationen an.</p>
       <p>Ziehe die Karte zum Verschieben. Zoome mit zwei Fingern, dem Mausrad oder den Tasten + und −.</p>
       <h3 class="kicker">Flotten verlegen</h3>
-      <p>Wähle „Verlegen“ und ein direkt verbundenes Ziel. Mit + und − bestimmst du, wie viele Bodentrupps mitfliegen. „Alle“ wählt den aktuellen Bestand. „Keine“ setzt die Auswahl zurück.</p>
+      <p>Wähle „Verlegen“ und ein direkt verbundenes Ziel. Mit + und − bestimmst du für jede Klasse, wie viele Bodentrupps mitfliegen. „Alle“ wählt den aktuellen Bestand. „Keine“ setzt die Auswahl zurück. Unter „Konter“ vergleichst du beide Seiten vor dem Abflug.</p>
       <p>Die Vorschau zeigt, wie viele Trupps am Boden bleiben und wie viele an Bord sein werden. Erst „Flotte senden“ schifft die gewählten Trupps ein. In der Pause wartet die Flotte auf das Fortsetzen.</p>
       <h3 class="kicker">Orbit und Landung</h3>
-      <p>Bei Feindkontakt pausiert die Partie. „Gefecht auswerten“ entscheidet den Kampf einmalig. Die größere Streitmacht siegt. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger. Der Sieger behält die Differenz, mindestens eine Einheit.</p>
+      <p>Bei Feindkontakt pausiert die Partie. „Gefecht auswerten“ entscheidet den Kampf einmalig. Die höhere Punktzahl aus Stärke und Konterbonus siegt. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger.</p>
+      <p>Der Sieger verliert so viele Einheiten, wie es dem Verhältnis der gegnerischen zur eigenen Punktzahl entspricht. Verluste werden abgerundet. Mindestens eine Einheit bleibt erhalten, die schwersten zuerst.</p>
       <p>Ein Sieg im Orbit ändert den Bodenbesitz nicht. Wähle mit Truppen an Bord „Landung starten“ und werte das Landungsgefecht aus. Bei einem Zwischenstopp bleiben die Truppen an Bord, auf eigenen Welten gehen sie an Land. Geht die Flotte verloren, gehen auch die Truppen an Bord verloren.</p>
       <p>Unter „Flotten“ zeigt der Planetenname die Welt auf der Karte. Mit „Prüfen“ vergleichst du gehaltene Orbits, auch nach einer gescheiterten Landung. Die Pfeile wechseln das Ziel. Die Vorschau zählt nur Trupps vor Ort.</p>
       <p>Auch vom Bericht aus kannst du die Verstärkung prüfen. Wähle eine Route und bestätige mit „Flotte senden“. Erst nach Ankunft zählen die Trupps für die Landung.</p>

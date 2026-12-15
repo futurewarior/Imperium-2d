@@ -49,14 +49,14 @@ function drawForce(ctx: Context, force: GroundForce, mirror = false) {
   ctx.shadowBlur = 12
   ctx.shadowOffsetY = 4
   // One representative per type. The adjacent text carries the exact count.
-  function draw(view: GroundSprite, x: number, bottom: number, size: number) {
+  function draw(view: GroundSprite | 'walker' | 'elite', x: number, bottom: number, size: number) {
     const image = sprites[side][view]
     const h = size * height
     const w = h * image.naturalWidth / image.naturalHeight
     ctx.drawImage(image, x * height - w / 2, -bottom * height - h, w, h)
   }
   if (garrison) draw('garrison', pair ? -.36 : 0, pair ? .14 : .02, pair ? .85 : .96)
-  if (troops > 0) draw('troop', pair ? .33 : 0, -.01, 1)
+  if (troops > 0) draw(force.model ?? 'troop', pair ? .33 : 0, -.01, 1)
   ctx.restore()
 }
 

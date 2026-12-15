@@ -22,8 +22,9 @@ function showBalance(state: GameState, id: PlanetId) {
   orbit.replaceChildren(factionTag('imperium'), own, 'an Bord')
   ground.replaceChildren(factionTag(state.owners[id]), enemy, 'am Boden')
   const line = byId('support-balance')
-  const text = missing ? points ? '+' + missing + ' Infanterie nötig' : shortage(missing) + ' zum Vorteil'
+  const verdict = missing ? points ? '+' + missing + ' Infanterie nötig' : shortage(missing) + ' zum Vorteil'
     : defenders ? 'Vorteil bei der Landung' : 'Boden unverteidigt'
+  const text = points ? points + ' Pkt. · ' + verdict : verdict
   line.classList.toggle('risk', missing > 0)
   if (line.textContent !== text) line.replaceChildren(icon(missing ? 'warning' : 'check'), text)
   const result = byId('support-result')

@@ -2,7 +2,7 @@ import { home, target, worlds, type PlanetId } from '../data/sector'
 import { outcome } from '../sim/campaign'
 import { battleScene } from '../render/battleScene'
 import { stationed } from '../render/groundForces'
-import { landingBlocker, type Battle, type BattleCommand } from '../sim/combat'
+import { assessment, landingBlocker, type Battle, type BattleCommand } from '../sim/combat'
 import { cargoAt, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { landingBalance } from '../sim/support'
@@ -79,15 +79,16 @@ function title(battle: Battle) {
 }
 
 function summary(state: GameState, battle: Battle) {
-  const { report, kind, planet, attacker, attack, defense } = battle
+  const { report, kind, planet, attacker, defense } = battle
   const name = worlds[planet].name
   if (!report) {
     if (!defense) return kind === 'orbit'
       ? 'Im Orbit gibt es keine Verteidiger. Der Bodenbesitz bleibt unverändert.'
       : 'Der Boden ist unverteidigt. Erst die Auswertung überträgt die Kontrolle.'
-    const rule = attack === defense
+    const { left, right } = assessment(battle)
+    const rule = left.score === right.score
       ? 'Bei Gleichstand gewinnt ' + (kind === 'orbit' ? 'der Angreifer.' : 'der Verteidiger.')
-      : 'Die größere Streitmacht gewinnt.'
+      : 'Die höhere Punktzahl gewinnt.'
     return rule + (kind === 'orbit' ? ' Der Kampf entscheidet nur über den Orbit.'
       : ' Eine erfolgreiche Landung überträgt die Kontrolle über ' + name + '.')
   }
@@ -214,7 +215,9 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     forceColumn(battle, true, details?.attack, portraits?.attack)
     forceColumn(battle, false, details?.defense, portraits?.defense)
     showAftermath(battle, details)
-    byId('battle-text').textContent = summary(state, battle)
+    const { left, right } = assessment(battle)
+    const points = battle.lineup ? left.score + ':' + right.score + ' Pkt. · ' : ''
+    byId('battle-text').textContent = points + summary(state, battle)
     byId('battle-orbit').replaceChildren(!report && battle.kind === 'orbit' && !battle.defense
       ? 'Unverteidigt' : orbitTag(state, battle.planet))
     byId('battle-ground').replaceChildren(factionTag(state.owners[battle.planet]))

@@ -2,15 +2,44 @@
 
 [Im Browser spielen](https://futurewarior.github.io/Imperium-2d/) · [Offline-Ausgabe in GitHub Actions](https://github.com/futurewarior/Imperium-2d/actions/workflows/build-and-deploy.yml)
 
-Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 16 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 28 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+
+## Phase 2 · Paket A · v2.0.0
+
+Die **Werft** baut drei Schiffsklassen. Die **Garnison** rekrutiert drei Truppentypen. Unter „Einheiten & Konter“ im Spielmenü kannst du die Modelle, Kosten, Bauzeiten und Waffen beider Seiten vergleichen. Chaos baut die Verteidigung von Moros ab Tick 30 mit einem eigenen Vorrat von 232 Requisition auf.
+
+| Einsatz | Klasse | Imperium | Chaos | Stärke | Kontert | Schwäche |
+| --- | --- | --- | --- | ---: | --- | --- |
+| Orbit | Fregatte | Lichtfalke | Dorn | 2 | Schlachtschiff | Kreuzer |
+| Orbit | Kreuzer | Aurelia | Nachtwind | 3 | Fregatte | Schlachtschiff |
+| Orbit | Schlachtschiff | Bastion | Abgrund | 4 | Kreuzer | Fregatte |
+| Boden | Infanterie | Legionäre | Aschenbund | 2 | Läufer | Elite |
+| Boden | Elite | Goldene Wacht | Blutgarde | 3 | Infanterie | Läufer |
+| Boden | Läufer | Koloss | Malmer | 4 | Elite | Infanterie |
+
+Ein passendes Konterpaar bringt **drei Zusatzpunkte**. Zwei Fregatten gegen ein Schlachtschiff haben zusammen vier Basispunkte und erhalten einmal drei Punkte für das eine Ziel. Die höhere Summe gewinnt. Bei Gleichstand siegt im Orbit der Angreifer und am Boden die Verteidigung. Die unterlegene Seite verliert alle eingesetzten Einheiten. Für die Verluste des Siegers multipliziert das Spiel seine Einheitenzahl mit den gegnerischen Punkten, teilt durch die eigenen Punkte und rundet ab. Mindestens eine Einheit bleibt erhalten, die schwersten zuerst.
+
+„Konter“ zeigt in der Route, bei der Landungsprüfung und im Gefecht die aktuellen Kräfte und jeden Bonus. In der Route kannst du zwischen Orbit und Boden wechseln. Der Bericht hält die ursprüngliche Aufstellung und die Verluste je Klasse fest. Die Vorschau erteilt keine Befehle und verändert den Pausenstatus nicht.
+
+### Testpartie über Silex
+
+1. Sichere deine laufende Partie per JSON-Export und lade den [Testspielstand](tests/fixtures/paket-a.json) über das Spielmenü. Die Datei stammt aus einer [regulär gespielten Kampagne](tests/scenario.ts).
+2. Verlege die Flotte von Asterion nach Silex. Wähle „Alle“ und nimm eine Infanterie wieder heraus. Eine Infanterie, zwei Elite-Trupps und ein Läufer reisen mit. Starte die Zeit und pausiere nach der Ankunft nach sieben Sekunden bei 1×.
+3. Wähle Silex und verlege nach Moros. Prüfe unter „Konter“ den Orbit mit 18 zu 18 und den Boden mit 21 zu 18 Punkten. Sende die Flotte und setze die Zeit fort. Nach zehn Sekunden bei 1× pausiert der Orbitkontakt automatisch.
+4. Werte das Gefecht aus. Ein Schlachtschiff bleibt übrig. Chaos hält den Boden. Über „Bericht schließen & prüfen“ kannst du die Landung starten. Nach der Auswertung hält ein imperialer Läufer Moros.
+5. Lade zum Vergleich denselben Spielstand und lass zusätzlich einen Elite-Trupp auf Asterion. Der Orbit bleibt gleich, aber bei 18 zu 18 Punkten hält Chaos den Boden.
+
+Spielstände der Formate v1 bis v3 werden beim Laden in **v4** übernommen. Bisherige Schiffe zählen als Fregatten und Bodentrupps als Infanterie. V4 speichert die Klassen in der Warteschlange, am Boden, in Flügen, im Orbit, in der Vorschau und im Gefechtsbericht. Behalte einen Export des alten Formats, wenn du weiter mit v1.x spielen willst.
+
+## Sektorkampagne
 
 Unter „Info & Routen“ lassen sich alle acht Welten in Großansicht durchblättern. Helion trägt ein Ringsystem, Nivis einen zerbrochenen Eispanzer. Karth ist an den beleuchteten Industriebezirken zu erkennen, Lyra am Flussnetz, Silex am Canyon und Moros am violetten Sturmauge. Bei einer Eroberung bleibt das Planetenbild erhalten. Farbe und Symbol zeigen den aktuellen Besitz an.
 
-„Info & Routen“ zeigt die stationierten Truppen und fertigen Garnisonen unabhängig von der Flotte im Orbit. Die Zahl neben dem Trupp gibt die Stärke an. Eine Garnison ist ein Gebäude und zählt bei einer Landung nicht als zusätzlicher Trupp. Der Bericht zeigt die Überlebenden und den neuen Bodenbesitz.
+„Info & Routen“ zeigt die stationierten Truppen und fertigen Garnisonen unabhängig von der Flotte im Orbit. Die Zahl neben dem Trupp gibt die Stückzahl an. Eine Garnison ist ein Gebäude und zählt bei einer Landung nicht als zusätzlicher Trupp. Der Bericht zeigt die Überlebenden und den neuen Bodenbesitz.
 
 Unter „Flotten“ steht die nächste Ankunft ganz oben. Bei gleicher Ankunftszeit entscheidet die Flugnummer. Zum Vergleich in Pause zuerst von Karth nach Lyra starten und dann von Asterion einen Trupp nach Helion mitnehmen. Der Flug nach Helion steht mit 8 Sekunden vor dem nach Lyra mit 10 Sekunden. Bei 2× halbiert sich die angezeigte Restzeit. Erst „Fortsetzen“ bewegt die Schiffe. Tippe auf einen Flug, um den Zielplaneten auf der Karte zu zentrieren.
 
-Die Vorschau beim Verlegen vergleicht deine Kräfte links mit den bekannten Gegnern rechts. Bei 1 gegen 1 gewinnt im Orbit der Angreifer, am Boden die Verteidigung. Ändere die Zahl der mitreisenden Bodentrupps, um sofort zu sehen, wie viele zur Eroberung fehlen. Die Vorschau zählt die geplante Flotte und bereits am Ziel eingetroffene Kräfte. Weitere Ankünfte können die Lage verändern.
+Die Vorschau beim Verlegen vergleicht deine Kräfte links mit den bekannten Gegnern rechts. Ändere die Beladung je Truppentyp und beobachte die Prognose. Die Vorschau zählt die geplante Flotte und bereits am Ziel eingetroffene Kräfte. Weitere Ankünfte und Bauabschlüsse können die Lage verändern.
 
 Die Zahl am Reiter „Flotten“ zählt laufende Flüge und eigene Orbits über fremden oder neutralen Welten. Auch nach einer gescheiterten Landung bleiben die Schiffe hier auffindbar. Tippe auf den Planetennamen für die Karte oder auf „Prüfen“ für die Landungsvorschau. Mit den Pfeilen wechselst du zwischen gehaltenen Orbits.
 
@@ -20,7 +49,7 @@ Die Zahl am Reiter „Flotten“ zählt laufende Flüge und eigene Orbits über 
 
 „Bericht schließen & prüfen“ öffnet die Verstärkung direkt beim betroffenen Planeten. Die Partie bleibt pausiert. Auf der Karte erreichst du dieselbe Ansicht neben „Landung starten“. Jede direkte Route zeigt das Kräfteverhältnis mit der vorgeschlagenen Flotte und den derzeitigen Trupps im Orbit. „Route prüfen“ öffnet die Verlegung. Bereits eingeschiffte Trupps reisen mit. Die zusätzliche Beladung kannst du ändern.
 
-Erst „Flotte senden“ erteilt den Auftrag. Nach Senden oder Abbrechen kehrst du zur Verstärkung am Ziel zurück. Ein Zielwechsel oder das Laden einer gespeicherten Vorschau führt zur normalen Verlegung. Der Spielstand bleibt im Format v3.
+Erst „Flotte senden“ erteilt den Auftrag. Nach Senden oder Abbrechen kehrst du zur Verstärkung am Ziel zurück. Ein Zielwechsel oder das Laden einer gespeicherten Vorschau führt zur normalen Verlegung.
 
 Unter „Im Anflug“ siehst du die verbleibende Flugzeit und den frühesten Vorteil am Boden bei unveränderter Verteidigung. Gleichzeitige Transporte zählen zusammen. Erreicht Chaos den Orbit vorher oder gleichzeitig, warnt die Vorschau vor dem Feindkontakt. Nach der Ankunft kannst du bei einem Vorteil direkt „Landung starten“ wählen. „Gefecht auswerten“ bleibt ein eigener Schritt. Die Karte erlaubt weiterhin eine riskante Landung.
 
@@ -37,7 +66,7 @@ Bei mehreren gleichzeitigen Kontakten zeigt „Weiter“ das nächste Gefecht. �
 | Ort | Inhalt | Im Spiel |
 | --- | --- | --- |
 | [src/render](src/render/) | Sternenhimmel, Planeten, Routen, Markierungen und Flottenebene | Als Code eingebettet |
-| [src/assets/sprites](src/assets/sprites/) | 16 transparente WebP-Grafiken | Als Daten-URLs eingebettet |
+| [src/assets/sprites](src/assets/sprites/) | 28 transparente WebP-Grafiken | Als Daten-URLs eingebettet |
 | [scripts/blender](scripts/blender/) | Modellierung, Kamera, Licht und Export | Ausgeschlossen |
 | [media/blender](media/blender/) | Lokale Szenen und ungekürzte Renderausgaben | Ausgeschlossen |
 | [media/trailers](media/trailers/) | Externe Clips, Schnittprojekte und Trailer | Ausgeschlossen |

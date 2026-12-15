@@ -1,3 +1,4 @@
+import { classArt } from '../assets/sprites/classes'
 import { fleets } from '../assets/sprites/fleets'
 import { ground } from '../assets/sprites/ground'
 import { planetArt } from '../assets/sprites/planets'
@@ -21,6 +22,10 @@ function loadSide(side: Side) {
     orbit: load(side + ' / orbit', fleets[side].orbit),
     troop: load(side + ' / troop', ground[side].troop),
     garrison: load(side + ' / garrison', ground[side].garrison),
+    cruiser: load(side + ' / cruiser', classArt[side].cruiser),
+    battleship: load(side + ' / battleship', classArt[side].battleship),
+    elite: load(side + ' / elite', classArt[side].elite),
+    walker: load(side + ' / walker', classArt[side].walker),
   }
 }
 

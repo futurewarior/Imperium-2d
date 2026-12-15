@@ -17,8 +17,12 @@
 .design p { grid-column: 1 / -1; margin: 0; color: #8fe6e2; font-size: 13px }
 .design p + p { color: #ffb192 }
 #units .unit-art { height: 44px }
-#units .product { grid-template-columns: 52px minmax(0, 1fr) minmax(78px, 30%); gap: 7px }
+#units .product {
+  grid-template-columns: 46px minmax(0, 1fr) 86px; gap: 6px; padding: 3px 7px;
+}
+#units .price { margin-top: 1px }
 #units .product-art { width: 100% }
+.unit-role { display: block; font-size: 12px; font-weight: 400; color: #a4d5dd; line-height: 1.3 }
 #units .product > span:nth-child(2) { overflow-wrap: anywhere }
 @media (max-width: 380px), (min-width: 901px) and (max-width: 1179px) {
   #units .product { grid-template-columns: 40px minmax(0, 1fr) 82px; gap: 6px; padding-inline: 5px; font-size: 14px }

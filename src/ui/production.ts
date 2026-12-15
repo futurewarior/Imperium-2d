@@ -1,5 +1,5 @@
 import { productFor, productIds, products, starting, type ProductId } from '../data/production'
-import { theatreOf, unitStats } from '../data/classes'
+import { classNames, theatreOf, unitStats } from '../data/classes'
 import { quantity } from '../sim/formations'
 import { fleetAt, groundAt } from '../sim/orbit'
 import { unitArt } from './arsenal'
@@ -31,7 +31,12 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
   const price = document.createElement('span')
   price.id = 'price-' + id
   price.className = 'price'
-  description.append(product.name, stock, price)
+  const role = document.createElement('span')
+  role.id = 'role-' + id
+  role.className = 'unit-role'
+  description.append(product.name, stock)
+  if (!building) description.append(role)
+  description.append(price)
 
   const action = document.createElement('span')
   action.className = 'order-action'
@@ -42,7 +47,9 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
   if (building) picture.append(icon(id))
   button.append(picture, description, action)
   const inventory = building ? 'slots' : stock.id
-  button.setAttribute('aria-describedby', [price.id, inventory, action.id, 'control-reason'].join(' '))
+  const hints = [price.id, inventory, action.id, 'control-reason']
+  if (!building) hints.push(role.id)
+  button.setAttribute('aria-describedby', hints.join(' '))
   byId(building ? 'buildings' : 'units').append(button)
 
   return (state: GameState) => {
@@ -55,6 +62,7 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
       price.replaceChildren(icon('requisition'), design.cost + ' Req.', icon('timer'), design.ticks + ' Ticks')
       if (!building) {
         const stats = unitStats(side, id)
+        role.textContent = stats.power + ' Pkt. · kontert ' + classNames[stats.strong]
         picture.replaceChildren(unitArt(side, id))
         button.title = stats.name + ' · ' + stats.weapon + ' · Stärke ' + stats.power
       } else if (id === 'garrison') {
@@ -138,7 +146,7 @@ export function productionPanel(order: (id: ProductId) => void) {
     if (previous && state.production !== previous.production) reportOrders(state, previous)
     const control = controlBlocker(state, id)
     const lastSite = previous?.selected === id ? previous.production[id] : undefined
-    if (site.buildings !== lastSite?.buildings || site.units.troop !== lastSite.units.troop
+    if (site.buildings !== lastSite?.buildings || site.units.troop !== lastSite.units.troop || state.rosters[id].ground !== previous?.rosters[id].ground
       || state.owners[id] !== previous?.owners[id]) showGround(state)
     if (site !== lastSite || previous?.paused !== state.paused || previous.owners !== state.owners) {
       showQueue(site, state)
