@@ -1,9 +1,10 @@
 import { DAILY_INCOME, START_REQUISITION } from '../data/economy'
-import { products, starting } from '../data/production'
+import { defenseOrders, productFor, products, starting } from '../data/production'
 import { home, planetIds, routeBetween, target } from '../data/sector'
 import { dayOf, TICK_MS } from '../sim/clock'
-import { availableTroops } from '../sim/movement'
-import { cargoAt, shipsAt } from '../sim/orbit'
+import { localAt, planFleet, planLoad } from '../sim/movement'
+import { contains, specialists } from '../sim/formations'
+import { cargoAt, fleetAt, shipsAt } from '../sim/orbit'
 import { isBuilding } from '../sim/production'
 import type { GameState } from '../sim/state'
 import { validEncounters } from './encounters'
@@ -14,27 +15,32 @@ function validProduction(state: GameState, budget: number): boolean {
   for (const planet of planetIds) {
     const { buildings, queue, units } = state.production[planet]
     const owner = state.owners[planet]
-    if (owner !== 'imperium' && queue.length) return false
+    if (owner !== 'imperium' && queue.length && (owner !== 'chaos' || planet !== 'moros')) return false
     if (owner === 'neutral' && (buildings.length || units.ship || units.troop)) return false
     const slots = new Set(buildings)
     if (slots.size !== buildings.length) return false
     let previous = 0
     for (const { id, elapsedTicks, product } of queue) {
-      if (id <= previous || id > state.lastDebitId || ids.has(id)) return false
-      const { ticks, requires, cost } = products[product]
+      if (owner === 'neutral' || id <= previous) return false
+      if (owner === 'chaos') {
+        if (id > state.chaosOrders || product !== defenseOrders[id - 1]) return false
+      } else if (id > state.lastDebitId || ids.has(id)) return false
+      const { ticks, requires, cost } = productFor(owner, product)
       if (elapsedTicks >= ticks || elapsedTicks > state.ticks || (previous && elapsedTicks)) return false
       if (requires && !buildings.includes(requires)) return false
       if (isBuilding(product)) {
         if (slots.has(product)) return false
         slots.add(product)
       }
-      ids.add(id)
+      if (owner === 'imperium') {
+        ids.add(id)
+        spent += cost
+      }
       previous = id
-      spent += cost
     }
     if (slots.size > starting[planet].slots) return false
   }
-  return spent <= budget - state.requisition
+  return spent <= budget - state.requisition && (!state.chaosOrders || state.ticks >= 20 + state.chaosOrders * 10)
 }
 
 function validMovement(state: GameState, budget: number): boolean {
@@ -51,15 +57,20 @@ function validMovement(state: GameState, budget: number): boolean {
     for (const side of ['imperium', 'chaos'] as const) {
       const cargo = cargoAt(state, planet, side)
       const ships = shipsAt(state, planet, side)
+      const mix = state.rosters[planet][side]
+      if (specialists(mix.fleet) > ships || specialists(mix.troops) > cargo) return false
       if (cargo && (!ships || (owner === side && !contestedOrbit))) return false
       units += ships + cargo
     }
+    if (specialists(state.rosters[planet].ground) > state.production[planet].units.troop) return false
     units += state.production[planet].units.troop
   }
   let previous = 0
   const timeMs = state.ticks * TICK_MS + state.remainderMs
   for (const flight of state.flights) {
     const { id, from, to, durationMs, remainingMs } = flight
+    if (flight.manifest && (specialists(flight.manifest.fleet) > flight.ships
+      || specialists(flight.manifest.troops) > flight.troops)) return false
     const route = routeBetween(from, to)
     if (id <= previous || id > state.lastFlightId || !route || durationMs !== route.ticks * TICK_MS
       || remainingMs > durationMs || durationMs - remainingMs > timeMs) return false
@@ -68,12 +79,13 @@ function validMovement(state: GameState, budget: number): boolean {
   }
   // An upper bound, not a reconstruction of costs or combat history.
   const initial = planetIds.reduce((sum, id) => sum + starting[id].units.ship + starting[id].units.troop, 0)
-  if (units > initial + Math.floor(budget / Math.min(products.ship.cost, products.troop.cost))) return false
+  if (units > initial + Math.max(0, state.chaosOrders - 1)
+    + Math.floor(budget / Math.min(products.ship.cost, products.troop.cost))) return false
   if (!plan) return true
-  const { from, to, troopsToLoad, ships } = plan
-  return from === state.selected && ships <= shipsAt(state, from)
+  const { from, to, troopsToLoad } = plan
+  return from === state.selected && contains(fleetAt(state, from), planFleet(plan))
     && (!to || !!routeBetween(from, to))
-    && (!troopsToLoad || (!!to && troopsToLoad <= availableTroops(state, from)))
+    && (!troopsToLoad || !!to) && contains(localAt(state, from), planLoad(plan))
 }
 
 export function invalidReason(state: GameState): string | null {

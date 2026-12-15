@@ -16,3 +16,12 @@
 .design span, .design small { color: #cedcea; font-size: 12px }
 .design p { grid-column: 1 / -1; margin: 0; color: #8fe6e2; font-size: 13px }
 .design p + p { color: #ffb192 }
+#units .unit-art { height: 44px }
+#units .product { grid-template-columns: 52px minmax(0, 1fr) minmax(78px, 30%); gap: 7px }
+#units .product-art { width: 100% }
+#units .product > span:nth-child(2) { overflow-wrap: anywhere }
+@media (max-width: 380px), (min-width: 901px) and (max-width: 1179px) {
+  #units .product { grid-template-columns: 40px minmax(0, 1fr) 82px; gap: 6px; padding-inline: 5px; font-size: 14px }
+  #units .price { font-size: 11px; gap: 3px }
+  #units .price svg { width: 12px }
+}

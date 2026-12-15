@@ -74,7 +74,7 @@ export function landingList(locate: (id: PlanetId) => void, review: (id: PlanetI
       const detail = document.createElement('span')
       detail.className = 'assessment'
       detail.append(icon(balance.missing ? 'warning' : 'check'),
-        balance.aboard ? landingAdvice(balance) : shortage(balance.missing))
+        balance.aboard ? landingAdvice(balance) : balance.points ? '+' + balance.missing + ' Infanterie nötig' : shortage(balance.missing))
       button.classList.toggle('risk', balance.missing > 0)
       button.replaceChildren(title, factionTag(state.owners[id]), cargo, detail)
       showArrival(button, state, id)

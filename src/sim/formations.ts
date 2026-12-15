@@ -58,3 +58,23 @@ export function compare(kind: Theatre, attack: Formation, defense: Formation) {
   const remaining = strongest(winner, Math.max(winner.total ? 1 : 0, winner.total - losses))
   return { left, right, won, remaining }
 }
+
+// Extra standard units can trigger opposing counters as well as friendly ones.
+// The score difference is linear between the two matching limits, even for large saves.
+export function standardNeeded(kind: Theatre, own: Formation, enemy: Formation) {
+  const gap = (add: number) => {
+    const force = group(own.total + add, own)
+    return matchup(kind, enemy, force).score - matchup(kind, force, enemy).score + Number(kind === 'ground')
+  }
+  const light = own.total - specialists(own)
+  let start = 0
+  for (const limit of [enemy.heavy - light, enemy.medium - light].sort((a, b) => a - b)) {
+    if (limit <= start) continue
+    const delta = gap(start)
+    if (delta <= 0) return start
+    const slope = delta - gap(start + 1)
+    if (slope > 0 && delta <= slope * (limit - start)) return start + Math.ceil(delta / slope)
+    start = limit
+  }
+  return start + Math.max(0, Math.ceil(gap(start) / 2))
+}

@@ -1,8 +1,9 @@
+import { classNames, designs, theatreOf, type Army, type ClassId } from './classes'
 import type { PlanetId } from './sector'
 
 export type BuildingId = 'shipyard' | 'garrison'
 export type UnitId = 'ship' | 'troop'
-export type ProductId = BuildingId | UnitId
+export type ProductId = BuildingId | ClassId
 
 interface Product {
   readonly name: string
@@ -11,16 +12,32 @@ interface Product {
 }
 
 type Catalog = Record<BuildingId, Product & { kind: 'building', requires: null }>
-  & Record<UnitId, Product & { kind: 'unit', requires: BuildingId }>
+  & Record<ClassId, Product & { kind: 'unit', requires: BuildingId }>
+
+function unit(id: ClassId, side: Army) {
+  const { cost, ticks } = designs[side][id]
+  const requires: BuildingId = theatreOf(id) === 'orbit' ? 'shipyard' : 'garrison'
+  return { name: classNames[id], cost, ticks, kind: 'unit', requires } as const
+}
 
 export const products = {
   shipyard: { name: 'Werft', cost: 40, ticks: 8, kind: 'building', requires: null },
   garrison: { name: 'Garnison', cost: 30, ticks: 6, kind: 'building', requires: null },
-  ship: { name: 'Raumschiff', cost: 30, ticks: 6, kind: 'unit', requires: 'shipyard' },
-  troop: { name: 'Bodentrupp', cost: 20, ticks: 4, kind: 'unit', requires: 'garrison' },
+  ship: unit('ship', 'imperium'), troop: unit('troop', 'imperium'),
+  cruiser: unit('cruiser', 'imperium'), battleship: unit('battleship', 'imperium'),
+  elite: unit('elite', 'imperium'), walker: unit('walker', 'imperium'),
 } as const satisfies Catalog
 
 export const productIds = Object.keys(products) as ProductId[]
+
+export function productFor(side: Army, id: ProductId) {
+  return side === 'chaos' && id !== 'shipyard' && id !== 'garrison' ? unit(id, side) : products[id]
+}
+
+// Fixed defensive procurement, independent of the player's treasury.
+export const defenseOrders = ['shipyard', 'elite', 'cruiser', 'walker', 'battleship'] as const
+export const reserve = (issued: number) => 232 - defenseOrders.slice(0, issued)
+  .reduce((sum, id) => sum + productFor('chaos', id).cost, 0)
 
 interface StartingSite {
   readonly slots: number

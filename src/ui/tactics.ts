@@ -1,7 +1,9 @@
 import { planetIds, worlds, type PlanetId } from '../data/sector'
 import { outcome } from '../sim/campaign'
-import { battleOutcome, requiredAttack, type Battle } from '../sim/combat'
-import { knownEnemies, plannedTroops, shipsAt } from '../sim/movement'
+import { assessment, battleOutcome, forces, type Battle } from '../sim/combat'
+import { aboardAt, fleetAt, groundAt } from '../sim/orbit'
+import { compare, group, join, specialists, standardNeeded } from '../sim/formations'
+import { embarked, planFleet } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { holdsOrbit, landingBalance, supportRoutes } from '../sim/support'
 import { flightsByArrival, flightStatus, travelTime } from './travel'
@@ -16,17 +18,17 @@ export function incomingTroops(state: GameState, to: PlanetId) {
 export function landingForecast(state: GameState, to: PlanetId) {
   const flights = flightsByArrival(state.flights.filter(f => f.to === to))
   let balance = landingBalance(state, to)
-  let incoming = 0
+  let incoming = group(0)
   let remainingMs = 0
   for (const [index, flight] of flights.entries()) {
     if (!balance.missing) break
     remainingMs = flight.remainingMs
     if (flight.faction === 'chaos') return { flights, kind: 'contact', remainingMs } as const
-    incoming += flight.troops
+    incoming = join(incoming, group(flight.troops, flight.manifest?.troops))
     if (flights[index + 1]?.remainingMs === remainingMs) continue
     balance = landingBalance(state, to, incoming)
   }
-  const kind = !incoming ? 'unchanged' : balance.missing ? 'short' : 'advantage'
+  const kind = !incoming.total ? 'unchanged' : balance.missing ? 'short' : 'advantage'
   return { flights, kind, remainingMs, balance } as const
 }
 
@@ -36,10 +38,10 @@ export function shortage(count: number) {
 
 // Only the force already in orbit can participate in a landing now.
 export function landingPreview(state: GameState, id: PlanetId) {
-  const { aboard, defenders } = landingBalance(state, id)
-  if (!aboard || !holdsOrbit(state, id)) return null
+  const aboard = aboardAt(state, id)
+  if (!aboard.total || !holdsOrbit(state, id)) return null
   return battleOutcome({
-    kind: 'ground', attacker: 'imperium', defender: state.owners[id], attack: aboard, defense: defenders,
+    kind: 'ground', attacker: 'imperium', defender: state.owners[id], ...forces(aboard, groundAt(state, id)),
   })
 }
 
@@ -58,15 +60,20 @@ export function reportSupport(state: GameState) {
     return cargo + ' im Anflug aus ' + worlds[flight.from].name + ' · ' + flightStatus(state, flight).seconds + ' s'
   }
   const option = supportRoutes(state, to)[0]
-  if (!option) return shortage(landingBalance(state, to).missing) + ' zum Vorteil'
+  if (!option) {
+    const balance = landingBalance(state, to)
+    return balance.points ? 'Benötigt · +' + balance.missing + ' Infanterie' : shortage(balance.missing) + ' zum Vorteil'
+  }
   return 'Verstärkung ab ' + worlds[option.from].name + ' möglich · ' + travelTime(option.from, to, state.speed).time
 }
 
-export function landingAdvice({ aboard, defenders, missing }: ReturnType<typeof landingBalance>) {
+export function landingAdvice(balance: ReturnType<typeof landingBalance>) {
+  const { aboard, defenders, missing, points } = balance
   if (!aboard) return 'Ohne Bodentrupps keine Landung'
   if (!defenders) return 'Boden unverteidigt'
-  const ratio = aboard + ':' + defenders + ' · '
+  const ratio = points ? points + ' Pkt. · ' : aboard + ':' + defenders + ' · '
   if (!missing) return ratio + 'Vorteil'
+  if (points) return ratio + '+' + missing + ' Infanterie nötig'
   return ratio + shortage(missing)
 }
 
@@ -76,7 +83,7 @@ export function landingSites(state: GameState) {
 }
 
 export function favoredSide(battle: Battle) {
-  return battle.attack >= requiredAttack(battle.kind, battle.defense) ? battle.attacker : battle.defender
+  return assessment(battle).won ? battle.attacker : battle.defender
 }
 
 // A snapshot of the chosen fleet and the current orbit. Other flights may still change the odds.
@@ -84,17 +91,21 @@ export function routeAdvice(state: GameState) {
   const plan = state.plan
   if (!plan?.to) return null
   const { to } = plan
-  const enemy = knownEnemies(state, to).ship
-  const ships = plan.ships + shipsAt(state, to)
-  const orbit = enemy ? 'Orbit ' + ships + ':' + enemy : ''
-  const missing = requiredAttack('orbit', enemy) - ships
+  const opponent = fleetAt(state, to, 'chaos')
+  const enemy = opponent.total
+  const fleet = join(planFleet(plan), fleetAt(state, to))
+  const { left, right } = compare('orbit', fleet, opponent)
+  const mixed = specialists(fleet) || specialists(opponent)
+  const orbit = !enemy ? '' : mixed ? 'Orbit ' + left.score + ':' + right.score + ' Pkt.' : 'Orbit ' + fleet.total + ':' + enemy
+  const missing = standardNeeded('orbit', fleet, opponent)
   if (missing > 0) {
+    if (mixed) return { orbit: '', risk: true, text: orbit + ' · +' + missing + (missing === 1 ? ' Fregatte nötig' : ' Fregatten nötig') }
     return { orbit: '', risk: true, text: orbit + ' · ' + missing + (missing === 1 ? ' Schiff fehlt' : ' Schiffe fehlen') }
   }
   if (state.owners[to] === 'imperium') {
     return { orbit, risk: false, text: enemy ? 'Orbit zurückerobern' : 'Nachschub landet automatisch' }
   }
-  const landing = landingBalance(state, to, plannedTroops(state))
+  const landing = landingBalance(state, to, embarked(state, plan))
   if (!landing.aboard) {
     return { orbit, risk: true, text: enemy ? 'Keine Landung möglich' : landingAdvice(landing) }
   }

@@ -2,6 +2,7 @@ import { START_REQUISITION } from '../data/economy'
 import { home, perPlanet, worlds, type Faction, type PlanetId } from '../data/sector'
 import type { CampaignEvent } from './campaign'
 import type { Battle } from './combat'
+import { basic, type Manifest, type Ranks } from './formations'
 import type { Flight, MovePlan, Side } from './movement'
 import { initialProduction, type Production } from './production'
 
@@ -11,6 +12,17 @@ export interface BuildInfo {
 }
 
 export type Speed = 1 | 2
+export interface Roster {
+  readonly ground: Ranks
+  readonly imperium: Manifest
+  readonly chaos: Manifest
+}
+
+export function emptyRosters() {
+  return perPlanet((): Roster => ({
+    ground: basic, imperium: { fleet: basic, troops: basic }, chaos: { fleet: basic, troops: basic },
+  }))
+}
 
 export interface GameState {
   readonly selected: PlanetId
@@ -22,6 +34,8 @@ export interface GameState {
   readonly requisition: number
   readonly lastDebitId: number
   readonly production: Production
+  readonly rosters: Readonly<Record<PlanetId, Roster>>
+  readonly chaosOrders: number
   readonly plan: MovePlan | null
   readonly flights: readonly Flight[]
   readonly lastFlightId: number
@@ -40,7 +54,7 @@ const emptyOrbit = () => perPlanet(() => 0)
 export function initialState(build: BuildInfo): GameState {
   return {
     selected: home, paused: true, build, speed: 1,
-    production: initialProduction(),
+    production: initialProduction(), rosters: emptyRosters(), chaosOrders: 0,
     plan: null, flights: [], lastFlightId: 0,
     owners: perPlanet(id => worlds[id].faction),
     log: [],

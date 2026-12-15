@@ -1,7 +1,7 @@
 import { routes, type PlanetId } from '../data/sector'
-import { requiredAttack } from './combat'
+import { compare, group, join, specialists, standardNeeded, strongest, type Formation } from './formations'
 import { availableTroops, moveBlocker } from './movement'
-import { cargoAt, shipsAt } from './orbit'
+import { aboardAt, cargoAt, groundAt, shipsAt } from './orbit'
 import type { GameState } from './state'
 
 export interface SupportPreview {
@@ -10,11 +10,18 @@ export interface SupportPreview {
   readonly to: PlanetId
 }
 
-export function landingBalance(state: GameState, planet: PlanetId, reinforcements = 0) {
-  const aboard = cargoAt(state, planet) + reinforcements
-  const defenders = state.production[planet].units.troop
-  const missing = Math.max(0, requiredAttack('ground', defenders) - aboard)
-  return { aboard, defenders, missing }
+interface Balance { aboard: number, defenders: number, missing: number, points?: string }
+export function landingBalance(state: GameState, planet: PlanetId, more = group(0)): Balance {
+  const a = join(aboardAt(state, planet), more)
+  const b = groundAt(state, planet)
+  const plain = { aboard: a.total, defenders: b.total }
+  if (!specialists(a) && !specialists(b)) return { ...plain, missing: Math.max(0, b.total + 1 - a.total) }
+  const { left, right } = compare('ground', a, b)
+  return { ...plain, missing: standardNeeded('ground', a, b), points: left.score + ':' + right.score }
+}
+
+export function reinforcement(state: GameState, from: PlanetId, count: number): Formation {
+  return join(aboardAt(state, from), strongest(groundAt(state, from), count))
 }
 
 // A landing can be reviewed even if there is no cargo left after a failed attempt.

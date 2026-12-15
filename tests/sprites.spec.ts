@@ -115,11 +115,13 @@ test('Alle 16 Blender-Grafiken sind offline lesbar, transparent und richtig zuge
     await expect(page.locator('#ground-art')).toBeVisible()
     await expect(page.locator('#ground-building')).toHaveText('Garnison gebaut')
     await press('#manage')
-    await expect(page.locator('#order-troop canvas')).toBeVisible()
+    await expect(page.locator('#order-troop img')).toBeVisible()
+    await expect(page.locator('#order-troop img')).toHaveAttribute('src', await source('chaos-infantry'))
     const chaos = await snapshot()
     for (const id of ['troop', 'garrison']) {
       const src = await source('chaos-' + id)
-      expect(chaos.find(entry => entry.src === src)?.targets).toEqual(expect.arrayContaining(['ground-art', 'order-' + id]))
+      expect(chaos.find(entry => entry.src === src)?.targets).toContain('ground-art')
+      if (id === 'garrison') expect(chaos.find(entry => entry.src === src)?.targets).toContain('order-garrison')
     }
     await checkLayout(page)
     if (isMobile) await press('#fold')
@@ -163,7 +165,8 @@ test('Alle 16 Blender-Grafiken sind offline lesbar, transparent und richtig zuge
         if (view === 'troop' || view === 'garrison') {
           expect([use?.width, use?.height]).toEqual([view === 'troop' ? 256 : 288, 224])
           expect(use?.targets).not.toContain('battle-art')
-          if (side === 'imperium') expect(use?.targets).toContain('order-' + view)
+          if (side === 'imperium' && view === 'garrison') expect(use?.targets).toContain('order-garrison')
+          if (view === 'troop') expect(use?.targets).toContain('ground-art')
           continue
         }
         const map = view === 'map'

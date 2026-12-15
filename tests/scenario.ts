@@ -1,0 +1,30 @@
+import { dispatch, type Command } from '../src/sim/commands'
+import { initialState, type GameState } from '../src/sim/state'
+
+export function act(state: GameState, ...actions: Command[]) {
+  return actions.reduce((before, action) => {
+    const next = dispatch(before, action)
+    if (!next.ok) throw new Error(action.type + ' · ' + next.reason)
+    return next.state
+  }, state)
+}
+
+export const play = { type: 'pause', paused: false } as const
+export const stop = { type: 'pause', paused: true } as const
+export const wait = (ms: number) => ({ type: 'advance', elapsedMs: ms } as const)
+
+// A real campaign, replayed through the dispatcher. No hand-edited units or currency.
+export function trainingState() {
+  const start = initialState({ version: '2.0.0', commit: 'fixture' })
+  const defend = act(start,
+    { type: 'order', id: 1, planet: 'asterion', product: 'shipyard' }, play, wait(8000),
+    { type: 'order', id: 2, planet: 'asterion', product: 'cruiser' }, wait(92000),
+    { type: 'resolveBattle', id: 1 }, { type: 'closeBattle', id: 1 })
+  return act(defend,
+    { type: 'order', id: 3, planet: 'asterion', product: 'garrison' },
+    { type: 'order', id: 4, planet: 'asterion', product: 'battleship' }, play, wait(200000), stop,
+    { type: 'order', id: 5, planet: 'asterion', product: 'troop' },
+    { type: 'order', id: 6, planet: 'asterion', product: 'elite' },
+    { type: 'order', id: 7, planet: 'asterion', product: 'walker' },
+    { type: 'order', id: 8, planet: 'asterion', product: 'elite' }, play, wait(30000), stop)
+}

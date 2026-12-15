@@ -1,5 +1,5 @@
 import { DAILY_INCOME } from '../data/economy'
-import { products } from '../data/production'
+import { productFor } from '../data/production'
 import { home, planetIds } from '../data/sector'
 import { chooseAction, nextDecisionMs, type AiAction } from './ai'
 import { dayOf, TICK_MS } from './clock'
@@ -21,8 +21,9 @@ function nextEventMs(state: GameState, limit: number): number {
   for (const flight of state.flights) ms = Math.min(ms, flight.remainingMs)
   for (const planet of planetIds) {
     const job = state.production[planet].queue[0]
-    if (job) {
-      const remainingTicks = products[job.product].ticks - job.elapsedTicks
+    const side = state.owners[planet]
+    if (job && side !== 'neutral') {
+      const remainingTicks = productFor(side, job.product).ticks - job.elapsedTicks
       ms = Math.min(ms, remainingTicks * TICK_MS - state.remainderMs)
     }
   }
@@ -55,15 +56,17 @@ export function advance(
     if (!Number.isSafeInteger(requisition)) return blocked('Requisition überschreitet den sicheren Zahlenbereich.')
 
     // Equal timestamps: income, production, arrivals by ID, contacts by planet, then AI.
-    const production = advanceProduction(current.production, ticks - current.ticks)
-    let produced: GameState = { ...current, ticks, remainderMs: time % TICK_MS, requisition, production }
+    const { production, rosters } = advanceProduction(current, ticks - current.ticks)
+    let produced: GameState = { ...current, ticks, remainderMs: time % TICK_MS, requisition, production, rosters }
     // At most the head of each queue can finish at this boundary. Recording here
     // preserves timestamps even when several events happen in a throttled tab.
     if (production !== current.production) {
       for (const id of planetIds) {
         const before = current.production[id].queue
-        if (before.length > production[id].queue.length) {
-          produced = record(produced, before[0]!.product, id, 'imperium')
+        const owner = current.owners[id]
+        // The build log reports the player's orders, never a hidden enemy queue.
+        if (owner === 'imperium' && before.length > production[id].queue.length) {
+          produced = record(produced, before[0]!.product, id, owner)
         }
       }
     }

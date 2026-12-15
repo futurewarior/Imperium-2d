@@ -71,7 +71,7 @@ describe('Versionierte Spielstände', () => {
     const other = { version: '0.6.1', commit: 'a8b7c6d' }
     const text = serialize(first)
     expect(text).not.toContain(build.commit)
-    expect(JSON.parse(text)).toMatchObject({ format: 'imperium-2d', version: 3 })
+    expect(JSON.parse(text)).toMatchObject({ format: 'imperium-2d', version: 4 })
     expect(deserialize(text, other)).toEqual({ ok: true, state: initialState(other) })
   })
 

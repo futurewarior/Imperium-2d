@@ -1,5 +1,5 @@
-import { initialState, type BuildInfo } from '../sim/state'
-import { isVersion2, record, version, type SaveFile } from './schema'
+import { emptyRosters, initialState, type BuildInfo } from '../sim/state'
+import { isVersion2, isVersion3, record, version, type SaveFile } from './schema'
 
 const original = ['asterion', 'helion', 'varkos', 'nivis']
 const known = (id: unknown) => typeof id === 'string' && original.includes(id)
@@ -38,11 +38,17 @@ function expandSector(file: Record<string, unknown>, build: BuildInfo): unknown 
 // Freeze the old all-or-none choice at the saved ground strength, before time resumes.
 export function migrate(file: Record<string, unknown>, build: BuildInfo): SaveFile | null {
   const previous = file.version === 1 ? expandSector(file, build) : file
-  if (!isVersion2(previous)) return null
+  if (!isVersion2(previous) && !isVersion3(previous)) return null
   const { state, format } = previous
-  if (!state.plan) return { format, version, state: { ...state, plan: null } }
-  const { loadCargo, ...route } = state.plan
-  const troopsToLoad = loadCargo ? state.production[route.from].units.troop : 0
-  if (loadCargo && !troopsToLoad) return null
-  return { format, version, state: { ...state, plan: { ...route, troopsToLoad } } }
+  const newIds = ['cruiser', 'battleship', 'elite', 'walker']
+  if (state.log.some(e => newIds.includes(e.kind)) || Object.values(state.production)
+    .some(site => site.queue.some(job => newIds.includes(job.product)))) return null
+  let plan = state.plan
+  if (plan && 'loadCargo' in plan) {
+    const { loadCargo, ...route } = plan
+    const troopsToLoad = loadCargo ? state.production[route.from].units.troop : 0
+    if (loadCargo && !troopsToLoad) return null
+    plan = { ...route, troopsToLoad }
+  }
+  return { format, version, state: { ...state, plan, rosters: emptyRosters(), chaosOrders: 0 } }
 }

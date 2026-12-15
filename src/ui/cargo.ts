@@ -1,8 +1,35 @@
+import { classNames, land, type LandId } from '../data/classes'
+import { quantity, specialists } from '../sim/formations'
+import { unitArt } from './arsenal'
+import { icon } from './icons'
 import { worlds } from '../data/sector'
-import { availableTroops, cargoAt, plannedTroops, type MovementCommand } from '../sim/movement'
+import { availableTroops, cargoAt, localAt, planLoad, plannedTroops, type MovementCommand } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { troops } from './forces'
+
+function loadRow(id: LandId) {
+  const row = document.createElement('div')
+  row.className = 'load-row'
+  const name = document.createElement('span')
+  const left = document.createElement('small')
+  name.append(classNames[id], left)
+  const amount = document.createElement('strong')
+  function button(sign: 'plus' | 'minus') {
+    const control = document.createElement('button')
+    control.type = 'button'
+    control.dataset.load = id + '-' + sign
+    control.setAttribute('aria-label', classNames[id] + (sign === 'plus' ? ' einladen' : ' ausladen'))
+    control.append(icon(sign))
+    return control
+  }
+  const plus = button('plus')
+  const minus = button('minus')
+  row.append(unitArt('imperium', id), name, minus, amount, plus)
+  return { row, left, amount, plus, minus }
+}
+
+const controls = land.map(id => ({ id, ...loadRow(id) }))
 
 export function showCargo(state: GameState, issue: (command: MovementCommand) => void) {
   if (!state.plan) return
@@ -10,6 +37,26 @@ export function showCargo(state: GameState, issue: (command: MovementCommand) =>
   const origin = worlds[from].name
   const available = availableTroops(state, from)
   const aboard = plannedTroops(state)
+  const stock = localAt(state, from)
+  const mixed = specialists(stock) > 0
+  const list = byId('load-classes')
+  byId('cargo-picker').classList.toggle('mixed', mixed)
+  byId('cargo-label').textContent = mixed ? 'Bodentrupps' : 'Infanterie'
+  if (!list.childElementCount) list.append(...controls.map(c => c.row))
+  if (mixed) {
+    const selected = planLoad(state.plan)
+    for (const { id, row, left, amount, minus, plus } of controls) {
+      const count = quantity(selected, id)
+      const total = quantity(stock, id)
+      row.hidden = !total
+      amount.textContent = String(count)
+      left.textContent = (total - count) + ' vor Ort'
+      minus.disabled = !count
+      plus.disabled = count >= total
+      minus.onclick = () => issue({ type: 'setLoad', unit: id, count: count - 1 })
+      plus.onclick = () => issue({ type: 'setLoad', unit: id, count: count + 1 })
+    }
+  }
   byId('cargo-picker').hidden = !available
   byId('cargo-empty').hidden = !!available
   if (!available) {

@@ -24,7 +24,7 @@ export function deserialize(text: string, build: BuildInfo): LoadResult {
     return invalid('Die Datei enthält kein gültiges JSON.')
   }
   if (!record(value) || value.format !== format) return invalid('Kein Spielstand von Imperium 2D.')
-  if (value.version !== version && value.version !== 1 && value.version !== 2) {
+  if (value.version !== version && value.version !== 1 && value.version !== 2 && value.version !== 3) {
     return invalid('Unbekannte Speicherversion. Erwartet wird Version ' + version + '.')
   }
   const candidate = value.version === version ? value : migrate(value, build)

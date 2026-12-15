@@ -1,4 +1,5 @@
-import { productIds, type BuildingId } from '../data/production'
+import { defenseOrders, productIds, type BuildingId } from '../data/production'
+import type { Manifest, Ranks } from '../sim/formations'
 import { planetIds, type PlanetId } from '../data/sector'
 import { eventKinds, logLimit, type CampaignEvent } from '../sim/campaign'
 import { TICK_MS } from '../sim/clock'
@@ -7,9 +8,9 @@ import type { Flight, MovePlan } from '../sim/movement'
 import type { Job, Site } from '../sim/production'
 import type { GameState } from '../sim/state'
 
-// Version 3 saves an explicit embarkation count. The current build is never imported.
+// Version 4 includes class composition at every station, in transit and at contact.
 export type Snapshot = Omit<GameState, 'build'>
-export const version = 3
+export const version = 4
 export const format = 'imperium-2d'
 export interface SaveFile {
   readonly format: typeof format
@@ -65,18 +66,32 @@ const site = object<Site>({
   buildings: list(building), queue: list(job), units: object<Site['units']>({ ship: count, troop: count }),
 })
 const route = { from: planet, to: nullable(planet), ships: positive }
-const plan = object<MovePlan>({ ...route, troopsToLoad: count })
-const flight = object<Flight>({
+const numbers = object<Ranks>({ medium: count, heavy: count })
+const manifest = object<Manifest>({ fleet: numbers, troops: numbers })
+const lineup = object<NonNullable<Battle['lineup']>>({ offense: numbers, defense: numbers })
+const roster = object<Snapshot['rosters'][PlanetId]>({ ground: numbers, imperium: manifest, chaos: manifest })
+const planFields = { ...route, troopsToLoad: count }
+const flightFields = {
   id: positive, faction: side, from: planet, to: planet, ships: positive, troops: count,
   durationMs: positive, remainingMs: positive,
-})
+}
 const report = object<NonNullable<Battle['report']>>({
   winner: faction, survivors: positive, attackerLosses: count, defenderLosses: count, cargoLost: count,
 })
-const battle = object<Battle>({
+const battleFields = {
   id: positive, planet, kind: choice('orbit', 'ground'), attacker: side, defender: faction,
   attack: positive, defense: count, report: nullable(report),
-})
+}
+
+const plainPlan = object<Omit<MovePlan, 'manifest'>>(planFields)
+const plainFlight = object<Omit<Flight, 'manifest'>>(flightFields)
+const plainBattle = object<Omit<Battle, 'lineup'>>(battleFields)
+const mixedPlan = object<Required<MovePlan>>({ ...planFields, manifest })
+const mixedFlight = object<Required<Flight>>({ ...flightFields, manifest })
+const mixedBattle = object<Required<Battle>>({ ...battleFields, lineup })
+const plan: Check<MovePlan> = (v): v is MovePlan => plainPlan(v) || mixedPlan(v)
+const flight: Check<Flight> = (v): v is Flight => plainFlight(v) || mixedFlight(v)
+const battle: Check<Battle> = (v): v is Battle => plainBattle(v) || mixedBattle(v)
 
 const common = {
   log: list(object<CampaignEvent>({ tick: count, kind: choice(...eventKinds), planet, side }), logLimit),
@@ -91,12 +106,21 @@ const common = {
   battle: nullable(battle), pendingBattles: list(battle, planetIds.length - 1), lastBattleId: count,
 }
 
-const snapshot = object<Snapshot>({ ...common, plan: nullable(plan) })
+const snapshot = object<Snapshot>({ ...common, plan: nullable(plan), rosters: byPlanet(roster),
+  chaosOrders: integer(0, defenseOrders.length) })
 export const isSaveFile = object<SaveFile>({ format: choice(format), version: choice(version), state: snapshot })
 
-type OldPlan = Omit<MovePlan, 'troopsToLoad'> & { loadCargo: boolean }
-type OldSnapshot = Omit<Snapshot, 'plan'> & { plan: OldPlan | null }
+const oldFields = {
+  ...common, flights: list(plainFlight, 128), battle: nullable(plainBattle),
+  pendingBattles: list(plainBattle, planetIds.length - 1),
+}
+type Previous = Omit<Snapshot, 'rosters' | 'chaosOrders'>
+export const isVersion3 = object<{ format: typeof format, version: 3, state: Previous }>({
+  format: choice(format), version: choice(3), state: object<Previous>({ ...oldFields, plan: nullable(plainPlan) }),
+})
+type OldPlan = Omit<MovePlan, 'troopsToLoad' | 'manifest'> & { loadCargo: boolean }
+type OldSnapshot = Omit<Previous, 'plan'> & { plan: OldPlan | null }
 const oldPlan = object<OldPlan>({ ...route, loadCargo: flag })
 export const isVersion2 = object<{ format: typeof format, version: 2, state: OldSnapshot }>({
-  format: choice(format), version: choice(2), state: object<OldSnapshot>({ ...common, plan: nullable(oldPlan) }),
+  format: choice(format), version: choice(2), state: object<OldSnapshot>({ ...oldFields, plan: nullable(oldPlan) }),
 })

@@ -101,7 +101,7 @@ describe('Gehaltene Orbits und Landungsvorschau', () => {
       if (winner === 'imperium') expect(reportSupport(report)).toBeNull()
     })
 
-  it('hält den leeren Orbit in v3 erreichbar und sperrt eine weitere Landung ohne Trupps', () => {
+  it('hält den leeren Orbit in v4 erreichbar und sperrt eine weitere Landung ohne Trupps', () => {
     const report = apply(setOrbit(cleared, 'varkos', 'imperium', 1, 1), land, resolve)
     expect(reportSupport(report)).toBe('2 Trupps fehlen zum Vorteil')
     const state = apply(report, close, wait(30000))
@@ -114,7 +114,7 @@ describe('Gehaltene Orbits und Landungsvorschau', () => {
 })
 
 describe('Verstärkung bei einer Landung', () => {
-  it('bereitet nur eine normale, änderbare v3-Verlegung vor und startet nie beim Prüfen', () => {
+  it('bereitet nur eine normale, änderbare v4-Verlegung vor und startet nie beim Prüfen', () => {
     const snapshot = structuredClone(empty)
     const preview = apply(empty, help)
     expect(preview).toEqual(apply(empty, { type: 'select', id: 'karth' }, { type: 'beginMove' },

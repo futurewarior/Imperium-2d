@@ -1,4 +1,5 @@
 import type { PlanetId } from '../data/sector'
+import { group, join, ranks, type Formation } from './formations'
 import type { GameState } from './state'
 
 export type Side = 'imperium' | 'chaos'
@@ -16,21 +17,43 @@ export function cargoAt(state: GameState, planet: PlanetId, side: Side = 'imperi
   return state.cargo[side][planet]
 }
 
-export function setOrbit(state: GameState, planet: PlanetId, side: Side, ships: number, troops: number): GameState {
+export function fleetAt(state: GameState, id: PlanetId, side: Side = 'imperium') {
+  return group(shipsAt(state, id, side), state.rosters[id][side].fleet)
+}
+
+export function aboardAt(state: GameState, id: PlanetId, side: Side = 'imperium') {
+  return group(cargoAt(state, id, side), state.rosters[id][side].troops)
+}
+
+export function groundAt(state: GameState, id: PlanetId) {
+  return group(state.production[id].units.troop, state.rosters[id].ground)
+}
+
+export function station(state: GameState, planet: PlanetId, side: Side, fleet: Formation, aboard: Formation): GameState {
+  const mixed = { fleet: ranks(fleet), troops: ranks(aboard) }
+  const rosters = { ...state.rosters, [planet]: { ...state.rosters[planet], [side]: mixed } }
+  const ships = fleet.total
+  const troops = aboard.total
   const cargo = { ...state.cargo, [side]: { ...state.cargo[side], [planet]: troops } }
   if (state.owners[planet] === side) {
     const site = state.production[planet]
     const units = { ...site.units, ship: ships }
-    return { ...state, cargo, production: { ...state.production, [planet]: { ...site, units } } }
+    return { ...state, rosters, cargo, production: { ...state.production, [planet]: { ...site, units } } }
   }
   const visitors = side === 'imperium' ? 'visitingShips' : 'chaosVisitors'
-  return { ...state, cargo, [visitors]: { ...state[visitors], [planet]: ships } }
+  return { ...state, rosters, cargo, [visitors]: { ...state[visitors], [planet]: ships } }
 }
 
-export function setGround(state: GameState, planet: PlanetId, troop: number): GameState {
+export function setOrbit(state: GameState, planet: PlanetId, side: Side, ships: number, troops: number): GameState {
+  return station(state, planet, side, group(ships), group(troops))
+}
+
+export function setGround(state: GameState, planet: PlanetId, troops: number | Formation): GameState {
+  const force = typeof troops === 'number' ? group(troops) : troops
+  const rosters = { ...state.rosters, [planet]: { ...state.rosters[planet], ground: ranks(force) } }
   const site = state.production[planet]
-  const units = { ...site.units, troop }
-  return { ...state, production: { ...state.production, [planet]: { ...site, units } } }
+  const units = { ...site.units, troop: force.total }
+  return { ...state, rosters, production: { ...state.production, [planet]: { ...site, units } } }
 }
 
 // Returning cargo stays aboard until its faction controls both ground and orbit.
@@ -39,6 +62,6 @@ export function unload(state: GameState, planet: PlanetId): GameState {
   if (owner === 'neutral' || shipsAt(state, planet, opponent(owner))) return state
   const troops = cargoAt(state, planet, owner)
   if (!troops) return state
-  const next = setOrbit(state, planet, owner, shipsAt(state, planet, owner), 0)
-  return setGround(next, planet, state.production[planet].units.troop + troops)
+  const next = station(state, planet, owner, fleetAt(state, planet, owner), group(0))
+  return setGround(next, planet, join(groundAt(state, planet), aboardAt(state, planet, owner)))
 }

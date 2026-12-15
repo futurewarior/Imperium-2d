@@ -4,7 +4,7 @@ import { outcome } from '../sim/campaign'
 import { travelSeconds } from '../sim/clock'
 import { landingBlocker, type BattleCommand } from '../sim/combat'
 import type { GameState } from '../sim/state'
-import { holdsOrbit, landingBalance, supportRoutes, type SupportPreview } from '../sim/support'
+import { holdsOrbit, landingBalance, reinforcement, supportRoutes, type SupportPreview } from '../sim/support'
 import { byId } from './dom'
 import { factionTag, ships, troops } from './forces'
 import { icon } from './icons'
@@ -12,7 +12,7 @@ import { landingAdvice, landingForecast, landingPreview, landingSites, shortage 
 import { flightStatus, travelTime } from './travel'
 
 function showBalance(state: GameState, id: PlanetId) {
-  const { aboard, defenders, missing } = landingBalance(state, id)
+  const { aboard, defenders, missing, points } = landingBalance(state, id)
   const orbit = byId('support-orbit')
   const ground = byId('support-ground')
   const own = document.createElement('strong')
@@ -22,7 +22,7 @@ function showBalance(state: GameState, id: PlanetId) {
   orbit.replaceChildren(factionTag('imperium'), own, 'an Bord')
   ground.replaceChildren(factionTag(state.owners[id]), enemy, 'am Boden')
   const line = byId('support-balance')
-  const text = missing ? shortage(missing) + ' zum Vorteil'
+  const text = missing ? points ? '+' + missing + ' Infanterie nötig' : shortage(missing) + ' zum Vorteil'
     : defenders ? 'Vorteil bei der Landung' : 'Boden unverteidigt'
   line.classList.toggle('risk', missing > 0)
   if (line.textContent !== text) line.replaceChildren(icon(missing ? 'warning' : 'check'), text)
@@ -143,7 +143,7 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
       const amount = aboard + load
       row.force.textContent = route.ships + (route.ships === 1 ? ' Schiff' : ' Schiffe') + ' · '
         + amount + (amount === 1 ? ' Trupp' : ' Trupps') + (aboard ? ' an Bord' : ' einladen')
-      const projection = landingBalance(state, to, amount)
+      const projection = landingBalance(state, to, reinforcement(state, from, load))
       row.projection.classList.toggle('risk', projection.missing > 0)
       row.projection.replaceChildren(icon(projection.missing ? 'warning' : 'check'), landingAdvice(projection))
     }

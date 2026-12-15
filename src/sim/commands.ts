@@ -85,6 +85,7 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
     case 'beginMove':
     case 'previewMove':
     case 'setCargo':
+    case 'setLoad':
     case 'changeDestination':
     case 'cancelMove':
     case 'sendFleet':
@@ -106,19 +107,20 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
       if (!Number.isSafeInteger(command.id) || command.id <= 0) {
         return reject(state, 'Die Buchungsnummer muss eine positive ganze Zahl sein.')
       }
-      if (command.id <= state.lastDebitId) {
+      if (command.id <= (side === 'chaos' ? state.chaosOrders : state.lastDebitId)) {
         return reject(state, 'Diese Buchungsnummer ist bereits verwendet oder veraltet.')
       }
       if (command.type === 'order') {
         const { planet, product, id } = command
-        const reason = orderBlocker(state, planet, product)
+        const reason = orderBlocker(state, planet, product, side)
         if (reason) return reject(state, reason)
         const site = state.production[planet]
         const queue = [...site.queue, { id, product, elapsedTicks: 0 }]
         return {
           ok: true,
           state: {
-            ...state, lastDebitId: id, requisition: state.requisition - products[product].cost,
+            ...state, ...(side === 'chaos' ? { chaosOrders: id }
+              : { lastDebitId: id, requisition: state.requisition - products[product].cost }),
             production: { ...state.production, [planet]: { ...site, queue } },
           },
         }

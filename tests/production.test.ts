@@ -33,7 +33,7 @@ function blocked(state: GameState, command: Command, reason: string): void {
 
 describe('Bauplätze und Voraussetzungen', () => {
   it('initialisiert die acht Standorte mit separaten Beständen und leeren Warteschlangen', () => {
-    expect(productIds).toEqual(['shipyard', 'garrison', 'ship', 'troop'])
+    expect(productIds).toEqual(['shipyard', 'garrison', 'ship', 'troop', 'cruiser', 'battleship', 'elite', 'walker'])
     expect(start().production).toEqual({
       asterion: { buildings: [], units: { ship: 1, troop: 1 }, queue: [] },
       varkos: { buildings: ['garrison'], units: { ship: 1, troop: 1 }, queue: [] },

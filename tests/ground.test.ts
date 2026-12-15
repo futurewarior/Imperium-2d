@@ -45,7 +45,10 @@ describe('Bodentrupps und Garnisonen', () => {
     const save = readFileSync('tests/fixtures/v1.3.0.json', 'utf8')
     const loaded = deserialize(save, build)
     if (!loaded.ok) throw new Error(loaded.reason)
-    expect(JSON.parse(serialize(loaded.state))).toEqual(JSON.parse(save))
+    const { rosters, chaosOrders, ...migrated } = JSON.parse(serialize(loaded.state)).state
+    expect(migrated).toEqual(JSON.parse(save).state)
+    expect(chaosOrders).toBe(0)
+    expect(rosters.varkos.ground).toEqual({ medium: 0, heavy: 0 })
     const arrival = setOrbit(loaded.state, 'varkos', 'imperium', 1, count)
     const landing = apply(arrival, { type: 'land', planet: 'varkos' })
     const defenders = { side: 'chaos', troops: 1, garrison: true }

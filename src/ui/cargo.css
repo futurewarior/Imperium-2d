@@ -7,6 +7,21 @@
   line-height: 1.3;
 }
 #cargo-picker { container: cargo / inline-size }
+#cargo-picker:not(.mixed) #load-classes, #cargo-picker.mixed .cargo-stepper { display: none }
+.mixed .cargo-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px }
+.load-row:not([hidden]) {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 44px minmax(32px, auto) 44px;
+  align-items: center;
+  min-height: 50px;
+  border-top: 1px solid var(--line);
+  padding: 3px 6px;
+}
+.load-row .unit-art { height: 42px }
+.load-row small { display: block; color: #b7c8d6; font-size: 12px }
+.load-row strong { text-align: center; color: var(--gold); font-size: 17px }
+.load-row button { background: #193444; border: 1px solid #47717e; color: var(--warp) }
+.load-row button svg { width: 17px }
 #preview .compact-label { display: none }
 .cargo-controls, .cargo-stepper, #cargo-summary, #cargo-summary strong {
   display: flex;

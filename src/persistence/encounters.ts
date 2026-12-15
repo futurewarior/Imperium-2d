@@ -1,12 +1,19 @@
 import { planetIds } from '../data/sector'
-import { battleOutcome, type Battle } from '../sim/combat'
-import { cargoAt, opponent, shipsAt } from '../sim/orbit'
+import { assessment, battleOutcome, type Battle } from '../sim/combat'
+import { group, specialists, type Formation } from '../sim/formations'
+import { aboardAt, fleetAt, groundAt, opponent, shipsAt } from '../sim/orbit'
 import type { GameState } from '../sim/state'
 
 function consistent(state: GameState, battle: Battle): boolean {
   const { planet, attacker, defender, attack, defense, report, kind } = battle
   const owner = state.owners[planet]
   if (attacker === defender) return false
+  if (Math.max(attack, defense) > Number.MAX_SAFE_INTEGER / 8) return false
+  const a = group(attack, battle.lineup?.offense)
+  const b = group(defense, battle.lineup?.defense)
+  if (specialists(a) > attack || specialists(b) > defense) return false
+  const same = (x: Formation, y: Formation) => x.total === y.total && x.medium === y.medium && x.heavy === y.heavy
+  const left = assessment(battle).remaining
   if (report) {
     const expected = battleOutcome(battle)
     if (report.winner !== expected.winner || report.survivors !== expected.survivors
@@ -16,14 +23,14 @@ function consistent(state: GameState, battle: Battle): boolean {
   const enemy = opponent(attacker)
   if (kind === 'orbit') {
     if (defender !== enemy || (!defense && owner !== defender)) return false
-    return shipsAt(state, planet, attacker) === attack - (report?.attackerLosses ?? 0)
-      && shipsAt(state, planet, enemy) === defense - (report?.defenderLosses ?? 0)
+    return same(fleetAt(state, planet, attacker), !report ? a : report.winner === attacker ? left : group(0))
+      && same(fleetAt(state, planet, enemy), !report ? b : report.winner === enemy ? left : group(0))
   }
   if (defender === 'neutral' && defense !== 0) return false
   if (!shipsAt(state, planet, attacker) || shipsAt(state, planet, enemy)) return false
   return owner === (report?.winner ?? defender)
-    && state.production[planet].units.troop === (report?.survivors ?? defense)
-    && cargoAt(state, planet, attacker) === (report ? 0 : attack)
+    && same(groundAt(state, planet), report ? left : b)
+    && same(aboardAt(state, planet, attacker), report ? group(0) : a)
 }
 
 // Pending contacts form one uninterrupted, planet-ordered group. Only the

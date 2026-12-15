@@ -1,4 +1,8 @@
-import { productIds, products, starting, type ProductId } from '../data/production'
+import { productFor, productIds, products, starting, type ProductId } from '../data/production'
+import { theatreOf, unitStats } from '../data/classes'
+import { quantity } from '../sim/formations'
+import { fleetAt, groundAt } from '../sim/orbit'
+import { unitArt } from './arsenal'
 import { planetIds, worlds, type Faction } from '../data/sector'
 import { groundIcon, groundPortrait } from '../render/ground'
 import { stationed } from '../render/groundForces'
@@ -12,7 +16,7 @@ import { icon } from './icons'
 function orderRow(id: ProductId, order: (id: ProductId) => void) {
   const product = products[id]
   const building = isBuilding(id)
-  const verb = id === 'troop' ? 'Rekrutieren' : 'Bauen'
+  const verb = !building && theatreOf(id) === 'ground' ? 'Rekrutieren' : 'Bauen'
   const button = document.createElement('button')
   button.type = 'button'
   button.id = 'order-' + id
@@ -27,7 +31,6 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
   const price = document.createElement('span')
   price.id = 'price-' + id
   price.className = 'price'
-  price.append(icon('requisition'), product.cost + ' Req.', icon('timer'), product.ticks + ' Ticks')
   description.append(product.name, stock, price)
 
   const action = document.createElement('span')
@@ -36,7 +39,7 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
   let drawnOwner: Faction | undefined
   const picture = document.createElement('span')
   picture.className = 'product-art'
-  picture.append(icon(id))
+  if (building) picture.append(icon(id))
   button.append(picture, description, action)
   const inventory = building ? 'slots' : stock.id
   button.setAttribute('aria-describedby', [price.id, inventory, action.id, 'control-reason'].join(' '))
@@ -46,13 +49,25 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
     const site = state.production[state.selected]
     // Product illustrations indicate what can be ordered, independent of inventory.
     const owner = state.owners[state.selected]
-    if ((id === 'troop' || id === 'garrison') && owner !== drawnOwner) {
-      picture.replaceChildren(owner === 'neutral' ? icon(id) : groundIcon(owner, id))
+    const side = owner === 'chaos' ? owner : 'imperium'
+    if (owner !== drawnOwner) {
+      const design = productFor(side, id)
+      price.replaceChildren(icon('requisition'), design.cost + ' Req.', icon('timer'), design.ticks + ' Ticks')
+      if (!building) {
+        const stats = unitStats(side, id)
+        picture.replaceChildren(unitArt(side, id))
+        button.title = stats.name + ' · ' + stats.weapon + ' · Stärke ' + stats.power
+      } else if (id === 'garrison') {
+        picture.replaceChildren(owner === 'neutral' ? icon(id) : groundIcon(owner, id))
+      }
       drawnOwner = owner
     }
     const blocker = orderBlocker(state, state.selected, id)
     button.disabled = blocker !== null
-    if (!building) stock.textContent = '× ' + site.units[id]
+    if (!building) {
+      const force = theatreOf(id) === 'orbit' ? fleetAt(state, state.selected, side) : groundAt(state, state.selected)
+      stock.textContent = '× ' + (owner === 'neutral' ? 0 : quantity(force, id))
+    }
     if (building && site.buildings.includes(id)) {
       action.replaceChildren(icon('check'), 'Gebaut')
     } else if (building && site.queue.some(job => job.product === id)) {
@@ -76,7 +91,7 @@ function showGround(state: GameState) {
 
 function showQueue(site: Site, state: GameState) {
   const [job, ...waiting] = site.queue
-  byId('work').hidden = !job
+  byId('work').hidden = !job || state.owners[state.selected] !== 'imperium'
   if (!job) return
   const product = products[job.product]
   byId('active-job').textContent = product.name
@@ -103,7 +118,7 @@ export function productionPanel(order: (id: ProductId) => void) {
 
   function reportOrders(state: GameState, previous: GameState) {
     for (const id of planetIds) {
-      if (state.owners[id] !== previous.owners[id]) continue
+      if (state.owners[id] !== 'imperium' || state.owners[id] !== previous.owners[id]) continue
       const before = previous.production[id].queue
       const after = state.production[id].queue
       const finished = before.length - after.length
@@ -128,7 +143,7 @@ export function productionPanel(order: (id: ProductId) => void) {
     if (site !== lastSite || previous?.paused !== state.paused || previous.owners !== state.owners) {
       showQueue(site, state)
       const job = site.queue[0]
-      byId('fold-action').textContent = job
+      byId('fold-action').textContent = job && !control
         ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + products[job.product].ticks
         : control ? 'Details' : 'Ausbau'
     }
@@ -136,7 +151,7 @@ export function productionPanel(order: (id: ProductId) => void) {
     // Tick progress alone does not affect the action buttons or inventory.
     if (site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
       && site.units.ship === lastSite.units.ship && site.units.troop === lastSite.units.troop
-      && state.owners === previous.owners) return
+      && state.rosters[id] === previous.rosters[id] && state.owners === previous.owners) return
     byId('control-reason').textContent = control ?? ''
     const used = occupiedSlots(site)
     const slots = starting[id].slots

@@ -140,7 +140,7 @@ test('Autosave und JSON erhalten Bau, Fracht, Reise und den Bruchteil eines Tick
   })
 })
 
-test('Orbitbericht aus v1.9.0 bleibt in v3 erhalten und führt erst nach Schließen zur Landung', async ({ page, isMobile }) => {
+test('Orbitbericht aus v1.9.0 bleibt bei der Migration von v3 auf v4 erhalten', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   const legacy = await readFile('tests/fixtures/v1.9.0.json', 'utf8')
   await openOffline(page, async () => {
@@ -151,7 +151,12 @@ test('Orbitbericht aus v1.9.0 bleibt in v3 erhalten und führt erst nach Schlie�
     await expect(page.locator('#report-landing.risk')).toContainText('1 Trupp fehlt')
     await expect(page.locator('#resolve-battle')).toBeHidden()
     await page.clock.fastForward(60000)
-    expect(JSON.parse((await stored(page))!)).toEqual(JSON.parse(legacy))
+    const upgraded = JSON.parse((await stored(page))!)
+    expect(upgraded.version).toBe(4)
+    const { rosters, chaosOrders, ...oldFields } = upgraded.state
+    expect(oldFields).toEqual(JSON.parse(legacy).state)
+    expect(chaosOrders).toBe(0)
+    expect(rosters.varkos.imperium.troops).toEqual({ medium: 0, heavy: 0 })
     await press('#close-battle')
     await page.clock.runFor(64)
     await expect(page.locator('#status')).toHaveText('Pausiert')

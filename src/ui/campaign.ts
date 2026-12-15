@@ -12,7 +12,9 @@ type Locate = (id: PlanetId) => void
 
 const descriptions: Record<CampaignEvent['kind'], string> = {
   shipyard: 'Werft fertiggestellt', garrison: 'Garnison fertiggestellt',
-  ship: 'Raumschiff fertiggestellt', troop: 'Bodentrupp rekrutiert',
+  ship: 'Fregatte fertiggestellt', troop: 'Infanterie rekrutiert',
+  cruiser: 'Kreuzer fertiggestellt', battleship: 'Schlachtschiff fertiggestellt',
+  elite: 'Elite rekrutiert', walker: 'Läufer fertiggestellt',
   departure: 'Flotte nach', arrival: 'Flotte eingetroffen', contact: 'Feindkontakt im Orbit',
   orbit: 'Orbit gesichert', landing: 'Landung gestartet', capture: 'Planet erobert',
   repelled: 'Landung abgewehrt', victory: 'Sieg im Vespera-Subsektor', defeat: 'Niederlage im Vespera-Subsektor',

@@ -15,7 +15,9 @@ it('ordnet jede Meldung einer Rubrik zu und erhält Reihenfolge und Ort des v3-L
   const events: CampaignEvent[] = eventKinds.map(kind => ({ kind, side: 'imperium', planet: home, tick: 8 }))
   const original = structuredClone(events)
   expect(filterLog(events, 'Flotten').map(e => e.kind)).toEqual(['departure', 'arrival'])
-  expect(filterLog(events, 'Ausbau').map(e => e.kind).sort()).toEqual(['garrison', 'ship', 'shipyard', 'troop'])
+  expect(filterLog(events, 'Ausbau').map(e => e.kind).sort()).toEqual([
+    'battleship', 'cruiser', 'elite', 'garrison', 'ship', 'shipyard', 'troop', 'walker',
+  ])
   expect(filterLog(events, 'Gefechte').map(e => e.kind)).toEqual([
     'contact', 'orbit', 'landing', 'capture', 'repelled', 'victory', 'defeat',
   ])

@@ -1,4 +1,7 @@
-import { productIds, products, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
+import { productFor, productIds, products, reserve, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
+import { theatreOf, type Army } from '../data/classes'
+import { batch, join, ranks } from './formations'
+import { fleetAt, groundAt } from './orbit'
 import { perPlanet, planetIds, type PlanetId } from '../data/sector'
 import type { GameState } from './state'
 import { outcome } from './campaign'
@@ -41,34 +44,36 @@ export function controlBlocker(state: GameState, planet: PlanetId): string | nul
   return null
 }
 
-export function orderBlocker(state: GameState, planet: PlanetId, product: ProductId): string | null {
-  const control = controlBlocker(state, planet)
+export function orderBlocker(state: GameState, planet: PlanetId, product: ProductId, side: Army = 'imperium'): string | null {
+  const control = side === 'imperium' ? controlBlocker(state, planet)
+    : state.owners[planet] !== 'chaos' || outcome(state) ? 'Keine Chaos-Kontrolle.' : null
   if (control) return control
   if (!productIds.includes(product)) return 'Unbekannter Auftrag.'
 
   const site = state.production[planet]
-  const { name, requires, cost } = products[product]
+  const { name, requires, cost } = productFor(side, product)
   if (isBuilding(product)) {
     if (occupiedSlots(site) >= starting[planet].slots) return 'Kein freier Bauplatz.'
     if (site.buildings.includes(product)) return name + ' bereits vorhanden.'
     if (site.queue.some(job => job.product === product)) return name + ' bereits beauftragt.'
   }
   if (requires && !site.buildings.includes(requires)) return products[requires].name + ' erforderlich.'
-  if (state.requisition < cost) return 'Es fehlen ' + (cost - state.requisition) + ' Requisition.'
+  const balance = side === 'imperium' ? state.requisition : reserve(state.chaosOrders)
+  if (balance < cost) return 'Es fehlen ' + (cost - balance) + ' Requisition.'
   return null
 }
 
 // Consume whole jobs, not individual ticks. Surplus time expires with an empty queue.
-function progress(site: Site, budget: number): Site {
+function progress(site: Site, budget: number, side: Army): Site {
   const buildings = [...site.buildings]
   const units = { ...site.units }
   let completed = 0
   for (const job of site.queue) {
-    const remaining = products[job.product].ticks - job.elapsedTicks
+    const remaining = productFor(side, job.product).ticks - job.elapsedTicks
     if (budget < remaining) break
     budget -= remaining
     if (isBuilding(job.product)) buildings.push(job.product)
-    else units[job.product]++
+    else units[theatreOf(job.product) === 'orbit' ? 'ship' : 'troop']++
     completed++
   }
   const queue = site.queue.slice(completed)
@@ -77,12 +82,25 @@ function progress(site: Site, budget: number): Site {
   return { buildings, units, queue }
 }
 
-export function advanceProduction(production: Production, ticks: number): Production {
-  if (ticks === 0) return production
-  let next = production
+export function advanceProduction(state: GameState, ticks: number) {
+  let { production, rosters } = state
+  if (!ticks) return { production, rosters }
   for (const planet of planetIds) {
-    const site = production[planet]
-    if (site.queue.length) next = { ...next, [planet]: progress(site, ticks) }
+    const original = production[planet]
+    const side = state.owners[planet]
+    if (!original.queue.length || side === 'neutral') continue
+    const site = progress(original, ticks, side)
+    production = { ...production, [planet]: site }
+    let fleet = fleetAt(state, planet, side)
+    let ground = groundAt(state, planet)
+    for (const { product } of original.queue.slice(0, original.queue.length - site.queue.length)) {
+      if (isBuilding(product)) continue
+      if (theatreOf(product) === 'orbit') fleet = join(fleet, batch(product, 1))
+      else ground = join(ground, batch(product, 1))
+    }
+    if (original.units.ship === site.units.ship && original.units.troop === site.units.troop) continue
+    const row = rosters[planet]
+    rosters = { ...rosters, [planet]: { ...row, ground: ranks(ground), [side]: { ...row[side], fleet: ranks(fleet) } } }
   }
-  return next
+  return { production, rosters }
 }
