@@ -13,7 +13,7 @@ export function outcome(state: GameState): Outcome | null {
 
 export const logLimit = 64
 export const eventKinds = [
-  ...productIds, 'departure', 'arrival', 'contact', 'orbit', 'landing', 'capture', 'repelled', 'victory', 'defeat',
+  ...productIds, 'tithe', 'industry', 'departure', 'arrival', 'contact', 'orbit', 'landing', 'capture', 'repelled', 'victory', 'defeat',
 ] as const
 
 export interface CampaignEvent {

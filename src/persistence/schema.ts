@@ -1,3 +1,5 @@
+import { choices } from '../data/charters'
+import { provinces, type Charter } from '../sim/charters'
 import { defenseOrders, productIds, type BuildingId } from '../data/production'
 import type { Manifest, Ranks } from '../sim/formations'
 import { planetIds, type PlanetId } from '../data/sector'
@@ -113,15 +115,19 @@ const common = {
   battle: nullable(battle), pendingBattles: list(battle, planetIds.length - 1), lastBattleId: count,
 }
 
-const snapshot = object<Snapshot>({ ...common, plan: nullable(plan), rosters: byPlanet(roster),
-  chaosOrders: integer(0, defenseOrders.length) })
+const v4 = { ...common, plan: nullable(plan), rosters: byPlanet(roster),
+  chaosOrders: integer(0, defenseOrders.length) }
+const charter = object<Charter>({ planet: choice(...provinces), id: positive, choice: choice(...choices), tick: count })
+const original = object<Omit<Snapshot, 'charters'>>(v4)
+const extended = object<Required<Snapshot>>({ ...v4, charters: list(charter) })
+const snapshot: Check<Snapshot> = (v): v is Snapshot => original(v) || extended(v)
 export const isSaveFile = object<SaveFile>({ format: choice(format), version: choice(version), state: snapshot })
 
 const oldFields = {
   ...common, flights: list(plainFlight, 128), battle: nullable(plainBattle),
   pendingBattles: list(plainBattle, planetIds.length - 1),
 }
-type Previous = Omit<Snapshot, 'rosters' | 'chaosOrders'>
+type Previous = Omit<Snapshot, 'rosters' | 'chaosOrders' | 'charters'>
 export const isVersion3 = object<{ format: typeof format, version: 3, state: Previous }>({
   format: choice(format), version: choice(3), state: object<Previous>({ ...oldFields, plan: nullable(plainPlan) }),
 })

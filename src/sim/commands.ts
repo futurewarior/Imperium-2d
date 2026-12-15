@@ -10,9 +10,11 @@ import { orderBlocker } from './production'
 import { supportRoutes, type SupportPreview } from './support'
 import type { GameState, Speed } from './state'
 
-export { dailyIncome } from './advance'
+import { enact, type CharterCommand } from './charters'
+export { dailyIncome } from './charters'
 
 export type Command =
+  | CharterCommand
   | BattleCommand
   | MovementCommand
   | SupportPreview
@@ -104,6 +106,7 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
         return reject(state, 'Nur die Geschwindigkeiten 1× und 2× sind verfügbar.')
       }
       return { ok: true, state: { ...state, speed: command.speed } }
+    case 'charter':
     case 'order':
     case 'debit': {
       if (!Number.isSafeInteger(command.id) || command.id <= 0) {
@@ -112,6 +115,7 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
       if (command.id <= (side === 'chaos' ? state.chaosOrders : state.lastDebitId)) {
         return reject(state, 'Diese Buchungsnummer ist bereits verwendet oder veraltet.')
       }
+      if (command.type === 'charter') return enact(state, command)
       if (command.type === 'order') {
         const { planet, product, id } = command
         const reason = orderBlocker(state, planet, product, side)

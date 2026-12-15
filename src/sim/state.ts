@@ -1,5 +1,6 @@
 import { START_REQUISITION } from '../data/economy'
 import { home, perPlanet, worlds, type Faction, type PlanetId } from '../data/sector'
+import type { Charter } from './charters'
 import type { CampaignEvent } from './campaign'
 import type { Battle } from './combat'
 import { basic, type Manifest, type Ranks } from './formations'
@@ -33,6 +34,7 @@ export interface GameState {
   readonly remainderMs: number
   readonly requisition: number
   readonly lastDebitId: number
+  readonly charters?: readonly Charter[]
   readonly production: Production
   readonly rosters: Readonly<Record<PlanetId, Roster>>
   readonly chaosOrders: number

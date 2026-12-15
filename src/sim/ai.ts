@@ -1,3 +1,4 @@
+import { invasionTick } from '../data/charters'
 import { home, target, type PlanetId } from '../data/sector'
 import { defenseOrders, type ProductId } from '../data/production'
 import { orderBlocker } from './production'
@@ -12,7 +13,6 @@ export type AiAction =
   | { type: 'sendFleet', plan: MovePlan }
   | { type: 'land', planet: PlanetId }
 
-const invasionTick = 80
 const decisionInterval = 10
 
 function invasion(state: GameState): AiAction | null {

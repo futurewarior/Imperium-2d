@@ -1,7 +1,8 @@
-import { DAILY_INCOME, START_REQUISITION } from '../data/economy'
+import { campaignBudget } from './charters'
+import { buildTicks } from '../sim/charters'
 import { defenseOrders, productFor, products, starting } from '../data/production'
 import { home, planetIds, routeBetween, target } from '../data/sector'
-import { dayOf, TICK_MS } from '../sim/clock'
+import { TICK_MS } from '../sim/clock'
 import { localAt, planFleet, planLoad } from '../sim/movement'
 import { contains, specialists } from '../sim/formations'
 import { cargoAt, fleetAt, shipsAt } from '../sim/orbit'
@@ -10,7 +11,7 @@ import type { GameState } from '../sim/state'
 import { validEncounters } from './encounters'
 
 function validProduction(state: GameState, budget: number): boolean {
-  const ids = new Set<number>()
+  const ids = new Set(state.charters?.map(entry => entry.id))
   let spent = 0
   for (const planet of planetIds) {
     const { buildings, queue, units } = state.production[planet]
@@ -25,7 +26,8 @@ function validProduction(state: GameState, budget: number): boolean {
       if (owner === 'chaos') {
         if (id > state.chaosOrders || product !== defenseOrders[id - 1]) return false
       } else if (id > state.lastDebitId || ids.has(id)) return false
-      const { ticks, requires, cost } = productFor(owner, product)
+      const { requires, cost } = productFor(owner, product)
+      const ticks = buildTicks(state, owner, product, id)
       if (elapsedTicks >= ticks || elapsedTicks > state.ticks || (previous && elapsedTicks)) return false
       if (requires && !buildings.includes(requires)) return false
       if (isBuilding(product)) {
@@ -93,7 +95,8 @@ export function invalidReason(state: GameState): string | null {
   if (state.log.some((entry, i, entries) => entry.tick > state.ticks || entry.tick < (entries[i - 1]?.tick ?? 0))) {
     return 'Die Zeitangaben im Meldungslog sind ungültig.'
   }
-  const budget = START_REQUISITION + (dayOf(state.ticks) - 1) * DAILY_INCOME
+  const budget = campaignBudget(state)
+  if (budget === null) return 'Die Wirtschaftsentscheidungen sind widersprüchlich.'
   if (state.requisition > budget) return 'Die Requisition passt nicht zur Spielzeit.'
   if (!validProduction(state, budget)) return 'Gebäude oder Bauaufträge sind widersprüchlich.'
   if (!validEncounters(state)) return 'Gefecht oder Verlustbericht ist widersprüchlich.'

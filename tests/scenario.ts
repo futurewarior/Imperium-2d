@@ -37,3 +37,15 @@ export function morosContact() {
   return act(first, { type: 'select', id: 'silex' }, { type: 'beginMove' }, { type: 'previewMove', to: 'moros' },
     { type: 'sendFleet' }, play, wait(10000))
 }
+
+// Land on Helion with the Karth convoy and let both capital buildings finish.
+export function helionEconomy() {
+  const start = initialState({ version: '2.2.0', commit: 'fixture' })
+  return act(start,
+    { type: 'order', id: 1, planet: 'asterion', product: 'shipyard' },
+    { type: 'order', id: 2, planet: 'asterion', product: 'garrison' },
+    { type: 'select', id: 'karth' }, { type: 'beginMove' }, { type: 'previewMove', to: 'helion' },
+    { type: 'setCargo', count: 1 }, { type: 'sendFleet' }, play, wait(7000), stop,
+    { type: 'select', id: 'helion' }, { type: 'land', planet: 'helion' },
+    { type: 'resolveBattle', id: 1 }, { type: 'closeBattle', id: 1 }, play, wait(33000), stop)
+}

@@ -40,7 +40,7 @@ export function migrate(file: Record<string, unknown>, build: BuildInfo): SaveFi
   const previous = file.version === 1 ? expandSector(file, build) : file
   if (!isVersion2(previous) && !isVersion3(previous)) return null
   const { state, format } = previous
-  const newIds = ['cruiser', 'battleship', 'elite', 'walker']
+  const newIds = ['cruiser', 'battleship', 'elite', 'walker', 'industry', 'tithe']
   if (state.log.some(e => newIds.includes(e.kind)) || Object.values(state.production)
     .some(site => site.queue.some(job => newIds.includes(job.product)))) return null
   let plan = state.plan

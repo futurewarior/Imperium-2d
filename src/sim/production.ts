@@ -1,5 +1,6 @@
 import { productFor, productIds, products, reserve, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
 import { theatreOf, type Army } from '../data/classes'
+import { buildTicks } from './charters'
 import { batch, join, ranks } from './formations'
 import { fleetAt, groundAt } from './orbit'
 import { perPlanet, planetIds, type PlanetId } from '../data/sector'
@@ -64,12 +65,12 @@ export function orderBlocker(state: GameState, planet: PlanetId, product: Produc
 }
 
 // Consume whole jobs, not individual ticks. Surplus time expires with an empty queue.
-function progress(site: Site, budget: number, side: Army): Site {
+function progress(state: GameState, site: Site, budget: number, side: Army): Site {
   const buildings = [...site.buildings]
   const units = { ...site.units }
   let completed = 0
   for (const job of site.queue) {
-    const remaining = productFor(side, job.product).ticks - job.elapsedTicks
+    const remaining = buildTicks(state, side, job.product, job.id) - job.elapsedTicks
     if (budget < remaining) break
     budget -= remaining
     if (isBuilding(job.product)) buildings.push(job.product)
@@ -89,7 +90,7 @@ export function advanceProduction(state: GameState, ticks: number) {
     const original = production[planet]
     const side = state.owners[planet]
     if (!original.queue.length || side === 'neutral') continue
-    const site = progress(original, ticks, side)
+    const site = progress(state, original, ticks, side)
     production = { ...production, [planet]: site }
     let fleet = fleetAt(state, planet, side)
     let ground = groundAt(state, planet)

@@ -1,4 +1,4 @@
 export const START_REQUISITION = 100
-// Only the imperial capital pays the daily requisition.
+// Base income of the imperial capital, before optional planetary tithes.
 export const DAILY_INCOME = 10
 export const DEBIT_COST = 10

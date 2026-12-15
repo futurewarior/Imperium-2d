@@ -1,0 +1,72 @@
+import { charterCost, choices, industries, minBuildTicks, type Choice, type Province } from '../data/charters'
+import type { Army } from '../data/classes'
+import { DAILY_INCOME } from '../data/economy'
+import { productFor, type ProductId } from '../data/production'
+import { home, planetIds, target, type PlanetId } from '../data/sector'
+import { outcome, record } from './campaign'
+import { TICKS_PER_DAY } from './clock'
+import type { Result } from './commands'
+import type { GameState } from './state'
+
+export interface Charter {
+  readonly id: number
+  readonly planet: Province
+  readonly choice: Choice
+  readonly tick: number
+}
+
+export type CharterCommand = Omit<Charter, 'tick'> & { type: 'charter' }
+
+export const provinces = planetIds.filter((p): p is Province => p !== target)
+
+export function currentCharter(state: GameState, planet: Province) {
+  if (state.owners[planet] !== 'imperium') return undefined
+  return state.charters?.findLast(rule => rule.planet === planet)
+}
+
+export function dailyIncome(state: GameState) {
+  if (state.owners[home] !== 'imperium') return 0
+  return provinces.reduce((sum, id) => sum +
+    (currentCharter(state, id)?.choice === 'tithe' ? industries[id].tithe : 0), DAILY_INCOME)
+}
+
+// Booking IDs order purchases even when several happen in the same paused tick.
+// The journal also freezes waiting jobs. No editable duration is trusted on load.
+export function buildTicks(state: GameState, side: Army, product: ProductId, jobId?: number) {
+  const base = productFor(side, product).ticks
+  if (side !== 'imperium' || !state.charters) return base
+  let ticks = base
+  for (const id of provinces) {
+    const industry = industries[id]
+    if (!industry.products.includes(product)) continue
+    const rule = jobId === undefined ? currentCharter(state, id)
+      : state.charters.findLast(entry => entry.planet === id && entry.id < jobId)
+    if (rule?.choice === 'industry') ticks -= industry.reduction
+  }
+  return Math.max(minBuildTicks, ticks)
+}
+
+export function charterBlocker(state: GameState, planet: PlanetId, choice: Choice): string | null {
+  if (outcome(state)) return 'Die Kampagne ist beendet.'
+  if (state.battle) return 'Zuerst das laufende Gefecht abschließen.'
+  if (state.plan) return 'Zuerst die Verlegung bestätigen oder abbrechen.'
+  if (planet === target || !provinces.includes(planet)) return 'Kein Wirtschaftsstandort.'
+  if (!choices.includes(choice)) return 'Unbekannte Doktrin.'
+  if (state.owners[planet] !== 'imperium') return 'Zuerst den Boden sichern.'
+  const current = currentCharter(state, planet)
+  if (current?.choice === choice) return 'Bereits aktiv.'
+  if (current) {
+    const left = current.tick + TICKS_PER_DAY - state.ticks
+    if (left > 0) return 'Wechsel in ' + left + (left === 1 ? ' Tick.' : ' Ticks.')
+  }
+  const short = charterCost - state.requisition
+  return short > 0 ? 'Es fehlen ' + short + ' Requisition.' : null
+}
+
+export function enact(state: GameState, { id, choice, planet }: CharterCommand): Result {
+  const reason = charterBlocker(state, planet, choice)
+  if (reason) return { ok: false, state, reason }
+  const charters = [...(state.charters ?? []), { id, planet, choice, tick: state.ticks }]
+  const next = { ...state, charters, lastDebitId: id, requisition: state.requisition - charterCost }
+  return { ok: true, state: record(next, choice, planet, 'imperium') }
+}

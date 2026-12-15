@@ -1,6 +1,5 @@
-import { DAILY_INCOME } from '../data/economy'
-import { productFor } from '../data/production'
-import { home, planetIds } from '../data/sector'
+import { buildTicks, dailyIncome } from './charters'
+import { planetIds } from '../data/sector'
 import { chooseAction, nextDecisionMs, type AiAction } from './ai'
 import { dayOf, TICK_MS } from './clock'
 import { record } from './campaign'
@@ -9,10 +8,6 @@ import type { Result } from './commands'
 import { advanceFlights } from './movement'
 import { advanceProduction } from './production'
 import type { GameState } from './state'
-
-export function dailyIncome(state: GameState): number {
-  return state.owners[home] === 'imperium' ? DAILY_INCOME : 0
-}
 
 // Jump only to an event that can change control of an orbit or the AI's decision.
 // An idle sector costs one step even for very long wall-clock intervals.
@@ -23,7 +18,7 @@ function nextEventMs(state: GameState, limit: number): number {
     const job = state.production[planet].queue[0]
     const side = state.owners[planet]
     if (job && side !== 'neutral') {
-      const remainingTicks = productFor(side, job.product).ticks - job.elapsedTicks
+      const remainingTicks = buildTicks(state, side, job.product, job.id) - job.elapsedTicks
       ms = Math.min(ms, remainingTicks * TICK_MS - state.remainderMs)
     }
   }
