@@ -16,7 +16,11 @@ Die Zahl am Reiter „Flotten“ zählt laufende Flüge und Planeten mit möglic
 
 **Verstärkung vor der Landung.** Wenn Trupps fehlen, nennt der Bericht die nächste eigene Flotte mit Trupps im Anflug oder die kürzeste verfügbare direkte Route. „+1 · 7 s“ im Flottenreiter bedeutet, dass der nächste Transport bei aktuellem Tempo noch sieben Sekunden Flugzeit hat und einen Trupp bringt. In der Pause bleibt die Restzeit stehen.
 
-Tippe nach „Zur Karte“ neben dem Landungsbefehl auf „Verstärkung“. Die Ansicht zeigt die aktuelle Stärke, alle anfliegenden Flotten beider Seiten und eigene Trupps auf direkt verbundenen Welten mit verfügbaren Schiffen. „Route prüfen“ öffnet die übliche Verlegung. Bereits eingeschiffte Trupps reisen mit. Bei verfügbaren Bodentrupps schlägt das Spiel eine passende Beladung vor, die du ändern kannst. Erst „Flotte senden“ erteilt den Auftrag. Eine Ankunft löst keine automatische Landung auf einer fremden Welt aus.
+„Bericht schließen & prüfen“ öffnet die Verstärkung direkt beim betroffenen Planeten. Die Partie bleibt pausiert. Auf der Karte erreichst du dieselbe Ansicht neben „Landung starten“. Jede direkte Route zeigt das Kräfteverhältnis mit der vorgeschlagenen Flotte und den derzeitigen Trupps im Orbit. „Route prüfen“ öffnet die Verlegung. Bereits eingeschiffte Trupps reisen mit. Die zusätzliche Beladung kannst du ändern.
+
+Erst „Flotte senden“ erteilt den Auftrag. Nach Senden oder Abbrechen kehrst du zur Verstärkung am Ziel zurück. Ein Zielwechsel oder das Laden einer gespeicherten Vorschau führt zur normalen Verlegung. Der Spielstand bleibt im Format v3.
+
+Unter „Im Anflug“ siehst du die verbleibende Flugzeit und den frühesten Vorteil am Boden bei unveränderter Verteidigung. Gleichzeitige Transporte zählen zusammen. Erreicht Chaos den Orbit vorher oder gleichzeitig, warnt die Vorschau vor dem Feindkontakt. Nach der Ankunft kannst du bei einem Vorteil direkt „Landung starten“ wählen. „Gefecht auswerten“ bleibt ein eigener Schritt. Die Karte erlaubt weiterhin eine riskante Landung.
 
 Zum Ausprobieren schicke je einen Trupp von Asterion nach Helion und von Karth nach Lyra. Lass nach beiden Ankünften nur die Flotte von Helion nach Varkos weiterfliegen. Nach dem Orbitgefecht kannst du die Verstärkung aus Lyra prüfen. Mit dem zweiten Trupp steigt das Kräfteverhältnis am Boden nach sieben Sekunden bei 1× von 1:1 auf 2:1.
 

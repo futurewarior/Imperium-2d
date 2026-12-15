@@ -288,6 +288,10 @@
         <p id="support-balance" role="status"></p>
       </div>
       <div id="support-routes">
+        <div id="support-actions" hidden>
+          <button type="button" id="support-return">Zur Karte</button>
+          <button type="button" class="brass" id="support-land" aria-describedby="support-world support-balance"><i data-icon="land"></i>Landung starten</button>
+        </div>
         <section id="support-incoming" hidden>
           <h3>Im Anflug</h3>
           <div id="support-flights"></div>
@@ -298,7 +302,6 @@
           <div id="support-options"></div>
           <p id="support-hint"></p>
         </section>
-        <button type="button" class="brass" id="support-return" hidden></button>
       </div>
     </div>
   </dialog>
@@ -320,7 +323,11 @@
       <div class="battle-insight">
         <p id="battle-text" aria-live="polite"></p>
         <p id="report-landing" hidden></p>
-        <p id="report-support" hidden></p>
+        <button type="button" id="report-support" aria-haspopup="dialog" hidden>
+          <i data-icon="imperium"></i>
+          <span><span id="report-source"></span><strong>Bericht schließen &amp; prüfen</strong></span>
+          <i data-icon="right"></i>
+        </button>
       </div>
       <dl class="control-summary">
         <div><dt>Orbit</dt><dd id="battle-orbit"></dd><dd id="report-aboard" hidden></dd></div>
@@ -377,6 +384,7 @@
       <h3 class="kicker">Orbit und Landung</h3>
       <p>Bei Feindkontakt pausiert die Partie. „Gefecht auswerten“ entscheidet den Kampf einmalig. Die größere Streitmacht siegt. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger. Der Sieger behält die Differenz, mindestens eine Einheit.</p>
       <p>Ein Sieg im Orbit ändert den Bodenbesitz nicht. Wähle mit Truppen an Bord „Landung starten“ und werte das Landungsgefecht aus. Bei einem Zwischenstopp bleiben die Truppen an Bord, auf eigenen Welten gehen sie an Land. Geht die Flotte verloren, gehen auch die Truppen an Bord verloren.</p>
+      <p>Fehlen Trupps, kannst du im Bericht direkt die Verstärkung prüfen. Wähle eine Route und bestätige mit „Flotte senden“. Die Vorschau zeigt, wann du bei gleichbleibender Verteidigung im Vorteil wärst. Erst nach Ankunft zählen die Trupps für die Landung.</p>
       <p>Bei einem Besitzerwechsel bleiben fertige Gebäude stehen. Offene Aufträge verfallen ohne Erstattung. Nach dem Schließen des Berichts bleibt die Partie pausiert.</p>
       <h3 class="kicker">Zeit und Requisition</h3>
       <p id="economy-help"></p>

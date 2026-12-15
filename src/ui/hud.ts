@@ -39,8 +39,8 @@ export function hud(initial: GameState, controls: Controls) {
   const production = productionPanel(controls.order)
   const views = panelViews()
   const fleet = fleetPanel(controls.move, controls.locate, production.notice)
-  const battle = battlePanel(controls.battle)
-  const support = supportPanel(controls.move, controls.pause)
+  const support = supportPanel(controls.move, controls.pause, controls.battle)
+  const battle = battlePanel(controls.battle, support.open)
   const campaign = campaignPanel(controls.restart, controls.locate)
   const focus = byId('focus-target')
   const heading = byId('sector-heading')
@@ -205,7 +205,7 @@ export function hud(initial: GameState, controls: Controls) {
 
   refresh(initial)
   return {
-    refresh, receipt, notice: production.notice,
+    refresh, receipt, notice: production.notice, reviewSupport: support.open,
     collapse: () => expand(false),
     highlight: (active: boolean) => focus.setAttribute('aria-pressed', String(active)),
     scale(zoom: number) {

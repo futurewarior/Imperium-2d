@@ -1,13 +1,15 @@
 import { neighbours, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { outcome } from '../sim/campaign'
+import { travelSeconds } from '../sim/clock'
+import { landingBlocker, type BattleCommand } from '../sim/combat'
 import type { GameState } from '../sim/state'
 import { holdsOrbit, landingBalance, supportRoutes, type SupportPreview } from '../sim/support'
 import { byId } from './dom'
 import { factionTag, ships, troops } from './forces'
 import { icon } from './icons'
-import { incomingTroops } from './tactics'
-import { flightsByArrival, flightStatus, travelTime } from './travel'
+import { landingAdvice, landingForecast } from './tactics'
+import { flightStatus, travelTime } from './travel'
 
 function showBalance(state: GameState, id: PlanetId) {
   const { aboard, defenders, missing } = landingBalance(state, id)
@@ -20,33 +22,42 @@ function showBalance(state: GameState, id: PlanetId) {
   orbit.replaceChildren(factionTag('imperium'), own, 'an Bord')
   ground.replaceChildren(factionTag(state.owners[id]), enemy, 'am Boden')
   const line = byId('support-balance')
-  const text = missing ? missing + (missing === 1 ? ' Trupp fehlt' : ' Trupps fehlen') + ' für die Landung'
+  const text = missing ? missing + (missing === 1 ? ' Trupp fehlt' : ' Trupps fehlen') + ' zum Vorteil'
     : defenders ? 'Vorteil bei der Landung' : 'Boden unverteidigt'
   line.classList.toggle('risk', missing > 0)
   if (line.textContent !== text) line.replaceChildren(icon(missing ? 'warning' : 'check'), text)
 }
 
 function showIncoming(state: GameState, id: PlanetId) {
-  const flights = flightsByArrival(state.flights.filter(f => f.to === id))
+  const prediction = landingForecast(state, id)
+  const { flights, kind, remainingMs } = prediction
   byId('support-incoming').hidden = !flights.length
-  const incoming = flights.reduce((count, f) => count + (f.faction === 'imperium' ? f.troops : 0), 0)
   const forecast = byId('support-forecast')
-  if (flights.some(f => f.faction === 'chaos')) forecast.textContent = 'Feindkontakt kann die Lage im Orbit ändern.'
-  else if (incoming) {
-    const total = landingBalance(state, id, incoming).aboard
-    forecast.textContent = 'Nach Ankunft ' + (total === 1 ? 'wäre 1 Trupp' : 'wären ' + total + ' Trupps') + ' an Bord.'
-  } else forecast.textContent = ''
+  const time = travelSeconds(remainingMs, state.speed) + ' s'
+  forecast.dataset.kind = kind
+  if (kind === 'contact') forecast.replaceChildren(icon('warning'), 'Feindkontakt in ' + time + ' · Orbit zuerst klären')
+  else if (kind === 'unchanged') forecast.replaceChildren()
+  else {
+    const when = kind === 'advantage' ? 'Nach ' + time : 'Nach Ankunft'
+    forecast.replaceChildren(icon(kind === 'advantage' ? 'timer' : 'warning'), when + ' · ' + landingAdvice(prediction.balance))
+  }
   byId('support-flights').replaceChildren(...flights.map(flight => {
     const row = document.createElement('div')
     const from = document.createElement('strong')
     from.append(icon(flight.faction), worlds[flight.from].name)
     const eta = document.createElement('b')
-    eta.textContent = flightStatus(state, flight).seconds + ' s'
+    const { seconds, progress } = flightStatus(state, flight)
+    eta.textContent = seconds + ' s'
     const cargo = document.createElement('span')
     cargo.textContent = ships(flight.ships) + ' · ' + troops(flight.troops)
     row.className = flight.faction
     row.setAttribute('aria-label', flight.faction === 'chaos' ? 'Chaos' : 'Imperium')
-    row.append(from, eta, cargo)
+    const track = document.createElement('div')
+    track.className = 'flight-track'
+    track.setAttribute('aria-hidden', 'true')
+    track.style.setProperty('--travelled', (100 * progress / flight.durationMs) + '%')
+    track.append(icon('ship'))
+    row.append(from, eta, cargo, track)
     return row
   }))
 }
@@ -64,22 +75,29 @@ function sourceButton(from: PlanetId, to: PlanetId, issue: (command: SupportPrev
   title.append(icon('imperium'), worlds[from].name)
   const eta = document.createElement('b')
   const force = document.createElement('small')
+  const projection = document.createElement('small')
+  projection.className = 'projection'
   const action = document.createElement('span')
   action.append('Route prüfen', icon('right'))
-  button.append(planet, title, eta, force, action)
+  button.append(planet, title, eta, force, projection, action)
   button.onclick = () => issue({ type: 'previewSupport', from, to })
-  return { button, eta, force }
+  return { button, eta, force, projection }
 }
 
-export function supportPanel(issue: (command: SupportPreview) => void, pause: () => void) {
+export function supportPanel(issue: (command: SupportPreview) => void, pause: () => void,
+  battle: (command: BattleCommand) => void) {
   const dialog = byId<HTMLDialogElement>('support')
   const clock = byId('support-pause')
   const options = byId('support-options')
-  const back = byId('support-return')
+  const actions = byId('support-actions')
+  let current: GameState | undefined
   const rows = new Map<PlanetId, ReturnType<typeof sourceButton>>()
   clock.onclick = pause
-  back.onclick = () => dialog.close()
+  byId('support-return').onclick = () => dialog.close()
   byId('support-close').onclick = () => dialog.close()
+  byId('support-land').onclick = () => {
+    if (dialog.open && current && !actions.hidden) battle({ type: 'land', planet: current.selected })
+  }
 
   // Update existing controls in place so travel ticks cannot steal a tap or keyboard focus.
   function showRoutes(state: GameState, to: PlanetId) {
@@ -101,9 +119,12 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
       const amount = aboard + load
       row.force.textContent = route.ships + (route.ships === 1 ? ' Schiff' : ' Schiffe') + ' · '
         + amount + (amount === 1 ? ' Trupp' : ' Trupps') + (aboard ? ' an Bord' : ' einladen')
+      const projection = landingBalance(state, to, amount)
+      row.projection.classList.toggle('risk', projection.missing > 0)
+      row.projection.replaceChildren(icon(projection.missing ? 'warning' : 'check'), landingAdvice(projection))
     }
     byId('support-hint').textContent = routes.length
-      ? 'Erst „Flotte senden“ erteilt den Auftrag.'
+      ? 'Jede Route zählt für sich. Erst „Flotte senden“ erteilt den Auftrag.'
       : 'Keine eigene Flotte mit Trupps auf den Nachbarwelten ' + neighbours(to).map(id => worlds[id].name).join(', ') + '.'
   }
 
@@ -117,30 +138,34 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
       || state.cargo !== before.cargo || state.visitingShips !== before.visitingShips
     if (forcesChanged) {
       showBalance(state, selected)
-      back.hidden = landingBalance(state, selected).missing > 0
-      back.textContent = 'Zurück zu ' + worlds[selected].name
+      actions.hidden = landingBalance(state, selected).missing > 0 || !!landingBlocker(state, selected)
     }
     if (forcesChanged || speed !== before.speed) showRoutes(state, selected)
-    if (state.flights !== before?.flights || speed !== before.speed) showIncoming(state, selected)
-    byId('support-available').hidden = !rows.size && (!back.hidden || !!incomingTroops(state, selected))
+    if (forcesChanged || state.flights !== before?.flights || speed !== before.speed) showIncoming(state, selected)
+    const supplied = state.flights.some(f => f.to === selected && f.faction === 'imperium' && f.troops > 0)
+    byId('support-available').hidden = !rows.size && (!actions.hidden || supplied)
+  }
+
+  function open(id: PlanetId) {
+    if (dialog.open || !current || id !== current.selected) return
+    byId('support-world').textContent = worlds[id].name
+    portrait(byId('support-art'), id, true)
+    rows.clear()
+    options.replaceChildren()
+    display(current)
+    dialog.showModal()
+    byId('support-body').scrollTop = 0
   }
 
   function refresh(state: GameState, previous?: GameState) {
     const { selected } = state
     const available = !state.battle && !state.plan && !outcome(state) && holdsOrbit(state, selected)
+    current = available ? state : undefined
     if (dialog.open) {
       if (!available || selected !== previous?.selected) dialog.close()
       else display(state, previous)
     }
-    byId('review-support').onclick = available ? () => {
-      byId('support-world').textContent = worlds[selected].name
-      portrait(byId('support-art'), selected, true)
-      rows.clear()
-      options.replaceChildren()
-      display(state)
-      dialog.showModal()
-      byId('support-body').scrollTop = 0
-    } : null
+    byId('review-support').onclick = available ? () => open(selected) : null
   }
-  return { refresh }
+  return { refresh, open }
 }

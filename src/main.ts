@@ -23,6 +23,8 @@ import './ui/support.css'
 const build = { version: __VERSION__, commit: __COMMIT__ }
 const storage = autosave(initialState(build))
 let state = storage.initial
+// Navigation only. A loaded v3 plan is always a normal, editable transfer.
+let supportTarget: PlanetId | undefined
 let timer: number | undefined
 let sampledAt = Math.floor(performance.now())
 
@@ -38,10 +40,19 @@ function apply(command: Command) {
   }
   const previous = state
   state = result.state
+  if (command.type === 'previewSupport') supportTarget = command.to
+  const review = command.type === 'sendFleet' || command.type === 'cancelMove' ? supportTarget : undefined
+  if (state.plan?.to !== supportTarget) supportTarget = undefined
+  if (review) {
+    const selection = dispatch(state, { type: 'select', id: review })
+    if (!selection.ok) throw new Error(selection.reason)
+    state = selection.state
+  }
   if (command.type === 'previewMove' || command.type === 'previewSupport' || command.type === 'cancelMove') ui.notice('')
   ui.refresh(state, previous, command.type === 'select')
   map.sync(state, sampledAt)
-  if (command.type === 'closeBattle' && !state.battle && !outcome(state)) map.focusSelection()
+  if (review || (command.type === 'closeBattle' && !state.battle && !outcome(state))) map.focusSelection()
+  if (review) ui.reviewSupport(review)
   if (command.type === 'debit') {
     ui.receipt('Buchung ' + command.id + ' · ' + (previous.requisition - state.requisition)
       + ' Requisition sofort abgezogen.')
@@ -114,6 +125,7 @@ function restore(next: GameState, restart: boolean) {
   window.clearTimeout(timer)
   sampledAt = Math.floor(performance.now())
   state = next
+  supportTarget = undefined
   ui.collapse()
   ui.refresh(state)
   map.reset()

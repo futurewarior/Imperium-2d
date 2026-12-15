@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { deserialize, serialize } from '../src/persistence/format'
 import { dispatch, type Command } from '../src/sim/commands'
-import { plannedTroops } from '../src/sim/movement'
+import { plannedTroops, type Flight } from '../src/sim/movement'
 import { setGround, setOrbit } from '../src/sim/orbit'
 import { initialState, type GameState } from '../src/sim/state'
 import { landingBalance, supportRoutes } from '../src/sim/support'
-import { reportSupport, routeAdvice } from '../src/ui/tactics'
+import { landingForecast, reportSupport, routeAdvice } from '../src/ui/tactics'
 
 const build = { version: '1.11.0', commit: 'd608f96' }
 const first = initialState(build)
@@ -25,6 +25,47 @@ function apply(state: GameState, ...orders: Command[]) {
 
 const empty = apply(first, { type: 'beginMove' }, { type: 'previewMove', to: 'helion' }, launch,
   resume, wait(8000), pause, { type: 'select', id: 'helion' })
+
+describe('Landungsvorschau für anfliegende Flotten', () => {
+  const orbit = setOrbit(setOrbit(first, 'varkos', 'chaos', 0, 0), 'varkos', 'imperium', 1, 0)
+  const lyra: Flight = {
+    id: 1, faction: 'imperium', from: 'lyra', to: 'varkos', troops: 1, ships: 1, durationMs: 7000, remainingMs: 2100,
+  }
+  const helion: Flight = { ...lyra, id: 2, from: 'helion', durationMs: 12000, remainingMs: 2700 }
+  const enemy: Flight = { ...lyra, id: 3, from: 'moros', faction: 'chaos', durationMs: 6000, troops: 0 }
+
+  it('findet die erste ausreichende Gruppe und zählt weder spätere noch fremde Ziele vorzeitig', () => {
+    const later = { ...lyra, id: 4, remainingMs: 6000 }
+    const state = { ...orbit, flights: [later, helion, { ...lyra, id: 5, to: 'karth' as const }, lyra] }
+    const snapshot = structuredClone(state)
+    expect(landingForecast(state, 'varkos')).toMatchObject({
+      kind: 'advantage', remainingMs: 2700, balance: { aboard: 2, defenders: 1, missing: 0 },
+      flights: [lyra, helion, later],
+    })
+    expect(landingForecast({ ...state, flights: [lyra, { ...helion, troops: 0 }] }, 'varkos'))
+      .toMatchObject({ kind: 'short', balance: { aboard: 1, missing: 1 } })
+    expect(landingForecast({ ...state, flights: [{ ...lyra, troops: 0 }] }, 'varkos').kind).toBe('unchanged')
+    expect(state).toEqual(snapshot)
+  })
+
+  it('zählt gleichzeitige Transporte zusammen und warnt bei gleichzeitigem Feindkontakt unabhängig von der ID', () => {
+    const pair = [lyra, { ...helion, remainingMs: lyra.remainingMs }]
+    expect(landingForecast({ ...orbit, flights: pair }, 'varkos'))
+      .toMatchObject({ kind: 'advantage', remainingMs: 2100, balance: { aboard: 2 } })
+    for (const id of [1, 9]) {
+      const flights = [{ ...lyra, id: 4, troops: 2 }, { ...enemy, id }]
+      expect(landingForecast({ ...orbit, flights }, 'varkos')).toMatchObject({ kind: 'contact', remainingMs: 2100 })
+    }
+  })
+
+  it('unterscheidet Kontakte vor und nach der entscheidenden Ankunft trotz gleicher gerundeter Sekunde', () => {
+    const forecast = (remainingMs: number) => landingForecast({
+      ...orbit, speed: 2, flights: [lyra, helion, { ...enemy, remainingMs }],
+    }, 'varkos')
+    expect(forecast(2699)).toMatchObject({ kind: 'contact', remainingMs: 2699 })
+    expect(forecast(2701)).toMatchObject({ kind: 'advantage', remainingMs: 2700 })
+  })
+})
 
 describe('Verstärkung bei einer Landung', () => {
   it('bereitet nur eine normale, änderbare v3-Verlegung vor und startet nie beim Prüfen', () => {

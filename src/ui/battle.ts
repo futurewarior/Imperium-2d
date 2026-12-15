@@ -1,4 +1,4 @@
-import { home, target, worlds } from '../data/sector'
+import { home, target, worlds, type PlanetId } from '../data/sector'
 import { outcome } from '../sim/campaign'
 import { battleScene } from '../render/battleScene'
 import { stationed } from '../render/groundForces'
@@ -150,7 +150,7 @@ function showControl(state: GameState) {
   landing.classList.toggle('hostile', !canInvade)
 }
 
-export function battlePanel(issue: Issue) {
+export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => void) {
   const dialog = byId<HTMLDialogElement>('battle')
   const heading = byId('battle-title')
   const land = byId<HTMLButtonElement>('land')
@@ -191,7 +191,11 @@ export function battlePanel(issue: Issue) {
     const hint = reportSupport(state)
     const support = byId('report-support')
     support.hidden = !hint
-    support.replaceChildren(...(hint ? [icon('imperium'), hint] : []))
+    byId('report-source').textContent = hint ?? ''
+    support.onclick = hint ? () => {
+      issue({ type: 'closeBattle', id })
+      if (!dialog.open) reviewSupport(battle.planet)
+    } : null
     if (report) {
       const finished = outcome(state)
       const label = next ? 'Weiter' : finished ? 'Schließen' : 'Zur Karte'

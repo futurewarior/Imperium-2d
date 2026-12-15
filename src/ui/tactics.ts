@@ -10,6 +10,25 @@ export function incomingTroops(state: GameState, to: PlanetId) {
   return flightsByArrival(inbound)[0]
 }
 
+// Use exact arrival groups, not the rounded seconds shown in the HUD. A simultaneous
+// enemy arrival interrupts the landing opportunity before the player can act.
+export function landingForecast(state: GameState, to: PlanetId) {
+  const flights = flightsByArrival(state.flights.filter(f => f.to === to))
+  let balance = landingBalance(state, to)
+  let incoming = 0
+  let remainingMs = 0
+  for (const [index, flight] of flights.entries()) {
+    if (!balance.missing) break
+    remainingMs = flight.remainingMs
+    if (flight.faction === 'chaos') return { flights, kind: 'contact', remainingMs } as const
+    incoming += flight.troops
+    if (flights[index + 1]?.remainingMs === remainingMs) continue
+    balance = landingBalance(state, to, incoming)
+  }
+  const kind = !incoming ? 'unchanged' : balance.missing ? 'short' : 'advantage'
+  return { flights, kind, remainingMs, balance } as const
+}
+
 export function reportSupport(state: GameState) {
   const { battle } = state
   if (!battle?.report || state.pendingBattles.length) return null
