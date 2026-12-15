@@ -32,6 +32,11 @@ export function savePanel(build: BuildInfo, snapshot: () => GameState, restore: 
     indicator.dataset.status = hint.dataset.status = value
     indicator.replaceChildren(icon(saved ? 'check' : 'warning'), saved ? 'Gespeichert' : 'Export nötig')
     indicator.title = hint.textContent = hints[value]
+    const help = byId('arena-help')
+    help.classList.toggle('export-needed', !saved)
+    help.textContent = saved ? '?' : 'JSON!'
+    help.setAttribute('aria-label', saved ? 'Rundenregeln und Spielstand' : 'JSON-Export nötig · Rundenregeln und Spielstand')
+    byId('arena-save').textContent = saved ? 'Bestätigte Runden werden automatisch gespeichert.' : hints[value]
   }
 
   function feedback(message = '', error = false) {
@@ -70,6 +75,16 @@ export function savePanel(build: BuildInfo, snapshot: () => GameState, restore: 
       feedback('Download angefordert · ' + downloadSave(current))
     } catch {
       feedback('Der Download konnte nicht gestartet werden. Prüfe die Download-Einstellungen des Browsers.', true)
+    }
+  }
+  byId('arena-export').onclick = () => {
+    const current = snapshot()
+    if (!current.battle || !byId<HTMLDialogElement>('arena-guide').open) return
+    const message = byId('arena-export-status')
+    try {
+      message.textContent = 'Download angefordert · ' + downloadSave(current)
+    } catch {
+      message.textContent = 'Export fehlgeschlagen. Prüfe die Download-Einstellungen des Browsers.'
     }
   }
   pick.onclick = () => {

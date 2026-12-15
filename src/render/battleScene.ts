@@ -1,5 +1,5 @@
 import { factions, worlds, type Faction } from '../data/sector'
-import type { Battle } from '../sim/combat'
+import { settlement, type Battle } from '../sim/combat'
 import { drawPlanet, drawSpace } from './celestial'
 import { battlePortrait, horizon } from './ground'
 import { landingForces, type GroundForce } from './groundForces'
@@ -86,11 +86,12 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: G
   banner(ctx, 62, battle.attacker, .67)
   banner(ctx, width - 62, battle.defender, .67)
   if (orbit && battle.defender !== 'neutral') {
-    if (!battle.lineup || !battle.report || battle.report.winner === battle.attacker) {
-      drawOrbitShip(ctx, battle.attacker, 214, 129, 342, false, battle.lineup?.offense)
+    const remaining = battle.orders && battle.report ? settlement(battle).remaining : null
+    if ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.attacker) {
+      drawOrbitShip(ctx, battle.attacker, 214, 129, 342, false, remaining ?? battle.lineup?.offense)
     }
-    if (battle.defense > 0 && (!battle.lineup || !battle.report || battle.report.winner === battle.defender)) {
-      drawOrbitShip(ctx, battle.defender, width - 214, 129, 342, true, battle.lineup?.defense)
+    if (battle.defense > 0 && ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.defender)) {
+      drawOrbitShip(ctx, battle.defender, width - 214, 129, 342, true, remaining ?? battle.lineup?.defense)
     }
   }
   if (orbit) return null

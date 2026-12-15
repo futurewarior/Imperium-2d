@@ -21,6 +21,7 @@ import './ui/tactics.css'
 import './ui/support.css'
 import './ui/classes.css'
 import './ui/comparison.css'
+import './ui/arena.css'
 import { mountArsenal } from './ui/arsenal'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }

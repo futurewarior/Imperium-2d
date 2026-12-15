@@ -4,6 +4,26 @@
 
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 28 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
+## Phase 2 · Paket B · v2.1.0
+
+Bei Feindkontakt pausiert die Kampagne. **Automatisch** nutzt weiterhin die Vorschau aus Paket A. **Selbst führen** öffnet bei beidseitigem Widerstand das Gefechtsfeld. Unverteidigte Ziele lassen sich direkt auswerten. Ein Sieg im Orbit ändert nur die Orbitkontrolle. Erst eine erfolgreiche Landung erobert den Planeten.
+
+1. Wähle links eine goldene Klasse des Imperiums und rechts ein rotes Chaos-Ziel. Die beiden Pfeile zeigen die geplanten Angriffe. Die Vorschau zeigt den tatsächlichen LP-Verlust und die ausgeschiedenen Einheiten. Chaos wählt unabhängig von deiner Eingabe.
+2. **Salve** ist immer verfügbar. Pro Gefecht kannst du deine Reserve einmal verwenden. **Impuls** erhöht die Stärke um zwei je feuernder Einheit. **Schutz** blockiert den ganzen Gegenangriff dieser Runde. Mit „Runde spielen“ führen beide Seiten ihre Aktionen gleichzeitig aus, auch wenn eine der Klassen dabei ausscheidet.
+3. Vor dem ersten Zug kehrst du mit „Zurück“ zur Übersicht zurück. Danach spielt **Rest auto** auf Wunsch das laufende Gefecht mit allen bisherigen Verlusten zu Ende. Im Bericht zeigt **Verlauf** die Ziele, Konter, Verluste und LP beider Seiten je Runde und die Überlebenden je Klasse. Die Kampagne bleibt nach dem Schließen pausiert.
+
+Eine Einheit beginnt mit zweimal ihrer Stärke plus zwei Lebenspunkten (6, 8 oder 10 LP). Eine Salve nutzt die Stärke aller Überlebenden der gewählten Klasse und drei Zusatzpunkte pro passendem Konterpaar. Restschaden verfällt, sobald die Zielklasse ausgeschieden ist. Die Automatik bevorzugt direkte Abschüsse, dann den größten LP-Verlust. Sie setzt Impuls nur für zusätzliche Abschüsse ein. Spätestens nach acht Runden gewinnt die Seite mit mehr LP. Bei Gleichstand setzt sich im Orbit der Angreifer und am Boden die Verteidigung durch. Die unterlegene Seite verliert ihre eingesetzten Einheiten. Bei gleichzeitigem Ausfall beider Seiten bleibt eine Einheit der Siegerseite erhalten. Die Überlebenden erholen sich für das nächste Gefecht.
+
+**Pausieren und speichern.** Die Rundenzüge laufen über die zentrale Befehlsprüfung. Die Animation hat keinen Einfluss auf die Simulation. Jeder bestätigte Zug löst einen Speicherversuch aus. Unter „?“ kannst du den Stand auch während des Gefechts exportieren. Alte v4-Spielstände bleiben lesbar. Ein laufendes Rundengefecht oder sein Bericht enthält zusätzlich die bestätigten Entscheidungen in `battle.orders`. Die neue Version rekonstruiert daraus Treffer und Reserven. Zum Weiterspielen mit v2.0 zuerst den Bericht schließen und dann exportieren.
+
+### Testpartie über Moros
+
+1. Sichere eine bestehende Partie per JSON-Export. Importiere [den Kontakt über Moros](tests/fixtures/paket-b.json) im Spielmenü.
+2. Wähle **Selbst führen**, links Fregatte, rechts Schlachtschiff, **Schutz** und **Runde spielen**. Das Imperium hat 24 LP und Chaos 19 LP. Auch nach einem Neuladen ist die Reserve verbraucht.
+3. Wähle **Rest auto** und **Abschließen**. Nach sechs Runden hält das Imperium mit einem Schlachtschiff und vier Trupps an Bord den Orbit. Der Boden gehört weiter Chaos.
+4. Öffne **Bericht schließen & prüfen** und **Landung starten**. Wähle **Selbst führen**, Infanterie gegen Läufer, Schutz und eine Runde. Schließe mit **Rest auto** ab. Nach fünf Runden halten zwei Trupps Moros.
+5. Für die Gegenprobe importiere die Datei erneut und spiele die erste Runde mit Fregatte gegen Fregatte und normaler Salve. Nach „Rest auto“ siegt Chaos. Der Bericht weist auch die vier verlorenen Trupps an Bord aus.
+
 ## Phase 2 · Paket A · v2.0.0
 
 Die **Werft** baut drei Schiffsklassen. Die **Garnison** rekrutiert drei Truppentypen. Unter „Einheiten & Konter“ im Spielmenü kannst du die Modelle, Kosten, Bauzeiten und Waffen beider Seiten vergleichen. Chaos baut die Verteidigung von Moros ab Tick 30 mit einem eigenen Vorrat von 232 Requisition auf.
@@ -43,7 +63,7 @@ Die Vorschau beim Verlegen vergleicht deine Kräfte links mit den bekannten Gegn
 
 Die Zahl am Reiter „Flotten“ zählt laufende Flüge und eigene Orbits über fremden oder neutralen Welten. Auch nach einer gescheiterten Landung bleiben die Schiffe hier auffindbar. Tippe auf den Planetennamen für die Karte oder auf „Prüfen“ für die Landungsvorschau. Mit den Pfeilen wechselst du zwischen gehaltenen Orbits.
 
-„Bei Landung jetzt“ zeigt, wer mit wie vielen Trupps den Boden halten würde. Die Vorschau zählt nur bereits eingetroffene Kräfte. Erst „Landung starten“ öffnet das Gefecht, „Gefecht auswerten“ entscheidet es.
+„Bei Landung jetzt“ zeigt, wer bei automatischer Auswertung mit wie vielen Trupps den Boden halten würde. Die Vorschau zählt nur bereits eingetroffene Kräfte. Erst „Landung starten“ öffnet das Gefecht.
 
 **Verstärkung vor der Landung.** Wenn Trupps fehlen, nennt der Bericht die nächste eigene Flotte mit Trupps im Anflug oder die kürzeste verfügbare direkte Route. „+1 · 7 s“ im Flottenreiter bedeutet, dass der nächste Transport bei aktuellem Tempo noch sieben Sekunden Flugzeit hat und einen Trupp bringt. In der Pause bleibt die Restzeit stehen.
 
@@ -51,7 +71,7 @@ Die Zahl am Reiter „Flotten“ zählt laufende Flüge und eigene Orbits über 
 
 Erst „Flotte senden“ erteilt den Auftrag. Nach Senden oder Abbrechen kehrst du zur Verstärkung am Ziel zurück. Ein Zielwechsel oder das Laden einer gespeicherten Vorschau führt zur normalen Verlegung.
 
-Unter „Im Anflug“ siehst du die verbleibende Flugzeit und den frühesten Vorteil am Boden bei unveränderter Verteidigung. Gleichzeitige Transporte zählen zusammen. Erreicht Chaos den Orbit vorher oder gleichzeitig, warnt die Vorschau vor dem Feindkontakt. Nach der Ankunft kannst du bei einem Vorteil direkt „Landung starten“ wählen. „Gefecht auswerten“ bleibt ein eigener Schritt. Die Karte erlaubt weiterhin eine riskante Landung.
+Unter „Im Anflug“ siehst du die verbleibende Flugzeit und den frühesten Vorteil am Boden bei unveränderter Verteidigung. Gleichzeitige Transporte zählen zusammen. Erreicht Chaos den Orbit vorher oder gleichzeitig, warnt die Vorschau vor dem Feindkontakt. Nach der Ankunft kannst du bei einem Vorteil direkt „Landung starten“ wählen. Die Auswertung bleibt ein eigener Schritt. Die Karte erlaubt weiterhin eine riskante Landung.
 
 Zum Ausprobieren schicke je einen Trupp von Asterion nach Helion und von Karth nach Lyra. Lass nach beiden Ankünften nur die Flotte von Helion nach Varkos weiterfliegen. Nach dem Orbitgefecht kannst du die Verstärkung aus Lyra prüfen. Mit dem zweiten Trupp steigt das Kräfteverhältnis am Boden nach sieben Sekunden bei 1× von 1:1 auf 2:1.
 

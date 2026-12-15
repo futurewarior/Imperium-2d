@@ -6,6 +6,7 @@ import { assessment, landingBlocker, type Battle, type BattleCommand } from '../
 import { cargoAt, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { landingBalance } from '../sim/support'
+import { arenaPanel } from './arena'
 import { byId } from './dom'
 import { factionTag, orbitTag, ships, troops } from './forces'
 import { icon } from './icons'
@@ -89,7 +90,7 @@ function summary(state: GameState, battle: Battle) {
     const rule = left.score === right.score
       ? 'Bei Gleichstand gewinnt ' + (kind === 'orbit' ? 'der Angreifer.' : 'der Verteidiger.')
       : 'Die höhere Punktzahl gewinnt.'
-    return rule + (kind === 'orbit' ? ' Der Kampf entscheidet nur über den Orbit.'
+    return 'Automatik · ' + rule + (kind === 'orbit' ? ' Der Kampf entscheidet nur über den Orbit.'
       : ' Eine erfolgreiche Landung überträgt die Kontrolle über ' + name + '.')
   }
   if (kind === 'ground') {
@@ -152,6 +153,7 @@ function showControl(state: GameState) {
 }
 
 export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => void) {
+  const arena = arenaPanel(issue)
   const dialog = byId<HTMLDialogElement>('battle')
   const heading = byId('battle-title')
   const land = byId<HTMLButtonElement>('land')
@@ -170,6 +172,7 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     }
     if (previous?.battle === battle) return
     if (!battle) {
+      arena.refresh(null)
       if (dialog.open) dialog.close()
       return
     }
@@ -216,7 +219,10 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     forceColumn(battle, false, details?.defense, portraits?.defense)
     showAftermath(battle, details)
     const { left, right } = assessment(battle)
-    const points = battle.lineup ? left.score + ':' + right.score + ' Pkt. · ' : ''
+    const turns = battle.orders?.length
+    byId('battle-tactics').textContent = turns && report ? 'Verlauf' : 'Konter'
+    const points = turns ? turns + (turns === 1 ? ' Runde · ' : ' Runden · ')
+      : battle.lineup ? left.score + ':' + right.score + ' Pkt. · ' : ''
     byId('battle-text').textContent = points + summary(state, battle)
     byId('battle-orbit').replaceChildren(!report && battle.kind === 'orbit' && !battle.defense
       ? 'Unverteidigt' : orbitTag(state, battle.planet))
@@ -226,8 +232,7 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     resolve.onclick = () => issue({ type: 'resolveBattle', id })
     close.onclick = () => issue({ type: 'closeBattle', id })
     if (!dialog.open) dialog.showModal()
-    heading.focus({ preventScroll: true })
-    dialog.scrollTop = 0
+    arena.refresh(battle)
   }
   return { refresh }
 }

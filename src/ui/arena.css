@@ -1,0 +1,170 @@
+/* Two explicit paths at contact. Neither path shares a button with the final report. */
+#battle #resolve-battle, #direct-battle {
+  flex: 1; padding-inline: 3px; height: 50px; font-size: clamp(13px, 3.8vw, 15px); line-height: 1.15; gap: 5px;
+}
+#battle #resolve-battle {
+  flex-direction: column; border: 1px solid #536478; background: linear-gradient(#1b2b3c, #111b27); gap: 3px;
+}
+#resolve-battle #battle-edge { display: flex; align-items: center; font-size: 11px; gap: 4px; color: #b7c8da }
+#battle-edge .faction-tag { gap: 3px }
+#battle-edge .faction-tag svg { width: 14px; height: 14px }
+#battle.direct {
+  width: min(100vw, 1080px); max-width: 100vw; height: min(100dvh, 634px);
+  max-height: 100dvh; --rim: #927446;
+}
+#battle.direct > :is(.battle-top, .battle-body, .battle-footer) { display: none }
+#arena {
+  height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(270px, 33vw, 336px);
+  grid-template-rows: auto minmax(195px, 1fr); font-variant-numeric: tabular-nums;
+}
+.arena-head {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; padding: 4px 8px 4px 18px;
+  background: linear-gradient(165deg, #21354a, #101b2c); border-bottom: 1px solid var(--rim);
+}
+#arena-title { font: 25px/1.1 var(--serif); color: #ffe2aa; margin-right: auto; outline: none }
+#arena-paused, #standards strong, .strike strong { display: flex; align-items: center; gap: 5px }
+#arena-paused { font-size: 13px; color: #dbc292 }
+#arena-paused svg { width: 14px }
+#arena-round { font-weight: bold; color: #ddedf5 }
+#arena-help { border: 1px solid #607988; color: #a3e6ee; font: bold 22px var(--serif) }
+#arena-help.export-needed { font: bold 12px Arial, sans-serif; color: #ffaf8a; border-color: #ff8874 }
+#arena-save { color: #ffe2aa }
+#theatre { display: grid; grid-template-rows: auto 1fr; min-width: 0 }
+#standards { display: flex; background: #070e17 }
+#standards > div {
+  padding: 9px 5%; color: var(--ink); display: flex; justify-content: space-between; align-items: center;
+  font-size: 14px; width: 50%; box-shadow: inset 0 -2px var(--ink);
+  background: linear-gradient(85deg, #54381777, transparent);
+}
+#standards > .chaos { background: linear-gradient(-85deg, #5e202777, transparent); flex-direction: row-reverse }
+#standards strong { font: 19px var(--serif) }
+#standards .chaos strong { flex-direction: row-reverse }
+#standards span { color: #f0f3f7 }
+#field { position: relative; overflow: hidden; background: #060c15; container-type: size }
+#arena-art, #arena-picks { position: absolute; inset: 0; width: 100%; height: 100% }
+.squad { position: absolute; display: block; transform: translate(-50%, -50%); text-align: left; border: 1px solid transparent }
+.squad > div {
+  display: flex; align-items: center; justify-content: space-between; gap: 2px; position: absolute;
+  padding: 4px 6px 6px; bottom: 1px; left: 0; right: 0; color: var(--ink); line-height: 1.15;
+  background: #050b16ed; font-size: 14px; text-shadow: 0 1px #000; overflow-wrap: anywhere;
+}
+.squad span { color: #f3f4f4; font-weight: 500; font-size: .94em }
+.squad > div::after {
+  content: ''; position: absolute; bottom: 0; height: 4px; left: 0; width: 100%;
+  background: linear-gradient(90deg, var(--ink) var(--health), #3b485b var(--health));
+}
+.squad[aria-pressed=true] {
+  border-color: var(--ink); background: linear-gradient(transparent 65%, #efcb8721);
+  box-shadow: inset 0 0 20px #ecbe6821, 0 0 10px #08080b80;
+}
+.squad.chaos[aria-pressed=true] { box-shadow: inset 0 0 20px #fb5e4930, 0 0 10px #0e090880 }
+.squad[aria-pressed=true]::before, .squad[aria-pressed=true]::after {
+  content: ''; position: absolute; top: 0; width: 14px; height: 10px; border-top: 2px solid var(--ink);
+}
+.squad[aria-pressed=true]::before { left: 0; border-left: 2px solid var(--ink) }
+.squad[aria-pressed=true]::after { right: 0; border-right: 2px solid var(--ink) }
+.squad:disabled { opacity: .58; filter: grayscale(1) }
+@container (max-width: 430px) or (max-height: 316px) {
+  .squad > div { font-size: clamp(11px, 3.25cqw, 13px); padding: 2px 3px 4px }
+  .squad > div::after { height: 3px }
+}
+@container (max-width: 326px) {
+  .squad > div { padding-inline: 2px; font-size: 10.5px }
+}
+#console {
+  min-width: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px;
+  padding: clamp(10px, 2vw, 18px); background: linear-gradient(150deg, #192738, #0b1420 55%, #141d29);
+  border-left: 1px solid var(--rim); font-size: 14px;
+}
+#arena-message { color: #ddedf5; text-align: center; font-weight: 600 }
+#forecasts { display: grid; gap: 10px }
+.strike {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 3px;
+  line-height: 1.18; padding: 13px 10px; border-left: 2px solid var(--ink); background: #292527;
+}
+.strike.chaos { background: #2c1e28 }
+.strike strong, .strike b { color: var(--ink); font-size: 14px; overflow-wrap: anywhere }
+.strike svg { width: 17px; height: 17px }
+.strike span, .strike small { font-size: 12px; color: #c6d3e2 }
+.strike b, .strike small { text-align: right }
+.strike small { color: #ffcab6 }
+#reserve-note { font-size: 13px; text-align: center; color: #bad1dc; margin-bottom: 7px }
+#skills, #arena-commands, #auto-confirm .guide > div { display: grid; gap: 5px; grid-template-columns: repeat(3, 1fr) }
+#arena-commands, #auto-confirm .guide > div { grid-template-columns: 1fr 1.65fr }
+#skills button, #arena-secondary, #keep-playing, #arena-export {
+  color: #dfedfb; background: #1b2a3a; border: 1px solid #43596f; font-weight: 600;
+}
+#skills [aria-pressed=true] {
+  color: #91e9fe; background: linear-gradient(#143242, #154155); border-color: #69c5df; box-shadow: inset 0 -3px #69c5df;
+}
+#play-round, #auto-accept { padding: 0 4px; gap: 5px }
+#arena-guide, #auto-confirm { --pad: clamp(12px, 4vw, 20px); font-size: 14px; max-height: 96dvh }
+#arena-guide .panel-top { position: sticky; top: 0; background-color: #132234 }
+#arena-guide p { margin: 0 0 12px }
+#arena-guide b { color: var(--gold) }
+#arena-export { width: 100%; margin-bottom: 10px }
+#arena-export-status { overflow-wrap: anywhere; color: #bae2da }
+#round-record h3 {
+  display: flex; justify-content: space-between; margin: 0; padding: 8px; grid-column: 1 / -1;
+  background: linear-gradient(90deg,#26394b,#182635); font-size: 13px;
+}
+#round-record article { margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr }
+#round-record > p { margin: 12px 0; color: #bad1dc }
+.counter-result .faction-tag { color: var(--ink) }
+#compare-score > p { grid-column: 1 / -1; margin: -4px 0 7px; color: #b9cee1; text-align: center }
+#compare-body:has(#round-record:not([hidden])) .counter-result { padding-top: 8px; font-size: 15px }
+@media (max-width: 900px), (max-height: 460px) {
+  #console { gap: 7px; padding: 9px; font-size: 13px }
+  #forecasts { gap: 5px }
+  .strike { padding: 8px 6px; gap: 3px }
+  .strike strong, .strike b { font-size: 13px }
+  .strike span, .strike small { font-size: 12px }
+  .strike svg { width: 16px; height: 16px }
+  .arena-head { padding: 1px 5px 1px 10px; gap: 10px }
+  #arena-title { font-size: 20px }
+  #standards > div { padding: 6px 3%; font-size: 13px }
+  #standards strong { font-size: 16px }
+  #play-round { font-size: 13px }
+  #round-record article { grid-template-columns: 1fr }
+}
+@media (max-width: 700px) and (min-height: 500px), (max-width: 539px) {
+  #battle.direct { height: min(100dvh, 864px) }
+  #arena { grid-template-columns: 1fr; grid-template-rows: auto minmax(192px, 1fr) auto }
+  #console { border-top: 1px solid var(--rim); border-left: none; padding: 9px 12px }
+  #arena-commands, #skills { gap: 7px }
+  .arena-head { gap: 8px }
+  #arena-round { font-size: 13px }
+  #arena-title { font-size: clamp(16px, 5vw, 20px) }
+  #arena-paused { font-size: 12px }
+  #standards > div { padding: 5px 3% }
+  #standards svg { width: 18px }
+  #reserve-note { margin-bottom: 4px }
+  #forecasts .strike { padding: 8px 9px }
+  #forecasts .strike strong, #forecasts .strike b { font-size: 14px }
+}
+@media (max-width: 359px) {
+  #arena-paused { font-size: 11px; gap: 1px }
+  #standards strong { font-size: 14px }
+  #standards > div { font-size: 12px }
+  .arena-head { gap: 5px }
+}
+@media (max-height: 376px), (max-height: 640px) and (max-width: 700px) {
+  #console { padding: 4px 6px; gap: 4px; font-size: 12px }
+  #arena #forecasts .strike { padding: 5px 6px; gap: 2px }
+  #arena #forecasts .strike strong, #arena #forecasts .strike b { font-size: 12px }
+  #forecasts .strike span, #forecasts .strike small { font-size: 11px }
+  #reserve-note { font-size: 12px; margin-bottom: 3px }
+  .arena-head { padding-block: 0 }
+  #standards > div { padding-block: 3px }
+  #play-round { font-size: 13px; gap: 4px }
+  #battle #resolve-battle, #direct-battle { height: 44px }
+}
+@media (min-width: 540px) and (max-height: 499px) {
+  #arena { grid-template-columns: minmax(0, 1fr) clamp(257px, 38vw, 310px) }
+  #standards > div { font-size: 12px }
+  #standards strong { font-size: 14px }
+}
+@media (hover: hover) {
+  .squad:enabled:hover { border-color: var(--ink) }
+  #skills button:enabled:hover, #arena-secondary:hover, #battle #resolve-battle:hover { border-color: #b7d1e5 }
+}

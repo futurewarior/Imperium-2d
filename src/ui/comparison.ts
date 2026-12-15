@@ -4,6 +4,9 @@ import { compare, group, join, matchup, quantity, type Formation } from '../sim/
 import { embarked, planFleet } from '../sim/movement'
 import { aboardAt, fleetAt, groundAt } from '../sim/orbit'
 import type { GameState } from '../sim/state'
+import { replay } from '../sim/rounds'
+import { formation } from '../sim/volley'
+import { showRecord } from './strikes'
 import { holdsOrbit } from '../sim/support'
 import { unitArt } from './arsenal'
 import { byId } from './dom'
@@ -138,9 +141,24 @@ export function comparisonPanel() {
     byId('compare-title').textContent = worlds[target].name + ' · Konter'
     byId('compare-tabs').hidden = mode !== 'route'
     for (const id of ['orbit', 'ground']) byId('compare-' + id).setAttribute('aria-pressed', String(kind === id))
-    display(snapshot(current, mode, kind), report)
     const rule = kind === 'orbit' ? 'Im Orbit gewinnt bei Gleichstand der Angriff.' : 'Am Boden hält bei Gleichstand die Verteidigung.'
-    byId('compare-rule').textContent = '+' + bonus + ' pro Konterpaar. Jede Einheit zählt nur einmal. ' + rule
+    const match = report && mode === 'battle' && current.battle?.orders ? replay(current.battle) : null
+    byId('round-record').hidden = !match
+    if (match?.verdict) {
+      const { winner, remaining } = match.verdict
+      byId('compare-title').textContent = worlds[target].name + ' · Verlauf'
+      showRecord(match)
+      if (match.verdict.reason === 'tie') byId('compare-score').append(label('p', rule))
+      const columns = (['imperium', 'chaos'] as const).map(side => {
+        const force = formation(match.initial[side])
+        return units(kind, side, force, matchup(kind, force, group(0)), winner === side ? remaining : group(0))
+      })
+      byId('compare-units').replaceChildren(...columns)
+      byId('compare-rule').textContent = 'Beide Seiten handeln gleichzeitig. Treffer sind auf die LP des Ziels begrenzt. ' + rule
+      return
+    }
+    display(snapshot(current, mode, kind), report)
+    byId('compare-rule').textContent = 'Automatik · +' + bonus + ' pro Konterpaar. Jede Einheit zählt nur einmal. ' + rule
       + (mode === 'route' ? ' Die Vorschau berücksichtigt keine weiteren Ankünfte oder Bauabschlüsse.' : '')
   }
 

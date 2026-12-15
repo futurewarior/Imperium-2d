@@ -22,6 +22,8 @@ function loadSide(side: Side) {
     orbit: load(side + ' / orbit', fleets[side].orbit),
     troop: load(side + ' / troop', ground[side].troop),
     garrison: load(side + ' / garrison', ground[side].garrison),
+    frigate: load(side + ' / frigate', classArt[side].ship),
+    infantry: load(side + ' / infantry', classArt[side].troop),
     cruiser: load(side + ' / cruiser', classArt[side].cruiser),
     battleship: load(side + ' / battleship', classArt[side].battleship),
     elite: load(side + ' / elite', classArt[side].elite),

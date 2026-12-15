@@ -22,6 +22,7 @@ export async function checkLayout(page: Page) {
       + '#support-flights > div, #support-pause, #support-hint, #support-forecast, #report-support, '
       + '#support-actions, #support-land, #support-return, .battle-insight, #support-options .projection, '
       + '#support-navigation, #support-result, .orbit-row, [data-review], #comparison, #compare-body, '
+      + '#arena, #arena-commands, #arena-guide, #field, #console, #round-record, .strike, .arena-head, .squad, .squad > div, '
       + '#compare-units, .counter-unit, .counter-score, .confirm-row, #load-classes, .load-row, .design'
     )].filter(element => element.scrollWidth > element.clientWidth)
     return {

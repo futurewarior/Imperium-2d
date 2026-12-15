@@ -333,12 +333,50 @@
     </div>
     <div id="compare-body" tabindex="0">
       <div id="compare-score" aria-live="polite"></div>
+      <div id="round-record" hidden></div>
       <div id="compare-units"></div>
       <p id="compare-rule"></p>
     </div>
   </dialog>
 
   <dialog id="battle" aria-labelledby="battle-title" aria-describedby="battle-text report-landing report-support" closedby="none">
+    <section id="arena" hidden>
+      <header class="arena-head">
+        <h2 id="arena-title" tabindex="-1"></h2>
+        <span id="arena-paused"><i data-icon="pause"></i><span>Pausiert</span></span>
+        <span id="arena-round"></span>
+        <button id="arena-help" type="button" aria-label="Rundenregeln und Spielstand" aria-haspopup="dialog">?</button>
+      </header>
+      <div id="theatre">
+        <div id="standards">
+          <div class="imperium"><strong><i data-icon="imperium"></i>Imperium</strong><span id="own-hp"></span></div>
+          <div class="chaos"><strong><i data-icon="chaos"></i>Chaos</strong><span id="enemy-hp"></span></div>
+        </div>
+        <div id="field">
+          <canvas id="arena-art" aria-hidden="true"></canvas>
+          <div id="arena-picks" role="group" aria-label="Links eigene Einheit und rechts Ziel wählen"></div>
+        </div>
+      </div>
+      <div id="console">
+        <div id="arena-message" role="status"></div>
+        <div id="forecasts" aria-live="polite">
+          <div class="imperium" id="own-strike"></div>
+          <div class="chaos" id="enemy-strike"></div>
+        </div>
+        <div id="reserve">
+          <div id="reserve-note"></div>
+          <div role="group" aria-label="Einsatzart" id="skills">
+            <button type="button" data-skill="salvo">Salve</button>
+            <button type="button" data-skill="boost">Impuls</button>
+            <button type="button" data-skill="guard">Schutz</button>
+          </div>
+        </div>
+        <div id="arena-commands">
+          <button type="button" id="arena-secondary"></button>
+          <button type="button" id="play-round" class="brass"><i data-icon="battle"></i>Runde spielen</button>
+        </div>
+      </div>
+    </section>
     <div class="battle-top">
       <span class="kicker" id="battle-phase"></span>
       <button type="button" id="battle-tactics" aria-haspopup="dialog" aria-controls="comparison">Konter</button>
@@ -372,9 +410,38 @@
       </dl>
     </div>
     <div class="battle-footer">
-      <button class="brass" type="button" id="resolve-battle" aria-describedby="battle-edge"><i data-icon="battle"></i>Gefecht auswerten</button>
-      <div id="battle-edge"><span class="kicker">Vorteil</span><strong id="favored-side"></strong></div>
+      <button type="button" id="resolve-battle" aria-label="Gefecht auswerten" aria-describedby="battle-edge">
+        <strong id="resolve-label">Automatisch</strong>
+        <span id="battle-edge">Vorteil <strong id="favored-side"></strong></span>
+      </button>
+      <button type="button" class="brass" id="direct-battle"><i data-icon="target"></i>Selbst führen</button>
       <p id="remain-paused" hidden><i data-icon="pause"></i>Die Partie bleibt nach dem Schließen pausiert.</p>
+    </div>
+  </dialog>
+  <dialog id="arena-guide" aria-labelledby="guide-title">
+    <div class="panel-top">
+      <h2 id="guide-title">Gefecht führen</h2>
+      <button type="button" id="guide-close" class="square" data-icon="close" aria-label="Regeln schließen" autofocus></button>
+    </div>
+    <div class="guide">
+      <p id="arena-save" role="status"></p>
+      <button type="button" id="arena-export"><i data-icon="save"></i>JSON exportieren</button>
+      <p id="arena-export-status" role="status"></p>
+      <p>Wähle links eine eigene Klasse und rechts ihr Ziel. Die Pfeile zeigen beide Angriffe. Erst „Runde spielen“ führt sie gleichzeitig aus. Die Kampagne bleibt pausiert.</p>
+      <p><b>Salve</b> nutzt die Stärke jeder Einheit der gewählten Klasse. Ein Konter bringt drei Punkte pro passendem Paar. Ein Treffer senkt die Lebenspunkte (LP) der Zielgruppe.</p>
+      <p><b>Eine Reserve pro Seite und Gefecht.</b> Impuls gibt jeder feuernden Einheit zwei zusätzliche Punkte. Schutz fängt die gesamte gegnerische Salve ab. Die Chaos-Absicht steht vor deiner Wahl fest.</p>
+      <p><b>Nach acht Runden</b> gewinnt die Seite mit mehr LP. Bei Gleichstand gewinnt der Angriff im Orbit und die Verteidigung am Boden. Mindestens eine Einheit des Siegers überlebt. Nach dem Gefecht erholen sich die Überlebenden.</p>
+      <p>Vor der ersten Runde kannst du zur Übersicht zurück. Danach spielt „Rest auto“ mit den bisherigen Verlusten weiter. Gespeichert werden die bestätigten Runden.</p>
+    </div>
+  </dialog>
+  <dialog id="auto-confirm" aria-labelledby="auto-title">
+    <div class="guide">
+      <h2 id="auto-title">Rest automatisch spielen?</h2>
+      <p>Alle bisherigen Treffer und verbrauchten Reserven zählen weiter. Die Automatik spielt bis zum Bericht.</p>
+      <div>
+        <button id="keep-playing" type="button" autofocus>Abbrechen</button>
+        <button id="auto-accept" type="button" class="brass">Abschließen</button>
+      </div>
     </div>
   </dialog>
   <dialog id="dialog" aria-labelledby="menu-title">
@@ -421,7 +488,9 @@
       <p>Wähle „Verlegen“ und ein direkt verbundenes Ziel. Mit + und − bestimmst du für jede Klasse, wie viele Bodentrupps mitfliegen. „Alle“ wählt den aktuellen Bestand. „Keine“ setzt die Auswahl zurück. Unter „Konter“ vergleichst du beide Seiten vor dem Abflug.</p>
       <p>Die Vorschau zeigt, wie viele Trupps am Boden bleiben und wie viele an Bord sein werden. Erst „Flotte senden“ schifft die gewählten Trupps ein. In der Pause wartet die Flotte auf das Fortsetzen.</p>
       <h3 class="kicker">Orbit und Landung</h3>
-      <p>Bei Feindkontakt pausiert die Partie. „Gefecht auswerten“ entscheidet den Kampf einmalig. Die höhere Punktzahl aus Stärke und Konterbonus siegt. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger.</p>
+      <p>Bei Gegenwehr kannst du „Selbst führen“ wählen. Tippe auf deine Einheit und ihr Ziel. Die Vorschau zeigt beide Salven. Über „?“ erreichst du die Regeln und den JSON-Export.</p>
+      <p>Bei Feindkontakt pausiert die Partie. „Automatisch“ entscheidet anhand der angezeigten Stärke und Konterpunkte. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger. Unverteidigte Ziele übernimmst du mit „Gefecht auswerten“.</p>
+      <p>Mit „Selbst führen“ wählst du in jeder Runde deine Klasse, das Ziel und die Einsatzart. Das Ergebnis kann von der Automatik abweichen. „?“ erklärt die Regeln und erlaubt einen Export. Im Bericht zeigt „Verlauf“ alle bestätigten Runden.</p>
       <p>Der Sieger verliert so viele Einheiten, wie es dem Verhältnis der gegnerischen zur eigenen Punktzahl entspricht. Verluste werden abgerundet. Mindestens eine Einheit bleibt erhalten, die schwersten zuerst.</p>
       <p>Ein Sieg im Orbit ändert den Bodenbesitz nicht. Wähle mit Truppen an Bord „Landung starten“ und werte das Landungsgefecht aus. Bei einem Zwischenstopp bleiben die Truppen an Bord, auf eigenen Welten gehen sie an Land. Geht die Flotte verloren, gehen auch die Truppen an Bord verloren.</p>
       <p>Unter „Flotten“ zeigt der Planetenname die Welt auf der Karte. Mit „Prüfen“ vergleichst du gehaltene Orbits, auch nach einer gescheiterten Landung. Die Pfeile wechseln das Ziel. Die Vorschau zählt nur Trupps vor Ort.</p>

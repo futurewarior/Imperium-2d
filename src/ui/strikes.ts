@@ -1,0 +1,54 @@
+import { classNames, unitStats, type Army } from '../data/classes'
+import type { Engagement } from '../sim/rounds'
+import { strength, type Hit } from '../sim/volley'
+import { byId } from './dom'
+import { factionTag } from './forces'
+import { icon } from './icons'
+
+export function strike(node: HTMLElement, side: Army, hit: Hit) {
+  const { order, base, extra, boost, blocked, damage, losses } = hit
+  const { weapon } = unitStats(side, order.source)
+  const route = document.createElement('strong')
+  route.append(icon(side), classNames[order.source] + ' → ' + classNames[order.target])
+  route.setAttribute('aria-label', (side === 'imperium' ? 'Imperium · ' : 'Chaos · ')
+    + classNames[order.source] + ' gegen ' + classNames[order.target])
+  const result = document.createElement('b')
+  result.textContent = blocked ? 'Geblockt' : '−' + damage + ' LP'
+  const detail = document.createElement('span')
+  detail.textContent = weapon + ' ' + base + (extra ? ' + ' + extra + ' Konter' : '') + (boost ? ' + ' + boost + ' Impuls' : '')
+  const down = document.createElement('small')
+  down.textContent = losses ? '−' + losses + (losses === 1 ? ' Einheit' : ' Einh.') : ''
+  node.className = 'strike ' + side
+  node.replaceChildren(route, result, detail, down)
+}
+
+export function showRecord({ rounds, verdict, board }: Engagement) {
+  if (!verdict) return
+  const score = document.createElement('div')
+  score.className = 'counter-result'
+  const reason = verdict.reason === 'limit' ? 'LP-Vorsprung' : verdict.reason === 'tie' ? 'Gleichstand' : 'Gegenseite besiegt'
+  score.append(factionTag(verdict.winner), 'gewinnt · ' + reason)
+  byId('compare-score').replaceChildren(score)
+  const record = byId('round-record')
+  record.replaceChildren()
+  for (const [i, round] of rounds.entries()) {
+    const row = document.createElement('article')
+    const title = document.createElement('h3')
+    title.textContent = 'Runde ' + (i + 1) + (round.automatic ? ' · Auto' : ' · Manuell')
+    const hp = document.createElement('span')
+    hp.textContent = strength(round.after.imperium) + ' : ' + strength(round.after.chaos) + ' LP'
+    title.append(hp)
+    row.append(title)
+    for (const side of ['imperium', 'chaos'] as const) {
+      const line = document.createElement('div')
+      strike(line, side, round[side])
+      row.append(line)
+    }
+    record.append(row)
+  }
+  const end = document.createElement('p')
+  end.textContent = !strength(board[verdict.winner]) ? 'Beide Seiten bei 0 LP. Eine Einheit überlebt gemäß Gleichstandsregel.'
+    : verdict.reason === 'eliminated' ? 'Die unterlegene Seite hat alle Einheiten verloren.'
+    : 'Nach Runde acht scheidet die unterlegene Seite mit allen verbliebenen Einheiten aus.'
+  record.append(end)
+}
