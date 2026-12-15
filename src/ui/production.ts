@@ -43,7 +43,7 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
   const action = document.createElement('span')
   action.className = 'order-action'
   action.id = 'action-' + id
-  let drawnOwner: Faction | undefined
+  let illustration: Faction | undefined
   const picture = document.createElement('span')
   picture.className = 'product-art'
   if (building) picture.append(icon(id))
@@ -63,7 +63,9 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
     const duration = owner === playerOf(state) ? buildTicks(state, side, id) : design.ticks
     price.classList.toggle('accelerated', duration < design.ticks)
     price.replaceChildren(icon('requisition'), design.cost + ' Req.', icon('timer'), duration + ' Ticks')
-    if (owner !== drawnOwner || picture.dataset.army !== side) {
+    // A neutral garrison uses the generic icon, neutral unit previews show the player's designs.
+    const art = building ? owner : side
+    if (illustration !== art) {
       if (!building) {
         const stats = unitStats(side, id)
         role.textContent = stats.power + ' Pkt. · kontert ' + classNames[stats.strong]
@@ -72,8 +74,7 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
       } else if (id === 'garrison') {
         picture.replaceChildren(owner === 'neutral' ? icon(id) : groundIcon(owner, id))
       }
-      picture.dataset.army = side
-      drawnOwner = owner
+      illustration = art
     }
     const blocker = orderBlocker(state, state.selected, id)
     button.disabled = blocker !== null
