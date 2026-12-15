@@ -84,6 +84,36 @@ test('Bau und Rekrutierung reservieren sofort und laufen in Reihenfolge bei 1× 
   })
 })
 
+test('Rekrutieren und Konter bleiben bei vergrößerter Schrift getrennt lesbar', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  await openOffline(page, async () => {
+    // Varkos starts with a garrison and shows all three long recruitment labels.
+    await press('#faction-open')
+    await press('[data-faction=chaos]')
+    await press('[data-rival=imperium]')
+    await press('#confirm-load')
+    if (isMobile) await press('#fold')
+    await expect(page.locator('#action-elite')).toHaveText('Rekrutieren')
+    for (const width of isMobile ? [320, 360, 380, 381, 390, 430] : [1024, 1440]) {
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 844 })
+      await page.clock.runFor(64)
+      const overflow = await page.locator('#units').evaluate(list => {
+        const nodes = [...list.querySelectorAll<HTMLElement>('.product, .product span')]
+        const sizes = nodes.map(node => parseFloat(getComputedStyle(node).fontSize))
+        nodes.forEach((node, i) => { node.style.fontSize = sizes[i]! * 1.3 + 'px' })
+        const clipped = nodes.filter(node => node.clientWidth && node.scrollWidth > node.clientWidth + 1)
+        const overlap = [...list.querySelectorAll('.product')].filter(row =>
+          row.querySelector('.unit-role')!.getBoundingClientRect().right >
+          row.querySelector('.order-action')!.getBoundingClientRect().left)
+        for (const node of nodes) node.style.removeProperty('font-size')
+        return [...clipped, ...overlap].map(node => node.id || node.className)
+      })
+      expect(overflow, width + ' px').toEqual([])
+      await checkLayout(page)
+    }
+  })
+})
+
 test('Die Planetenansicht trennt Bestände, Aufträge und fremde Bauplätze', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   if (isMobile) await page.setViewportSize({ width: 320, height: 568 })

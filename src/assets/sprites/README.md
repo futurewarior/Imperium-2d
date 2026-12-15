@@ -1,8 +1,8 @@
 # Spielgrafiken
 
-Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht ohne externe Modelle oder Texturen. Die [Exportanleitung](../../../media/blender/) beschreibt die 16 Grundmotive und den gesonderten Export der Nietklans.
+Die [Blender-Skripte](../../../scripts/blender/) erzeugen die Modelle und exportieren die [18 freigegebenen Motive](../../../assets/preview/) verlustfrei als WebP. Die [Exportanleitung](../../../media/blender/README.md) beschreibt den lokalen Ablauf ab v2.5.0.
 
-Für die zwölf Klassenporträts von Imperium und Chaos im Projektstamm `scripts/blender/classes.sh` mit Blender 4.3 und ImageMagick 7 ausführen. `class_models.py` modelliert die Einheiten beider Seiten. `classes.py` rendert sie mit transparentem Hintergrund in doppelter Auflösung. Der Export erzeugt die WebPs für Fregatten, Kreuzer und Schlachtschiffe (320 × 192) sowie Infanterie, Elite und Läufer (224 × 224). Für die Nietklans erzeugt `sh scripts/blender/clans.sh` vier Grundmotive und sechs weitere Klassenporträts. `classes.ts` bindet alle 18 Porträts direkt ein.
+[classes.ts](classes.ts) ordnet jeder Fraktion sechs Porträts zu. Produktion, Kodex und Rundengefechte greifen auf dieselben Bilddaten zu. Für die sechs zusätzlichen Orbit- und Bodenansichten erhalten Fregatten und Infanteristen einen transparenten Rand. Die drei Kartenansichten, drei Garnisonen und acht Planeten behalten ihre eigene Perspektive.
 
 | Bild | Pixel | Bytes | Einsatz |
 | --- | --- | ---: | --- |
@@ -16,22 +16,34 @@ Für die zwölf Klassenporträts von Imperium und Chaos im Projektstamm `scripts
 | [moros.webp](moros.webp) | 504 × 504 | 31 718 | Moros, Sturmwelt |
 | [imperium-map.webp](imperium-map.webp) | 192 × 120 | 2 968 | Imperium in Draufsicht |
 | [chaos-map.webp](chaos-map.webp) | 192 × 120 | 4 052 | Chaos in Draufsicht |
-| [imperium-orbit.webp](imperium-orbit.webp) | 448 × 224 | 13 884 | Imperium in Schrägansicht |
-| [chaos-orbit.webp](chaos-orbit.webp) | 448 × 224 | 14 646 | Chaos in Schrägansicht |
-| [imperium-troop.webp](imperium-troop.webp) | 256 × 224 | 8 892 | Imperialer Bodentrupp |
-| [chaos-troop.webp](chaos-troop.webp) | 256 × 224 | 11 516 | Chaos-Bodentrupp |
+| [imperium-orbit.webp](imperium-orbit.webp) | 448 × 224 | 29 818 | Imperium in Schrägansicht |
+| [chaos-orbit.webp](chaos-orbit.webp) | 448 × 224 | 30 512 | Chaos in Schrägansicht |
+| [imperium-troop.webp](imperium-troop.webp) | 256 × 224 | 25 194 | Imperialer Bodentrupp |
+| [chaos-troop.webp](chaos-troop.webp) | 256 × 224 | 25 484 | Chaos-Bodentrupp |
 | [imperium-garrison.webp](imperium-garrison.webp) | 288 × 224 | 11 912 | Imperiale Garnison |
 | [chaos-garrison.webp](chaos-garrison.webp) | 288 × 224 | 12 544 | Chaos-Garnison |
 | [klans-map.webp](klans-map.webp) | 192 × 120 | 2 892 | Nietklans · Flotte in Draufsicht |
-| [klans-orbit.webp](klans-orbit.webp) | 448 × 224 | 13 518 | Nietklans · Flotte im Orbit |
-| [klans-troop.webp](klans-troop.webp) | 256 × 224 | 9 496 | Nietklans · Bodentrupp |
+| [klans-orbit.webp](klans-orbit.webp) | 448 × 224 | 47 402 | Nietklans · Flotte im Orbit |
+| [klans-troop.webp](klans-troop.webp) | 256 × 224 | 22 068 | Nietklans · Bodentrupp |
 | [klans-garrison.webp](klans-garrison.webp) | 288 × 224 | 11 340 | Nietklans · Garnison |
-| [klans-frigate.webp](klans-frigate.webp) | 320 × 192 | 9 478 | Nietklans · Beißkiel |
-| [klans-cruiser.webp](klans-cruiser.webp) | 320 × 192 | 10 796 | Nietklans · Lastkran |
-| [klans-battleship.webp](klans-battleship.webp) | 320 × 192 | 10 228 | Nietklans · Hochofen |
-| [klans-infantry.webp](klans-infantry.webp) | 224 × 224 | 9 196 | Nietklans · Klauber |
-| [klans-elite.webp](klans-elite.webp) | 224 × 224 | 11 404 | Nietklans · Pfandwacht |
-| [klans-walker.webp](klans-walker.webp) | 224 × 224 | 10 656 | Nietklans · Kesselgänger |
+| [imperium-frigate.webp](imperium-frigate.webp) | 320 × 192 | 29 706 | Imperium · Lichtfalke |
+| [imperium-cruiser.webp](imperium-cruiser.webp) | 320 × 192 | 45 906 | Imperium · Aurelia |
+| [imperium-battleship.webp](imperium-battleship.webp) | 320 × 192 | 50 194 | Imperium · Bastion |
+| [imperium-infantry.webp](imperium-infantry.webp) | 224 × 224 | 25 184 | Imperium · Legionär |
+| [imperium-elite.webp](imperium-elite.webp) | 224 × 224 | 27 194 | Imperium · Goldene Wacht |
+| [imperium-walker.webp](imperium-walker.webp) | 224 × 224 | 46 058 | Imperium · Koloss |
+| [chaos-frigate.webp](chaos-frigate.webp) | 320 × 192 | 30 508 | Chaos · Dorn |
+| [chaos-cruiser.webp](chaos-cruiser.webp) | 320 × 192 | 59 412 | Chaos · Nachtwind |
+| [chaos-battleship.webp](chaos-battleship.webp) | 320 × 192 | 45 502 | Chaos · Abgrund |
+| [chaos-infantry.webp](chaos-infantry.webp) | 224 × 224 | 25 484 | Chaos · Aschenbund |
+| [chaos-elite.webp](chaos-elite.webp) | 224 × 224 | 36 030 | Chaos · Blutgarde |
+| [chaos-walker.webp](chaos-walker.webp) | 224 × 224 | 48 952 | Chaos · Malmer |
+| [klans-frigate.webp](klans-frigate.webp) | 320 × 192 | 47 360 | Nietklans · Beißkiel |
+| [klans-cruiser.webp](klans-cruiser.webp) | 320 × 192 | 51 878 | Nietklans · Lastkran |
+| [klans-battleship.webp](klans-battleship.webp) | 320 × 192 | 44 012 | Nietklans · Hochofen |
+| [klans-infantry.webp](klans-infantry.webp) | 224 × 224 | 22 144 | Nietklans · Klauber |
+| [klans-elite.webp](klans-elite.webp) | 224 × 224 | 30 240 | Nietklans · Pfandwacht |
+| [klans-walker.webp](klans-walker.webp) | 224 × 224 | 47 414 | Nietklans · Kesselgänger |
 
 [planets.ts](planets.ts), [fleets.ts](fleets.ts) und [ground.ts](ground.ts) importieren jede Grafik mit `?inline`. [sprites.ts](../../render/sprites.ts) dekodiert sie einmal vor dem ersten Bild. Alle Ansichten greifen auf dieselben Bilder zu.
 

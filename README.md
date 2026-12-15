@@ -8,11 +8,15 @@ Der Test hat einen eigenen automatischen Spielstand. Die Kampagne der Hauptversi
 
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 38 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium, Chaos und Nietklans. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
+## Einheitenbilder · v2.5.0
+
+Im **Kodex → Einheiten** stehen sich die beiden aktiven Fraktionen je Klasse gegenüber. Bauaufträge, Einheitenübersicht und Rundengefechte verwenden dieselben 18 [freigegebenen Motive](assets/preview/). Die [Anleitung zum lokalen Blender-Export](media/blender/README.md) beschreibt auch die sechs Varianten für Orbit und Landung.
+
 ## Erstes Fraktionspaket · Nietklans von Vespera · v2.4.0
 
 Tippe links oben auf das Wappen oder öffne **Spielmenü → Neue Partie · Fraktion**. Wähle erst deine Seite, dann den Gegner. Imperium, Chaos und Nietklans können jeweils gegen eine der anderen beiden Seiten antreten. Jede Partie hat genau einen KI-Gegner. Die Vorschau pausiert das Spiel. Erst **Neu beginnen** ersetzt den bisherigen Spielstand. Exportiere ihn vorher, wenn du ihn behalten möchtest.
 
-Die Bergungsflotte der Nietklans erkennst du am grünen Zangenwappen mit Niet und an den gelben Greifarmen. Sie hat zwei Feldzüge.
+Die Bergungsflotte der Nietklans erkennst du am grünen Zangenwappen mit Niet. Der Beißkiel hat einen gezahnten Bug, der Lastkran zwei Greifarme und der Hochofen drei Schlote. Die Nietklans haben zwei Feldzüge.
 
 | Feldzug | Gegner | Start | Eigene Spezialisierung | Ziel der Landung |
 | --- | --- | --- | --- | --- |
@@ -176,6 +180,7 @@ Bei mehreren gleichzeitigen Kontakten zeigt „Weiter“ das nächste Gefecht. �
 | --- | --- | --- |
 | [src/render](src/render/) | Sternenhimmel, Planeten, Routen, Markierungen und Flottenebene | Als Code eingebettet |
 | [src/assets/sprites](src/assets/sprites/) | 38 transparente WebP-Grafiken | Als Daten-URLs eingebettet |
+| [assets/preview](assets/preview/) | 18 freigegebene PNGs für Export und Bildvergleich | Ausgeschlossen |
 | [scripts/blender](scripts/blender/) | Modellierung, Kamera, Licht und Export | Ausgeschlossen |
 | [media/blender](media/blender/) | Lokale Szenen und ungekürzte Renderausgaben | Ausgeschlossen |
 | [media/trailers](media/trailers/) | Externe Clips, Schnittprojekte und Trailer | Ausgeschlossen |

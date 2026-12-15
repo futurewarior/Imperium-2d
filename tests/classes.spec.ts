@@ -1,4 +1,7 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import { packs } from '../src/data/addons/registry'
+import { classIds } from '../src/data/archetypes'
 import { checkLayout, openOffline, timedControls } from './browser'
 
 async function loadScenario(page: Page, press: Awaited<ReturnType<typeof timedControls>>) {
@@ -34,6 +37,64 @@ test('Kreuzer und Läufer werden sofort bezahlt und in der Pause auch nach dem L
     await expect(page.locator('#stock-walker')).toHaveText('× 2')
     await expect(page.locator('#requisition')).toHaveText('32')
     await checkLayout(page)
+  })
+})
+
+test('Alle 18 freigegebenen PNGs stimmen mit Produktion und Kodex überein', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  await openOffline(page, async () => {
+    for (const side of ['imperium', 'chaos', 'pack-klans'] as const) {
+      await press('#faction-open')
+      await press('[data-faction=' + side + ']')
+      await press('[data-rival=' + (side === 'chaos' ? 'imperium' : 'chaos') + ']')
+      await press('#confirm-load')
+      if (isMobile && !await page.locator('#world-open').isVisible()) await press('#fold')
+      await press('#world-open')
+      await press('#archive-tabs [data-section=classes]')
+      for (const id of classIds) {
+        if (isMobile) await page.locator('#archive-entry').selectOption(id)
+        else await press('#archive-index [data-entry=' + id + ']')
+        const name = packs[side].units[id].name
+        const file = name === 'Legionäre' ? 'legionaer'
+          : name.toLowerCase().replace('ä', 'ae').replace('ß', 'ss').replace(' ', '-')
+        const png = await readFile('assets/preview/' + file + '.png', 'base64')
+        const card = page.locator('.regiment.' + side)
+        await expect(card.locator('h4')).toHaveText(name)
+        // Compare decoded pixels in the actual offline build, including the alpha channel.
+        const match = await card.locator('img').evaluate(async (img: HTMLImageElement, { id, png }) => {
+          const order = document.querySelector<HTMLImageElement>('#order-' + id + ' img')
+          if (!order || order.src !== img.src) return false
+          const preview = new Image()
+          preview.src = 'data:image/png;base64,' + png
+          await Promise.all([img.decode(), preview.decode()])
+          const pixels = (source: HTMLImageElement) => {
+            const canvas = document.createElement('canvas')
+            canvas.width = source.naturalWidth
+            canvas.height = source.naturalHeight
+            const ctx = canvas.getContext('2d')!
+            ctx.drawImage(source, 0, 0)
+            return ctx.getImageData(0, 0, canvas.width, canvas.height).data
+          }
+          if (img.naturalWidth !== preview.naturalWidth || img.naturalHeight !== preview.naturalHeight) return false
+          const source = pixels(preview)
+          const target = pixels(img)
+          for (let i = 0; i < source.length; i += 4) {
+            const alpha = source[i + 3]!
+            if (alpha !== target[i + 3]) return false
+            // Chromium rounds premultiplied edge colors differently for PNG and WebP.
+            // Allow one step there, require exact RGB everywhere opaque.
+            const premultiply = (v: number) => Math.round(v * alpha / 255)
+            for (let j = i; j < i + 3; j++) {
+              const diff = Math.abs(premultiply(source[j]!) - premultiply(target[j]!))
+              if (diff > (alpha === 255 ? 0 : 1)) return false
+            }
+          }
+          return true
+        }, { id, png })
+        expect(match, name).toBe(true)
+      }
+      await press('#archive-close')
+    }
   })
 })
 

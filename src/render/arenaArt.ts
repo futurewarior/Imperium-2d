@@ -1,3 +1,4 @@
+import { bowPointsLeft, exhaustHeight, fleets } from '../assets/sprites/fleets'
 import { activeArmies, opposing, packs, seatOf } from '../data/addons/registry'
 import { rankOf, type Army, type ClassId, type Theatre } from '../data/classes'
 import type { PlanetId } from '../data/sector'
@@ -43,7 +44,7 @@ function drawSquad(ctx: CanvasRenderingContext2D, pos: Position, kind: Theatre, 
   const id = squad.id === 'troop' ? 'infantry' : squad.id === 'ship' ? 'frigate' : squad.id
   const img = images[id]
   const space = kind === 'orbit'
-  const color = packs[side].identity.color
+  const { art, identity: { color } } = packs[side]
   const rank = rankOf[squad.id]
   const ratio = img.naturalWidth / img.naturalHeight
   const height = Math.min(h - 18, (w - 8) / ratio) * (.8 + .1 * rank)
@@ -61,15 +62,16 @@ function drawSquad(ctx: CanvasRenderingContext2D, pos: Position, kind: Theatre, 
     ctx.fillRect(-radius, -radius, radius * 2, radius * 2)
   }
   if (!squad.count) ctx.globalAlpha = .18
-  if (space) {
+  const exhaust = exhaustHeight[art][squad.id]
+  if (space && exhaust !== undefined) {
     const jet = ctx.createLinearGradient(-width * .71, 0, -width * .22, 0)
-    jet.addColorStop(0, color + '00')
-    jet.addColorStop(1, color)
+    jet.addColorStop(0, fleets[art].engine + '00')
+    jet.addColorStop(1, fleets[art].engine)
     ctx.fillStyle = jet
     ctx.beginPath()
-    ctx.ellipse(-width * .45, 0, width * .26, height * .062, 0, 0, Math.PI * 2)
+    ctx.ellipse(-width * .45, (exhaust - .5) * height, width * .26, height * .062, 0, 0, Math.PI * 2)
     ctx.fill()
-  } else {
+  } else if (!space) {
     ctx.beginPath()
     ctx.ellipse(0, height * .37, width * .57, height * .12, 0, 0, Math.PI * 2)
     ctx.fillStyle = '#090f1cbf'
@@ -80,6 +82,8 @@ function drawSquad(ctx: CanvasRenderingContext2D, pos: Position, kind: Theatre, 
   ctx.shadowColor = '#050918'
   ctx.shadowBlur = 6
   ctx.shadowOffsetY = 3
+  // Mirror the portrait only. Recoil and targeting stay in battlefield coordinates.
+  if (bowPointsLeft(art, squad.id)) ctx.scale(-1, 1)
   ctx.drawImage(img, -width / 2, -height / 2, width, height)
   ctx.restore()
 }

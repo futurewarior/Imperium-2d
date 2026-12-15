@@ -1,5 +1,5 @@
 import { packs } from '../data/addons/registry'
-import { fleets } from '../assets/sprites/fleets'
+import { bowPointsLeft, fleets } from '../assets/sprites/fleets'
 import { factions } from '../data/sector'
 import type { Ranks } from '../sim/formations'
 import type { Side } from '../sim/orbit'
@@ -66,12 +66,14 @@ export function drawOrbitShip(
 ): void {
   ctx.save()
   ctx.translate(x, y)
-  if (faceLeft) ctx.scale(-1, 1)
+  const view = fleet?.heavy ? 'battleship' : fleet?.medium ? 'cruiser' : 'orbit'
+  const bowLeft = bowPointsLeft(packs[side].art, view === 'orbit' ? 'ship' : view)
+  if (faceLeft !== bowLeft) ctx.scale(-1, 1)
   ctx.imageSmoothingQuality = 'high'
   ctx.shadowColor = '#020611'
   ctx.shadowBlur = width * .032
   ctx.shadowOffsetY = width * .02
-  const ship = fleet?.heavy ? sprites[side].battleship : fleet?.medium ? sprites[side].cruiser : sprites[side].orbit
+  const ship = sprites[side][view]
   const height = width * ship.naturalHeight / ship.naturalWidth
   ctx.drawImage(ship, -width / 2, -height / 2, width, height)
   ctx.restore()
