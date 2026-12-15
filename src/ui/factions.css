@@ -32,11 +32,22 @@
 #faction-choices strong { font: 18px/1.1 var(--serif); overflow-wrap: anywhere }
 #faction-choices button svg:first-child { width: 29px; height: 29px }
 #faction-choices button svg:last-child { margin-left: auto; width: 17px; height: 17px; visibility: hidden }
-#faction-choices button[aria-pressed=true] {
+#faction-choices button[aria-pressed=true], #rival-choices button[aria-pressed=true] {
   border-color: var(--ink); background: linear-gradient(120deg, color-mix(in srgb, var(--ink) 24%, #101728), #111820);
   box-shadow: inset 0 -2px var(--ink);
 }
-#faction-choices button[aria-pressed=true] svg:last-child { visibility: visible }
+#faction-choices button[aria-pressed=true] svg:last-child,
+#rival-choices button[aria-pressed=true] svg:last-child { visibility: visible }
+.rivals, #rival-choices { display: flex; align-items: center; gap: 8px }
+.rivals { margin: 0 0 15px }
+#opponent-label { margin-right: 6px }
+#rival-choices { flex: 1; flex-wrap: wrap }
+#rival-choices button[hidden] { display: none }
+#rival-choices button {
+  flex: 1; font-size: 14px; padding: 5px 8px; gap: 6px; justify-content: flex-start;
+  background: #101927; border: 1px solid #425266; color: var(--ink);
+}
+#rival-choices button svg:last-child { visibility: hidden; width: 15px; height: 15px; margin-left: auto }
 #briefing { border: 1px solid #ffffff25; background: #0d1620 }
 .briefing-art {
   position: relative; display: grid; align-items: center; min-height: 147px; padding: 16px; isolation: isolate;
@@ -51,13 +62,18 @@
 .briefing-goal { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; padding: 10px 14px; border-block: 1px solid var(--line) }
 .briefing-goal span { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink) }
 #briefing .briefing-text { margin: 12px 14px; line-height: 1.45 }
-@media (max-width: 460px), (max-height: 610px) {
+@media (max-width: 555px), (max-height: 610px) {
   #dialog[data-picking] #save-review { padding-top: 6px }
   #faction-choices { gap: 6px; margin: 9px 0 }
   #faction-choices button[data-faction] { position: relative; flex-direction: column; justify-content: center; gap: 4px }
   #faction-choices button svg:last-child { position: absolute; top: 6px; right: 4px }
   #faction-choices button { min-height: 48px; gap: 5px; padding: 6px }
   #faction-choices strong { font-size: 17px }
+  .rivals, #rival-choices { gap: 6px }
+  .rivals { margin-bottom: 9px }
+  #opponent-label { letter-spacing: 1px; margin: 0; font-size: 10px }
+  #rival-choices button { font-size: 13px; padding: 3px 6px; gap: 4px }
+  #rival-choices button svg { width: 17px; height: 17px }
   #faction-choices button svg:first-child { width: 20px; height: 20px }
   .briefing-art { min-height: 114px; padding: 11px }
   .briefing-art > div { font-size: 12px }
@@ -72,12 +88,16 @@
   #menu-faction .faction-tag { font-size: 12px }
   #new-game { font-size: 12px; padding: 4px 6px }
   #faction-choices strong { font-size: 15px }
+  #rival-choices button { font-size: 12px; padding: 3px 4px }
+  #rival-choices button svg:last-child { width: 13px }
+  #dialog[data-picking] #review-warning { font-size: 12px; margin: 8px 0 }
+  #dialog[data-picking] .save-panel { padding-bottom: 10px }
   .briefing-goal span { font-size: 12px }
   .briefing-art h4 { font-size: 20px }
 }
 @media (hover: hover) {
   #faction-open:hover { background: #ffde9610 }
-  #faction-choices button:hover { border-color: var(--ink) }
+  #rival-choices button:hover, #faction-choices button:hover { border-color: var(--ink) }
 }
 
 /* The salvage yards use verdigris with amber hazard markings. */

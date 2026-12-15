@@ -38,18 +38,18 @@ export function showRecord({ rounds, verdict, board }: Engagement) {
     const title = document.createElement('h3')
     title.textContent = 'Runde ' + (i + 1) + (round.automatic ? ' · Auto' : ' · Manuell')
     const hp = document.createElement('span')
-    hp.textContent = sides.map(side => strength(round.after[seatOf(side)])).join(' : ') + ' LP'
+    hp.textContent = sides.map(side => strength(round.after[seatOf(side, board)])).join(' : ') + ' LP'
     title.append(hp)
     row.append(title)
     for (const side of sides) {
       const line = document.createElement('div')
-      strike(line, side, round[seatOf(side)])
+      strike(line, side, round[seatOf(side, board)])
       row.append(line)
     }
     record.append(row)
   }
   const end = document.createElement('p')
-  end.textContent = !strength(board[seatOf(verdict.winner)]) ? 'Beide Seiten bei 0 LP. Eine Einheit überlebt gemäß Gleichstandsregel.'
+  end.textContent = !strength(board[seatOf(verdict.winner, board)]) ? 'Beide Seiten bei 0 LP. Eine Einheit überlebt gemäß Gleichstandsregel.'
     : verdict.reason === 'eliminated' ? 'Die unterlegene Seite hat alle Einheiten verloren.'
     : 'Nach Runde acht scheidet die unterlegene Seite mit allen verbliebenen Einheiten aus.'
   record.append(end)

@@ -151,7 +151,7 @@ export function comparisonPanel() {
       showRecord(match)
       if (match.verdict.reason === 'tie') byId('compare-score').append(label('p', rule))
       const columns = activeArmies(current).map(side => {
-        const force = formation(match.initial[seatOf(side)])
+        const force = formation(match.initial[seatOf(side, match.initial)])
         return units(kind, side, force, matchup(kind, force, group(0)), winner === side ? remaining : group(0))
       })
       byId('compare-units').replaceChildren(...columns)

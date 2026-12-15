@@ -1,8 +1,8 @@
 # Spielgrafiken
 
-Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht ohne externe Modelle oder Texturen. Die [Exportanleitung](../../../media/blender/) beschreibt die 16 Grundmotive.
+Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht ohne externe Modelle oder Texturen. Die [Exportanleitung](../../../media/blender/) beschreibt die 16 Grundmotive und den gesonderten Export der Nietklans.
 
-Für die zwölf Klassenporträts im Projektstamm `scripts/blender/classes.sh` mit Blender 4.3 und ImageMagick 7 ausführen. `class_models.py` modelliert die Einheiten beider Seiten. `classes.py` rendert sie mit transparentem Hintergrund in doppelter Auflösung. Der Export erzeugt die WebPs für Fregatten, Kreuzer und Schlachtschiffe (320 × 192) sowie Infanterie, Elite und Läufer (224 × 224). `classes.ts` bindet alle zwölf Motive direkt ein.
+Für die zwölf Klassenporträts von Imperium und Chaos im Projektstamm `scripts/blender/classes.sh` mit Blender 4.3 und ImageMagick 7 ausführen. `class_models.py` modelliert die Einheiten beider Seiten. `classes.py` rendert sie mit transparentem Hintergrund in doppelter Auflösung. Der Export erzeugt die WebPs für Fregatten, Kreuzer und Schlachtschiffe (320 × 192) sowie Infanterie, Elite und Läufer (224 × 224). Für die Nietklans erzeugt `sh scripts/blender/clans.sh` vier Grundmotive und sechs weitere Klassenporträts. `classes.ts` bindet alle 18 Porträts direkt ein.
 
 | Bild | Pixel | Bytes | Einsatz |
 | --- | --- | ---: | --- |
@@ -22,6 +22,16 @@ Für die zwölf Klassenporträts im Projektstamm `scripts/blender/classes.sh` mi
 | [chaos-troop.webp](chaos-troop.webp) | 256 × 224 | 11 516 | Chaos-Bodentrupp |
 | [imperium-garrison.webp](imperium-garrison.webp) | 288 × 224 | 11 912 | Imperiale Garnison |
 | [chaos-garrison.webp](chaos-garrison.webp) | 288 × 224 | 12 544 | Chaos-Garnison |
+| [klans-map.webp](klans-map.webp) | 192 × 120 | 2 892 | Nietklans · Flotte in Draufsicht |
+| [klans-orbit.webp](klans-orbit.webp) | 448 × 224 | 13 518 | Nietklans · Flotte im Orbit |
+| [klans-troop.webp](klans-troop.webp) | 256 × 224 | 9 496 | Nietklans · Bodentrupp |
+| [klans-garrison.webp](klans-garrison.webp) | 288 × 224 | 11 340 | Nietklans · Garnison |
+| [klans-frigate.webp](klans-frigate.webp) | 320 × 192 | 9 478 | Nietklans · Beißkiel |
+| [klans-cruiser.webp](klans-cruiser.webp) | 320 × 192 | 10 796 | Nietklans · Lastkran |
+| [klans-battleship.webp](klans-battleship.webp) | 320 × 192 | 10 228 | Nietklans · Hochofen |
+| [klans-infantry.webp](klans-infantry.webp) | 224 × 224 | 9 196 | Nietklans · Klauber |
+| [klans-elite.webp](klans-elite.webp) | 224 × 224 | 11 404 | Nietklans · Pfandwacht |
+| [klans-walker.webp](klans-walker.webp) | 224 × 224 | 10 656 | Nietklans · Kesselgänger |
 
 [planets.ts](planets.ts), [fleets.ts](fleets.ts) und [ground.ts](ground.ts) importieren jede Grafik mit `?inline`. [sprites.ts](../../render/sprites.ts) dekodiert sie einmal vor dem ersten Bild. Alle Ansichten greifen auf dieselben Bilder zu.
 

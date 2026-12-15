@@ -2,7 +2,41 @@
 
 [Im Browser spielen](https://futurewarior.github.io/Imperium-2d/) · [Offline-Ausgabe in GitHub Actions](https://github.com/futurewarior/Imperium-2d/actions/workflows/build-and-deploy.yml)
 
-Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 28 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 38 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium, Chaos und Nietklans. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+
+## Erstes Fraktionspaket · Nietklans von Vespera · v2.4.0
+
+Tippe links oben auf das Wappen oder öffne **Spielmenü → Neue Partie · Fraktion**. Wähle erst deine Seite, dann den Gegner. Imperium, Chaos und Nietklans können jeweils gegen eine der anderen beiden Seiten antreten. Jede Partie hat genau einen KI-Gegner. Die Vorschau pausiert das Spiel. Erst **Neu beginnen** ersetzt den bisherigen Spielstand. Exportiere ihn vorher, wenn du ihn behalten möchtest.
+
+Die Bergungsflotte der Nietklans erkennst du am grünen Zangenwappen mit Niet und an den gelben Greifarmen. Sie hat zwei Feldzüge.
+
+| Feldzug | Gegner | Start | Eigene Spezialisierung | Ziel der Landung |
+| --- | --- | --- | --- | --- |
+| Das Recht der Wracks | Imperium | Varkos und Moros | Kielbrecher auf Varkos verkürzen den Werftbau von 8 auf 5 Ticks. | Asterion |
+| Die Flotte der Schuldner | Chaos | Asterion und Karth | Schuldhallen auf Asterion verkürzen den Garnisonsbau von 6 auf 3 Ticks. | Varkos |
+
+Wähle die Spezialisierung vor dem Bauauftrag. Für jede der sieben ausbaufähigen Welten kannst du dich auch für den Zehnt entscheiden. Die gegnerische Hauptwelt ist dein Feldzugsziel.
+
+| Klasse | Modell | Angriff | Konterziel (+3) | Requisition | Ticks ohne Bonus |
+| --- | --- | --- | --- | ---: | ---: |
+| Fregatte | Beißkiel | Kielzange | Schlachtschiff | 24 | 5 |
+| Kreuzer | Lastkran | Schleppfeld | Fregatte | 46 | 9 |
+| Schlachtschiff | Hochofen | Schlackeflut | Kreuzer | 70 | 14 |
+| Infanterie | Klauber | Funkenregen | Läufer | 16 | 4 |
+| Elite | Pfandwacht | Brechhammer | Infanterie | 30 | 8 |
+| Läufer | Kesselgänger | Glutstempel | Elite | 44 | 10 |
+
+Alle Fraktionen verwenden dieselben Klassenkonter in automatischen und manuellen Gefechten. **Spielmenü → Kodex · Vespera** zeigt die Geschichte der aktiven Seiten und aller sechs Einheitentypen. Die [Paketanleitung](src/data/addons/README.md) beschreibt die lokale Registrierung. Das Spiel enthält alle Daten und Bilder in einer HTML-Datei.
+
+### Testpartie auf Nivis
+
+1. Lade [nietklans.json](tests/fixtures/nietklans.json) über **Spielmenü → JSON importieren → Laden**. Du führst die Nietklans gegen das Imperium. Die Partie pausiert an Tag 5 bei Tick 48 mit 14 Requisition.
+2. Optional kannst du auf Nivis für 10 Requisition den **Zehnt** wählen. Nach zwei Ticks steigt dein Vorrat von 4 auf 18. Alternativ verkürzt **Kaltguss** neue Kreuzer und Schlachtschiffe um drei Ticks.
+3. Wähle auf Nivis **Verlegen → Asterion → Alle**. Prüfe „2 an Bord“, tippe **Flotte senden → Fortsetzen**. Bei einfacher Geschwindigkeit pausiert die Ankunft nach zehn Sekunden.
+4. Über **Selbst führen** wählst du den Kreuzer Lastkran gegen die Fregatte. Tippe **Schutz → Runde spielen**. Du hältst jetzt den Orbit. Der Boden gehört weiter dem Imperium.
+5. Schließe den Bericht und starte die Landung. Wähle diesmal die Elite Pfandwacht gegen die Infanterie, dann wieder **Schutz → Runde spielen**. Nach dem Bericht siehst du den Sieg.
+
+**Speicherformat v4.** Spielstände aus v2.3.0 und älteren Versionen bleiben lesbar. Für Partien mit den Nietklans benötigst du v2.4.0 oder neuer. Der Import zeigt beide Fraktionen vor der Bestätigung und lädt pausiert.
 
 ## Phase 2 · Paket D · v2.3.0
 
@@ -137,7 +171,7 @@ Bei mehreren gleichzeitigen Kontakten zeigt „Weiter“ das nächste Gefecht. �
 | Ort | Inhalt | Im Spiel |
 | --- | --- | --- |
 | [src/render](src/render/) | Sternenhimmel, Planeten, Routen, Markierungen und Flottenebene | Als Code eingebettet |
-| [src/assets/sprites](src/assets/sprites/) | 28 transparente WebP-Grafiken | Als Daten-URLs eingebettet |
+| [src/assets/sprites](src/assets/sprites/) | 38 transparente WebP-Grafiken | Als Daten-URLs eingebettet |
 | [scripts/blender](scripts/blender/) | Modellierung, Kamera, Licht und Export | Ausgeschlossen |
 | [media/blender](media/blender/) | Lokale Szenen und ungekürzte Renderausgaben | Ausgeschlossen |
 | [media/trailers](media/trailers/) | Externe Clips, Schnittprojekte und Trailer | Ausgeschlossen |

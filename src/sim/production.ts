@@ -60,7 +60,7 @@ export function orderBlocker(state: GameState, planet: PlanetId, product: Produc
     if (site.queue.some(job => job.product === product)) return name + ' bereits beauftragt.'
   }
   if (requires && !site.buildings.includes(requires)) return products[requires].name + ' erforderlich.'
-  const balance = side === playerOf(state) ? state.requisition : reserve(state.chaosOrders, side)
+  const balance = side === playerOf(state) ? state.requisition : reserve(state.chaosOrders, state)
   if (balance < cost) return 'Es fehlen ' + (cost - balance) + ' Requisition.'
   return null
 }
@@ -102,7 +102,7 @@ export function advanceProduction(state: GameState, ticks: number) {
     }
     if (original.units.ship === site.units.ship && original.units.troop === site.units.troop) continue
     const row = rosters[planet]
-    rosters = { ...rosters, [planet]: { ...row, ground: ranks(ground), [seatOf(side)]: { ...row[seatOf(side)], fleet: ranks(fleet) } } }
+    rosters = { ...rosters, [planet]: { ...row, ground: ranks(ground), [seatOf(side, state)]: { ...row[seatOf(side, state)], fleet: ranks(fleet) } } }
   }
   return { production, rosters }
 }

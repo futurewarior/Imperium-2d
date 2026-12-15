@@ -23,7 +23,7 @@ export async function checkLayout(page: Page) {
       + '#support-actions, #support-land, #support-return, .battle-insight, #support-options .projection, '
       + '#support-navigation, #support-result, .orbit-row, [data-review], #comparison, #compare-body, '
       + '#arena, #arena-commands, #arena-guide, #field, #console, #round-record, .strike, .arena-head, .squad, .squad > div, '
-      + '#save-review, #recruit, #briefing, #faction-choices, #review-warning, #review-summary, .save-heading, '
+      + '#save-review, #recruit, #briefing, #faction-choices, .rivals, #rival-choices, #review-warning, #review-summary, .save-heading, '
       + '#archive, #archive-body, #archive-tabs, #archive-index, #archive-receipt, #archive-pager, #world-open, '
       + '.decree, .decrees, .charter-panel, .regiment, .folio-brief, .folio-routes, .sector-index, '
       + '#compare-units, .counter-unit, .counter-score, .confirm-row, #load-classes, .load-row, .design'

@@ -21,7 +21,7 @@ export function positions(board: Board, width: number, height: number) {
   const result: Position[] = []
   for (const side of activeArmies(board)) {
     // A fallen squad keeps its slot. Touch targets do not jump between rounds.
-    const squads = board[seatOf(side)].squads.filter(s => s.maximum)
+    const squads = board[seatOf(side, board)].squads.filter(s => s.maximum)
     const lane = height / squads.length
     const h = Math.max(44, Math.min(height * .76, lane - 4))
     const w = Math.min(210, width * .425)
@@ -113,16 +113,16 @@ export function arenaPainter(canvas: HTMLCanvasElement) {
     const find = (side: Army, id: ClassId) => slots.find(s => s.side === side && s.squad.id === id)!
     function paths() {
       for (const side of activeArmies(round.after)) {
-        const hit = round[seatOf(side)]
+        const hit = round[seatOf(side, round.after)]
         const other = opposing(round.after, side)
         drawSalvo(ctx, side, hit, find(side, hit.order.source), find(other, hit.order.target), phase)
       }
     }
     if (phase === null) paths()
     for (const slot of slots) {
-      const order = round[seatOf(round.after.player)].order
+      const order = round[seatOf(round.after.player, round.after)].order
       const selected = (slot.own ? order.source : order.target) === slot.squad.id
-      drawSquad(ctx, slot, kind, selected, slot.squad.id === round[seatOf(slot.side)].order.source ? phase : null)
+      drawSquad(ctx, slot, kind, selected, slot.squad.id === round[seatOf(slot.side, round.after)].order.source ? phase : null)
     }
     if (phase !== null) paths()
   }

@@ -34,8 +34,8 @@ function invasion(state: GameState): AiAction | null {
 
 function defense(state: GameState): AiAction | null {
   const ai = rivalOf(state)
-  const planet = frontOf(ai).base
-  const product = defensePlan(ai)[state.chaosOrders]
+  const planet = frontOf(ai, state).base
+  const product = defensePlan(state)[state.chaosOrders]
   if (!product || orderBlocker(state, planet, product, ai)) return null
   return { type: 'order', planet, product, id: state.chaosOrders + 1 }
 }

@@ -1,4 +1,4 @@
-import { capitalOf, packs, playerOf } from '../data/addons/registry'
+import { campaignFor, capitalOf, playerOf } from '../data/addons/registry'
 import { charterCost, choices, minBuildTicks, type Choice } from '../data/charters'
 import type { Army } from '../data/classes'
 import { DAILY_INCOME } from '../data/economy'
@@ -19,7 +19,7 @@ export interface Charter {
 export type CharterCommand = Omit<Charter, 'tick'> & { type: 'charter' }
 
 export function siteRule(state: GameState, planet: PlanetId) {
-  return packs[playerOf(state)].sites[planet]
+  return campaignFor(playerOf(state), state).sites[planet]
 }
 
 export function currentCharter(state: GameState, planet: PlanetId) {

@@ -119,18 +119,25 @@ const common = {
 const v4 = { ...common, plan: nullable(plan), rosters: byPlanet(roster),
   chaosOrders: integer(0, defenseOrders.length) }
 const charter = object<Charter>({ planet, id: positive, choice: choice(...choices), tick: count })
-const original = object<Omit<Snapshot, 'player' | 'charters'>>(v4)
-const extended = object<Required<Omit<Snapshot, 'player'>>>({ ...v4, charters: list(charter) })
-const campaign = object<Required<Omit<Snapshot, 'charters'>>>({ ...v4, player: isArmy })
-const developed = object<Required<Snapshot>>({ ...v4, player: isArmy, charters: list(charter) })
-const snapshot: Check<Snapshot> = (v): v is Snapshot => original(v) || extended(v) || campaign(v) || developed(v)
+// Keep the exact key sets of every prior v4 variant. An explicit opponent
+// requires a declared player, so a save cannot change sides by omitting one.
+type Classic = Omit<Snapshot, 'player' | 'rival' | 'charters'>
+const original = object<Classic>(v4)
+const extended = object<Required<Omit<Snapshot, 'player' | 'rival'>>>({ ...v4, charters: list(charter) })
+const campaign = object<Required<Omit<Snapshot, 'rival' | 'charters'>>>({ ...v4, player: isArmy })
+const developed = object<Required<Omit<Snapshot, 'rival'>>>({ ...v4, player: isArmy, charters: list(charter) })
+const custom = { ...v4, player: isArmy, rival: isArmy }
+const pair = object<Required<Omit<Snapshot, 'charters'>>>(custom)
+const settled = object<Required<Snapshot>>({ ...custom, charters: list(charter) })
+const snapshot: Check<Snapshot> = (v): v is Snapshot =>
+  original(v) || extended(v) || campaign(v) || developed(v) || pair(v) || settled(v)
 export const isSaveFile = object<SaveFile>({ format: choice(format), version: choice(version), state: snapshot })
 
 const oldFields = {
   ...common, flights: list(plainFlight, 128), battle: nullable(plainBattle),
   pendingBattles: list(plainBattle, planetIds.length - 1),
 }
-type Previous = Omit<Snapshot, 'player' | 'rosters' | 'chaosOrders' | 'charters'>
+type Previous = Omit<Classic, 'rosters' | 'chaosOrders'>
 export const isVersion3 = object<{ format: typeof format, version: 3, state: Previous }>({
   format: choice(format), version: choice(3), state: object<Previous>({ ...oldFields, plan: nullable(plainPlan) }),
 })

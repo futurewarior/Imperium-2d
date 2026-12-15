@@ -3,10 +3,10 @@ import { checkLayout, openOffline, timedControls } from './browser'
 
 type Press = Awaited<ReturnType<typeof timedControls>>
 
-async function load(page: Page, press: Press, file: string, short: string) {
+async function load(page: Page, press: Press, file: string, short: string, rival: string) {
   await press('#menu')
   await page.locator('#save-file').setInputFiles('tests/fixtures/' + file + '.json')
-  await expect(page.locator('#review-summary .faction-tag')).toContainText(short)
+  await expect(page.locator('#review-summary .faction-tag')).toHaveText([short, rival])
   await press('#confirm-load')
   await expect(page.locator('#status')).toHaveText('Pausiert')
   await expect(page.locator('#owner')).toContainText(short)
@@ -70,20 +70,29 @@ test('Fraktionswahl in Pause, Chaos-Aufträge und Kodex, danach Rückkehr zu v4 
     await page.clock.fastForward(6000)
     await press('#pause')
     await expect(page.locator('#stock-elite')).toHaveText('× 1')
-    await load(page, press, 'paket-c', 'Imperium')
+    await load(page, press, 'paket-c', 'Imperium', 'Chaos')
     await expect(page.locator('#home-name')).toHaveText('Asterion')
     await expect(page.locator('#target-name')).toHaveText('Varkos')
     await checkLayout(page)
   })
 })
 
-async function duel(page: Page, press: Press, own: string, enemy: string) {
+const advances = [
+  { file: 'paket-d', side: 'chaos', name: 'Chaos', origin: 'Helion', travel: 8000 },
+  { file: 'nietklans', side: 'pack-klans', name: 'Nietklans', origin: 'Nivis', travel: 10000 },
+] as const
+
+async function duel(page: Page, press: Press, squad: typeof advances[number], own: string, enemy: string) {
   await press('#direct-battle')
-  await expect(page.locator('#own-standard strong')).toContainText('Chaos')
+  await expect(page.locator('#own-standard strong')).toContainText(squad.name)
   await expect(page.locator('#enemy-standard strong')).toContainText('Imperium')
-  await press('#arena-picks [data-side=chaos][data-unit=' + own + ']')
+  await press('#arena-picks [data-side=' + squad.side + '][data-unit=' + own + ']')
   await press('#arena-picks [data-side=imperium][data-unit=' + enemy + ']')
   await press('#skills [data-skill=guard]')
+  if (squad.side === 'pack-klans') {
+    await expect(page.locator('#own-strike')).toContainText(own === 'cruiser' ? 'Schleppfeld' : 'Brechhammer')
+    await expect(page.locator('#own-strike')).toContainText('+ 3 Konter')
+  }
   await checkLayout(page)
   await press('#play-round')
   await page.clock.runFor(850)
@@ -92,19 +101,19 @@ async function duel(page: Page, press: Press, own: string, enemy: string) {
   await checkLayout(page)
 }
 
-test('Paket D · Chaos sichert den Orbit und nimmt Asterion erst mit der Blutgarde ein', async ({ page, isMobile }) => {
+for (const squad of advances) test(squad.name + ' · von ' + squad.origin + ' bis zur Landung auf Asterion', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {
-    await load(page, press, 'paket-d', 'Chaos')
-    await expect(page.locator('#name')).toHaveText('Helion')
+    await load(page, press, squad.file, squad.name, 'Imperium')
+    await expect(page.locator('#name')).toHaveText(squad.origin)
     await press('#move')
     await press('[data-planet=asterion]')
     await press('#load-troops')
     await expect(page.locator('#cargo-count')).toHaveText('2 an Bord')
     await press('#send-fleet')
     await press('#pause')
-    await page.clock.fastForward(8000)
-    await duel(page, press, 'cruiser', 'ship')
+    await page.clock.fastForward(squad.travel)
+    await duel(page, press, squad, 'cruiser', 'ship')
     await expect(page.locator('#battle-title')).toHaveText('Orbit gesichert')
     await expect(page.locator('#battle-ground')).toHaveText('Imperium')
     await press('#battle-tactics')
@@ -113,7 +122,7 @@ test('Paket D · Chaos sichert den Orbit und nimmt Asterion erst mit der Blutgar
     await press('#close-battle')
     await expect(page.locator('#campaign-result')).toBeHidden()
     await press('#land')
-    await duel(page, press, 'elite', 'troop')
+    await duel(page, press, squad, 'elite', 'troop')
     await press('#close-battle')
     await expect(page.locator('#result-title')).toHaveText('Sieg')
     await expect(page.locator('#result-text')).toContainText('Asterion')

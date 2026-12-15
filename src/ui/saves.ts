@@ -1,4 +1,4 @@
-import { playerOf, type Army } from '../data/addons/registry'
+import { playerOf, rivalOf, type Session } from '../data/addons/registry'
 import { factionTag } from './forces'
 import { factionPicker } from './factions'
 import { worlds } from '../data/sector'
@@ -16,7 +16,7 @@ const hints = {
   conflict: 'Der lokale Spielstand wurde in einem anderen Fenster geändert. Sichere diese Partie per JSON.',
 } satisfies Record<SaveStatus, string>
 
-export function savePanel(build: BuildInfo, prepareRestart: () => Army | null, snapshot: () => GameState, restore: (state: GameState, restart: boolean) => void) {
+export function savePanel(build: BuildInfo, prepareRestart: () => Session | null, snapshot: () => GameState, restore: (state: GameState, restart: boolean) => void) {
   const menu = byId<HTMLDialogElement>('dialog')
   const indicator = byId('save-status')
   const hint = byId('save-hint')
@@ -28,9 +28,9 @@ export function savePanel(build: BuildInfo, prepareRestart: () => Army | null, s
   const confirm = byId<HTMLButtonElement>('confirm-load')
   let pending: { state: GameState, restart: boolean } | null = null
   let request = 0
-  const choose = factionPicker(id => {
+  const choose = factionPicker((id, rival) => {
     if (!pending?.restart) return
-    pending.state = initialState(build, id)
+    pending.state = initialState(build, id, rival)
     describe(pending.state)
   })
 
@@ -63,7 +63,8 @@ export function savePanel(build: BuildInfo, prepareRestart: () => Army | null, s
 
   function describe(candidate: GameState) {
     const { ticks, selected, requisition } = candidate
-    byId('review-summary').replaceChildren(factionTag(playerOf(candidate)), ' · Tag ' + dayOf(ticks) + ' · ' + worlds[selected].name
+    byId('review-summary').replaceChildren(factionTag(playerOf(candidate)), ' gegen ', factionTag(rivalOf(candidate)),
+      ' · Tag ' + dayOf(ticks) + ' · ' + worlds[selected].name
       + ' · ' + requisition.toLocaleString('de-AT') + ' Requisition')
   }
 
@@ -74,7 +75,7 @@ export function savePanel(build: BuildInfo, prepareRestart: () => Army | null, s
     if (restart) {
       menu.dataset.picking = 'true'
       byId('recruit').hidden = false
-      choose(playerOf(candidate))
+      choose(playerOf(candidate), rivalOf(candidate))
     }
     describe(candidate)
     byId('review-warning').textContent = indicator.dataset.status === 'unavailable'
@@ -130,7 +131,7 @@ export function savePanel(build: BuildInfo, prepareRestart: () => Army | null, s
     const current = prepareRestart()
     if (!current) return
     if (!menu.open) menu.showModal()
-    preview(initialState(build, current), true)
+    preview(initialState(build, playerOf(current), rivalOf(current)), true)
   }
   byId('new-game').onclick = requestRestart
   byId('cancel-load').onclick = () => {

@@ -106,7 +106,7 @@ export function archivePanel(initial: GameState, pause: () => void, enact: Enact
 
   return (next: GameState, previous?: GameState) => {
     state = next
-    if (!previous || previous.player !== state.player) faction = playerOf(state)
+    if (!previous || previous.player !== state.player || previous.rival !== state.rival) faction = playerOf(state)
     if (!previous || previous.selected !== state.selected || state.owners !== previous.owners
       || state.charters !== previous.charters) {
       const label = worldRole(state, state.selected)

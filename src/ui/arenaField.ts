@@ -37,7 +37,7 @@ export function arenaField(pick: (side: Army, unit: ClassId) => void) {
   function render() {
     const width = canvas.clientWidth, height = canvas.clientHeight
     if (!frame || !board || !width || !height) return
-    const { source, target } = frame.round[seatOf(board.player)].order
+    const { source, target } = frame.round[seatOf(board.player, board)].order
     frame.slots = positions(board, width, height)
     if (!buttons.length) {
       buttons = frame.slots.map(slot => control(slot, pick))

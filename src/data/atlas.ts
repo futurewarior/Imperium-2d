@@ -17,7 +17,7 @@ interface Definition {
 export const worlds = {
   asterion: {
     name: 'Asterion', faction: 'imperium', kind: 'ocean', terrain: 'Ozeanwelt',
-    description: 'Aus den tiefen Meeren von Asterion ragen die Türme der imperialen Hauptstadt. Von hier aus sichert die Flotte den Zugang zum Vespera-Subsektor.',
+    description: 'Aus den tiefen Meeren von Asterion ragen die Fluttürme der Hauptstadt. Von hier aus sichert die Flotte den Zugang zum Vespera-Subsektor.',
     capital: true, wide: [0.09, 0.52], tall: [0.47, 0.97], size: 1.1,
   },
   helion: {
@@ -27,7 +27,7 @@ export const worlds = {
   },
   varkos: {
     name: 'Varkos', faction: 'chaos', kind: 'volcanic', terrain: 'Vulkanwelt',
-    description: 'Lavaströme zeichnen glühende Linien über die Nachtseite. In den schwarzen Festungen von Varkos liegt das Machtzentrum des Chaos.',
+    description: 'Lavaströme zeichnen glühende Linien über die Nachtseite. Aus den schwarzen Festungen von Varkos werden die äußeren Routen kontrolliert.',
     capital: true, wide: [0.905, 0.45], tall: [0.53, 0.035], size: 1.04,
   },
   nivis: {

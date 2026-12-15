@@ -1,4 +1,4 @@
-import { capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
+import { campaignFor, capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
 import { charterCost, invasionTick, minBuildTicks, type Choice } from '../data/charters'
 import { DAILY_INCOME } from '../data/economy'
 import { planetLore } from '../data/lore'
@@ -16,7 +16,7 @@ export type Browse = (id: PlanetId) => void
 
 export function worldRole(state: GameState, id: PlanetId) {
   const site = siteRule(state, id)
-  if (!site) return packs[playerOf(state)].citadel
+  if (!site) return campaignFor(playerOf(state), state).citadel
   const choice = currentCharter(state, id)?.choice
   if (choice === 'tithe') return 'Zehnt +' + site.tithe + ' / Tag'
   return (choice === 'industry' ? 'Aktiv · ' : '') + site.name
@@ -92,7 +92,7 @@ export function worldPage(state: GameState, id: PlanetId, enact: Enact, browse: 
   const brief = el('div', 'folio-brief')
   brief.append(el('span', '', starting[id].slots === 1 ? '1 Bauplatz' : starting[id].slots + ' Bauplätze'))
   if (id === capitalOf(state)) brief.append(el('span', '', 'Hauptwelt · +' + DAILY_INCOME + ' / Tag'))
-  if (id === frontOf(rivalOf(state)).base) brief.append(el('span', '', 'Festung · Orbit und Boden getrennt'))
+  if (id === frontOf(rivalOf(state), state).base) brief.append(el('span', '', 'Festung · Orbit und Boden getrennt'))
   if (id !== objectiveOf(state)) {
     if (state.owners[id] === playerOf(state)) {
       brief.append(el('span', '', 'Zahltag in ' + (TICKS_PER_DAY - tickOfDay(state.ticks)) + ' T.'))
@@ -100,7 +100,7 @@ export function worldPage(state: GameState, id: PlanetId, enact: Enact, browse: 
     page.append(brief, economy(state, id, enact))
   } else {
     brief.append(el('span', '', 'Hauptwelt · ' + packs[rivalOf(state)].identity.short))
-    page.append(brief, el('h3', 'kicker', packs[playerOf(state)].citadel + ' · Kampagnenziel'),
+    page.append(brief, el('h3', 'kicker', campaignFor(playerOf(state), state).citadel + ' · Kampagnenziel'),
       el('p', 'folio-note', 'Ab Tick ' + invasionTick + ' kann die Flotte über Nivis vorstoßen. '
         + 'Eine erfolgreiche Landung auf ' + data.name + ' beendet die Kampagne. Hier gibt es keine Wirtschaftswahl.'))
   }

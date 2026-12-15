@@ -2,7 +2,7 @@ import type { Army } from '../data/classes'
 import type { Battle } from './combat'
 import { group, strongest, type Formation } from './formations'
 import type { Seat } from '../data/atlas'
-import { defaultPlayer, packs, seatOf } from '../data/addons/registry'
+import { canPair, defaultPlayer, seatOf } from '../data/addons/registry'
 import { chooseShot, deploy, formation, receive, shot, strength, type Hit, type Order, type Wing } from './volley'
 
 export const roundLimit = 8
@@ -10,14 +10,15 @@ export type Decision = Order | 'auto'
 // Keep the two stable position keys, with command authority bound to the human side.
 export interface Board extends Readonly<Record<Seat, Wing>> {
   readonly player: Army
+  readonly rival: Army
 }
 export interface Round extends Readonly<Record<Seat, Hit>> {
   readonly after: Board
   readonly automatic: boolean
 }
 
-function pair<T>(side: Army, left: T, right: T): Record<Seat, T> {
-  return seatOf(side) === 'imperium' ? { imperium: left, chaos: right } : { imperium: right, chaos: left }
+function pair<T>(seat: Seat, left: T, right: T): Record<Seat, T> {
+  return seat === 'imperium' ? { imperium: left, chaos: right } : { imperium: right, chaos: left }
 }
 
 export interface Verdict {
@@ -40,19 +41,19 @@ export function canDirect(battle: Contact) {
 }
 
 function initialBoard(battle: Contact, player: Army): Board | null {
-  const rival = packs[player].rival
-  if (!(battle.attacker === player && battle.defender === rival)
-    && !(battle.attacker === rival && battle.defender === player)) return null
+  if (battle.defender === 'neutral' || (battle.attacker !== player && battle.defender !== player)) return null
+  const rival = battle.attacker === player ? battle.defender : battle.attacker
+  if (!canPair(player, rival)) return null
   const attacker = deploy(battle.kind, battle.attacker, group(battle.attack, battle.lineup?.offense))
   const defender = deploy(battle.kind, battle.defender, group(battle.defense, battle.lineup?.defense))
-  return { player, ...pair(battle.attacker, attacker, defender) }
+  return { player, rival, ...pair(seatOf(battle.attacker, { player, rival }), attacker, defender) }
 }
 
 // Called both by the preview and by the dispatcher. Hits are simultaneous, even on a knockout.
 export function exchange(board: Board, choice: Decision): Round | null {
-  const { player } = board
-  const rival = packs[player].rival
-  const own = board[seatOf(player)], enemy = board[seatOf(rival)]
+  const { player, rival } = board
+  const seat = seatOf(player, board)
+  const own = board[seat], enemy = board[seatOf(rival, board)]
   if (!strength(own) || !strength(enemy)) return null
   const automatic = choice === 'auto'
   const order = automatic ? chooseShot(player, own, enemy, true) : choice
@@ -62,21 +63,20 @@ export function exchange(board: Board, choice: Decision): Round | null {
   const right = shot(rival, enemy, own, reply, order.skill === 'guard')
   if (!right) return null
   return {
-    ...pair(player, left, right), automatic,
-    after: { player, ...pair(player, receive(own, right, order.skill), receive(enemy, left, reply.skill)) },
+    ...pair(seat, left, right), automatic,
+    after: { player, rival, ...pair(seat, receive(own, right, order.skill), receive(enemy, left, reply.skill)) },
   }
 }
 
 function decide(battle: Contact, turn: number, before: Board, after: Board): Verdict | null {
-  const { player } = after
-  const rival = packs[player].rival
-  const left = strength(after[seatOf(player)])
-  const right = strength(after[seatOf(rival)])
+  const { player, rival } = after
+  const left = strength(after[seatOf(player, after)])
+  const right = strength(after[seatOf(rival, after)])
   if (left && right && turn < roundLimit) return null
   const defender = battle.attacker === player ? rival : player
   const priority = battle.kind === 'orbit' ? battle.attacker : defender
   const winner = left === right ? priority : left > right ? player : rival
-  const key = seatOf(winner)
+  const key = seatOf(winner, after)
   const remaining = strength(after[key]) ? formation(after[key]) : strongest(formation(before[key]), 1)
   return { winner, remaining, reason: left === right ? 'tie' : left && right ? 'limit' : 'eliminated' }
 }

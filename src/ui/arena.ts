@@ -1,4 +1,4 @@
-import { defaultPlayer, packs, seatOf, type Army } from '../data/addons/registry'
+import { defaultPlayer, seatOf, type Army } from '../data/addons/registry'
 import { worlds } from '../data/sector'
 import type { Battle, BattleCommand } from '../sim/combat'
 import { canDirect, exchange, replay, roundLimit, type Board } from '../sim/rounds'
@@ -35,16 +35,16 @@ export function arenaPanel(issue: (command: BattleCommand) => void) {
     if (!round) return
     order = choice
     for (const { button, skill } of buttons) {
-      button.disabled = skill !== 'salvo' && !board[seatOf(player)].reserve
+      button.disabled = skill !== 'salvo' && !board[seatOf(player, board)].reserve
       button.setAttribute('aria-pressed', String(skill === order.skill))
     }
-    byId('reserve-note').textContent = !board[seatOf(player)].reserve ? 'Reserve verbraucht · Salve frei'
+    byId('reserve-note').textContent = !board[seatOf(player, board)].reserve ? 'Reserve verbraucht · Salve frei'
       : order.skill === 'guard' ? 'Reserve · blockiert den Gegentreffer'
       : order.skill === 'boost' ? 'Reserve · +' + boostPower + ' je eigener Einheit'
       : '1 Reserve für Impuls oder Schutz'
-    strike(byId('own-strike'), player, round[seatOf(player)])
-    const enemy = packs[player].rival
-    strike(byId('enemy-strike'), enemy, round[seatOf(enemy)])
+    strike(byId('own-strike'), player, round[seatOf(player, board)])
+    const enemy = board.rival
+    strike(byId('enemy-strike'), enemy, round[seatOf(enemy, board)])
     field.show(current, board, round)
   }
 
@@ -64,7 +64,7 @@ export function arenaPanel(issue: (command: BattleCommand) => void) {
     const match = replay(battle, player)
     if (!match || match.verdict) return
     board = match.board
-    const own = seatOf(player), foe = seatOf(packs[player].rival)
+    const own = seatOf(player, board), foe = seatOf(board.rival, board)
     const last = match.rounds.at(-1)
     showField(true)
     const title = byId('arena-title')

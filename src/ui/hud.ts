@@ -195,7 +195,7 @@ export function hud(initial: GameState, controls: Controls) {
   }
 
   function refresh(state: GameState, previous?: GameState, inspect = false) {
-    if (!previous || state.player !== previous.player) showAllegiance(state)
+    if (!previous || state.player !== previous.player || state.rival !== previous.rival) showAllegiance(state)
     if (state.owners !== previous?.owners) {
       const home = capitalOf(state), target = objectiveOf(state)
       const end = outcome(state)

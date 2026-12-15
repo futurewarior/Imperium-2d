@@ -1,5 +1,5 @@
 import { START_REQUISITION } from '../data/economy'
-import { defaultPlayer, frontOf, isArmy, packs, seatOf, type Army } from '../data/addons/registry'
+import { canPair, defaultPlayer, frontOf, isArmy, packs, seatOf, type Army, type Session } from '../data/addons/registry'
 import { perPlanet, worlds, type Faction, type PlanetId, type Seat } from '../data/sector'
 import type { Charter } from './charters'
 import type { CampaignEvent } from './campaign'
@@ -26,9 +26,8 @@ export function emptyRosters() {
   }))
 }
 
-export interface GameState {
-  // An absent player is the original v4 campaign.
-  readonly player?: Army
+// Missing campaign keys describe the original v4 start.
+export interface GameState extends Session {
   readonly selected: PlanetId
   readonly paused: boolean
   readonly build: BuildInfo
@@ -57,16 +56,20 @@ export interface GameState {
 
 const emptyOrbit = () => perPlanet(() => 0)
 
-export function initialState(build: BuildInfo, player: Army = defaultPlayer): GameState {
+export function initialState(build: BuildInfo, player: Army = defaultPlayer, opponent?: Army): GameState {
   if (!isArmy(player)) throw new Error('Unbekannte Fraktion.')
+  const rival = opponent ?? packs[player].rival
+  if (!isArmy(rival) || !canPair(player, rival)) throw new Error('Unzulässige Gegnerwahl.')
+  const session = { player, rival }
+  const alternate = rival !== packs[player].rival
   return {
-    ...(player === defaultPlayer ? {} : { player }),
-    selected: frontOf(player).capital, paused: true, build, speed: 1,
+    ...(alternate ? session : player === defaultPlayer ? {} : { player }),
+    selected: frontOf(player, session).capital, paused: true, build, speed: 1,
     production: initialProduction(), rosters: emptyRosters(), chaosOrders: 0,
     plan: null, flights: [], lastFlightId: 0,
     owners: perPlanet(id => {
       const seat = worlds[id].faction
-      return seat === 'neutral' ? seat : seat === seatOf(player) ? player : packs[player].rival
+      return seat === 'neutral' ? seat : seat === seatOf(player, session) ? player : rival
     }),
     log: [],
     visitingShips: emptyOrbit(), chaosVisitors: emptyOrbit(),

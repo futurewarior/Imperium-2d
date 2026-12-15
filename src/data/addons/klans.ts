@@ -1,4 +1,13 @@
-import type { FactionPack } from './contract'
+import type { FactionPack, Campaign } from './contract'
+
+const salvage = {
+  moros: { name: 'Presshöfe', tithe: 4, products: ['troop', 'walker'], reduction: 2 },
+  helion: { name: 'Wrackzoll', tithe: 6, products: ['ship', 'cruiser'], reduction: 1 },
+  nivis: { name: 'Kaltguss', tithe: 4, products: ['cruiser', 'battleship'], reduction: 3 },
+  lyra: { name: 'Eidgruben', tithe: 3, products: ['elite'], reduction: 4 },
+  silex: { name: 'Sandpressen', tithe: 5, products: ['garrison', 'walker'], reduction: 3 },
+  karth: { name: 'Rumpfmarkt', tithe: 4, products: ['ship', 'battleship'], reduction: 2 },
+} as const satisfies Partial<Campaign['sites']>
 
 // The rivet in the jaws is a crew's claim on a wreck.
 export const klans = {
@@ -22,18 +31,27 @@ export const klans = {
   sites: {
     asterion: null,
     varkos: { name: 'Kielbrecher', tithe: 3, products: ['shipyard'], reduction: 3 },
-    moros: { name: 'Presshöfe', tithe: 4, products: ['troop', 'walker'], reduction: 2 },
-    helion: { name: 'Wrackzoll', tithe: 6, products: ['ship', 'cruiser'], reduction: 1 },
-    nivis: { name: 'Kaltguss', tithe: 4, products: ['cruiser', 'battleship'], reduction: 3 },
-    lyra: { name: 'Eidgruben', tithe: 3, products: ['elite'], reduction: 4 },
-    silex: { name: 'Sandpressen', tithe: 5, products: ['garrison', 'walker'], reduction: 3 },
-    karth: { name: 'Rumpfmarkt', tithe: 4, products: ['ship', 'battleship'], reduction: 2 },
+    ...salvage,
   },
   codex: {
     title: 'Nietklans von Vespera',
     story: 'Auf dem ersten Wrack fanden die Bergleute noch hundert Atemzüge Luft. Sie verkauften neunzig. Aus dem Erlös kauften sie den Mond, von dem die Rettung hätte kommen sollen. Seither zählt im Bund jede Schuld bis zum letzten Atemzug.',
     rule: 'Du hältst Varkos und Moros. Bau auf Varkos eine Werft und hol dir Helions Wrackzoll. Asterion fällt erst mit der Landung.',
     rivalRule: 'Auf Moros rüsten die Klans ihre Garnison zur Werftwelt auf. Ab Tick 80 können ihre Beißkiele über Nivis nach Asterion vorstoßen.',
+  },
+  alternate: {
+    seat: 'imperium', rival: 'chaos',
+    banner: 'Die Flotte der Schuldner',
+    briefing: 'In Karth liegt die einzige Werft. Die Schuldhallen auf Asterion sparen drei Ticks beim Bau deiner Garnison.',
+    citadel: 'Zitadelle',
+    sites: {
+      ...salvage, varkos: null,
+      asterion: { name: 'Schuldhallen', tithe: 3, products: ['garrison'], reduction: 3 },
+    },
+    codex: {
+      rule: 'Du hältst Asterion und Karth. Nutze den Rumpfmarkt für frühe Beißkiele. Hinter Nivis liegt die Zitadelle von Varkos.',
+      rivalRule: 'Auf Karth läuft die Werft der Klans. Ab Tick 80 können ihre Beißkiele von Asterion über Nivis nach Varkos vorstoßen.',
+    },
   },
   stories: {
     ship: 'Auf jedes geborgene Deck schlägt die Mannschaft einen grünen Niet. Der Beißkiel trägt inzwischen drei übereinanderliegende Namen.',

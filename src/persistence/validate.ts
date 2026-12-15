@@ -1,4 +1,4 @@
-import { activeArmies, capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf, seatOf } from '../data/addons/registry'
+import { activeArmies, canPair, capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf, seatOf } from '../data/addons/registry'
 import { campaignBudget } from './charters'
 import { buildTicks } from '../sim/charters'
 import { defensePlan, productFor, starting } from '../data/production'
@@ -13,13 +13,13 @@ import { validEncounters } from './encounters'
 
 function validProduction(state: GameState, budget: number): boolean {
   const ai = rivalOf(state)
-  const defenseOrders = defensePlan(ai)
+  const defenseOrders = defensePlan(state)
   const ids = new Set(state.charters?.map(entry => entry.id))
   let spent = 0
   for (const planet of planetIds) {
     const { buildings, queue, units } = state.production[planet]
     const owner = state.owners[planet]
-    if (owner !== playerOf(state) && queue.length && (owner !== ai || planet !== frontOf(ai).base)) return false
+    if (owner !== playerOf(state) && queue.length && (owner !== ai || planet !== frontOf(ai, state).base)) return false
     if (owner === 'neutral' && (buildings.length || units.ship || units.troop)) return false
     const slots = new Set(buildings)
     if (slots.size !== buildings.length) return false
@@ -55,13 +55,13 @@ function validMovement(state: GameState, budget: number): boolean {
   let units = 0
   for (const planet of planetIds) {
     const owner = state.owners[planet]
-    if (owner !== 'neutral' && state[frontOf(owner).visitors][planet]) return false
+    if (owner !== 'neutral' && state[frontOf(owner, state).visitors][planet]) return false
     const contestedOrbit = contested.has(planet)
     if (shipsAt(state, planet) && shipsAt(state, planet, rivalOf(state)) && !contestedOrbit) return false
     for (const side of activeArmies(state)) {
       const cargo = cargoAt(state, planet, side)
       const ships = shipsAt(state, planet, side)
-      const mix = state.rosters[planet][seatOf(side)]
+      const mix = state.rosters[planet][seatOf(side, state)]
       if (specialists(mix.fleet) > ships || specialists(mix.troops) > cargo) return false
       if (cargo && (!ships || (owner === side && !contestedOrbit))) return false
       units += ships + cargo
@@ -93,6 +93,7 @@ function validMovement(state: GameState, budget: number): boolean {
 }
 
 export function invalidReason(state: GameState): string | null {
+  if (!canPair(playerOf(state), rivalOf(state))) return 'Unzulässige Gegnerwahl.'
   const home = capitalOf(state), target = objectiveOf(state)
   const active = activeArmies(state)
   const involved = [state.battle, ...state.pendingBattles]

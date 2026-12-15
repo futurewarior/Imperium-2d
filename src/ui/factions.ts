@@ -1,4 +1,4 @@
-import { activeArmies, armyIds, frontOf, packs, type Army } from '../data/addons/registry'
+import { activeArmies, armyIds, campaignFor, canPair, frontOf, packs, type Army } from '../data/addons/registry'
 import { worlds } from '../data/sector'
 import type { GameState } from '../sim/state'
 import { mountArsenal, unitArt } from './arsenal'
@@ -18,9 +18,10 @@ export function installColors() {
 export function showAllegiance(state: GameState) {
   const [player, rival] = activeArmies(state)
   const { identity } = packs[player]
-  const home = worlds[frontOf(player).capital].name
-  const objective = worlds[frontOf(rival).capital].name
+  const home = worlds[frontOf(player, state).capital].name
+  const objective = worlds[frontOf(rival, state).capital].name
   document.body.dataset.player = player
+  document.body.dataset.opponent = rival
   document.body.style.setProperty('--command-color', identity.color)
   const emblem = icon(player)
   emblem.classList.add('crest')
@@ -47,34 +48,58 @@ export function showAllegiance(state: GameState) {
 }
 
 // The player can browse all registered factions without modifying the running campaign.
-export function factionPicker(select: (id: Army) => void) {
+export function factionPicker(select: (id: Army, rival: Army) => void) {
   const list = byId('faction-choices')
+  const opponents = byId('rival-choices')
   const sheet = byId('briefing')
+  let current: Army
+  let enemy: Army
+
+  function pick(side: Army, rival: Army) {
+    show(side, rival)
+    select(side, rival)
+  }
+
   const choices = armyIds.map(id => {
-    const button = link('', () => { show(id); select(id) }, id)
+    const button = link('', () => pick(id, id === current ? enemy : packs[id].rival), id)
     button.dataset.faction = id
     button.append(icon(id), el('strong', '', packs[id].identity.short), icon('check'))
     return { id, button }
   })
+  const rivals = armyIds.map(id => {
+    const button = link('', () => pick(current, id), id)
+    button.dataset.rival = id
+    button.append(icon(id), packs[id].identity.short, icon('check'))
+    return { id, button }
+  })
   list.replaceChildren(...choices.map(c => c.button))
-  function show(side: Army) {
-    const pack = packs[side]
-    const { capital, base } = frontOf(side)
-    const objective = frontOf(pack.rival).capital
+  opponents.replaceChildren(...rivals.map(c => c.button))
+
+  function show(side: Army, rival: Army) {
+    current = side
+    enemy = rival
+    const session = { player: side, rival }
+    const campaign = campaignFor(side, session)
+    const { capital, base } = frontOf(side, session)
+    const objective = frontOf(rival, session).capital
     for (const { id, button } of choices) button.ariaPressed = String(side === id)
+    for (const { id, button } of rivals) {
+      button.hidden = button.disabled = !canPair(side, id)
+      button.ariaPressed = String(rival === id)
+    }
     const header = el('div', 'briefing-art')
     const label = el('div')
-    label.append(el('span', 'kicker', 'Vespera · ' + pack.identity.short),
-      el('h4', '', pack.banner), el('span', '', worlds[capital].name + ' und ' + worlds[base].name))
+    label.append(el('span', 'kicker', 'Vespera · ' + packs[side].identity.short),
+      el('h4', '', campaign.banner), el('span', '', worlds[capital].name + ' und ' + worlds[base].name))
     header.append(globe(capital), unitArt(side, 'cruiser'), label)
     const goal = el('div', 'briefing-goal')
     const hold = el('span', '', 'Halte ' + worlds[capital].name)
-    const take = el('span', pack.rival, 'Erobere ' + worlds[objective].name)
+    const take = el('span', rival, 'Erobere ' + worlds[objective].name)
     hold.prepend(icon(side))
-    take.prepend(icon(pack.rival))
+    take.prepend(icon(rival))
     goal.append(hold, take)
     sheet.className = side
-    sheet.replaceChildren(header, goal, el('p', 'briefing-text', pack.briefing))
+    sheet.replaceChildren(header, goal, el('p', 'briefing-text', campaign.briefing))
   }
   return show
 }

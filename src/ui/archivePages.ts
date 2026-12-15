@@ -1,4 +1,4 @@
-import { activeArmies, capitalOf, objectiveOf, packs, playerOf } from '../data/addons/registry'
+import { activeArmies, campaignFor, capitalOf, objectiveOf, playerOf } from '../data/addons/registry'
 import { classNames, theatreOf, unitStats, type Army, type ClassId } from '../data/classes'
 import { classLore, factionLore, sectorLore } from '../data/lore'
 import { productFor, products, productIds } from '../data/production'
@@ -53,12 +53,14 @@ export function sectorPage(state: GameState, browse: Browse) {
 export function factionPage(state: GameState, side: Faction, browse: Browse) {
   const page = el('article', 'folio-faction ' + side)
   const text = factionLore[side]
+  const rules = side === 'neutral' ? null : campaignFor(side, state).codex
+  const note = !rules ? text.rule : side === playerOf(state) ? rules.rule : rules.rivalRule
   const header = el('div', 'folio-hero ' + side)
   const title = el('div')
   title.append(factionTag(side), el('h3', 'folio-title', text.title))
   header.append(title, icon(side))
   page.append(header, el('blockquote', '', text.story), el('h3', 'kicker', 'In der Kampagne'),
-    el('p', 'folio-note', side === 'neutral' || side === playerOf(state) ? text.rule : packs[side].codex.rivalRule))
+    el('p', 'folio-note', note))
   const held = planetIds.filter(id => state.owners[id] === side)
   page.append(el('h3', 'kicker', (side === 'neutral' ? 'Freie Welten' : 'Bodenbesitz') + ' · ' + held.length))
   const sites = el('div', 'folio-routes')
