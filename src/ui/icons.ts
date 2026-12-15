@@ -1,6 +1,7 @@
-import { emblems } from '../render/marks'
+import { emblems, seals } from '../render/marks'
 
 const paths = {
+  book: 'M12 6C9 4 5 4 2 4V19C6 19 9 19 12 21C15 19 18 19 22 19V4C18 4 15 4 12 6V21M6 9L9 10M15 10L18 9',
   inspect: 'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10ZM15 15L21 21',
   log: 'M6 3H21V21H3V3ZM7 8H8M12 8H17M7 12H8M12 12H17M7 16H8M12 16H17',
   upload: 'M12 16V3M6 9L12 3L18 9M3 16V21H21V16',
@@ -28,7 +29,7 @@ const paths = {
   planet: 'M6 17A8 8 0 1 1 18 17A8 8 0 0 1 6 17M4 13Q-5 24 12 15T20 7',
   crown: 'M3 7 8 12 12 5 16 12 21 7 19 17H5ZM5 20H19',
 }
-const fills = { ...emblems, play: 'M6 3 21 12 6 21Z', pause: 'M5 4H10V20H5ZM14 4H19V20H14Z' }
+const fills = { ...emblems, ...seals, play: 'M6 3 21 12 6 21Z', pause: 'M5 4H10V20H5ZM14 4H19V20H14Z' }
 
 type IconName = keyof typeof paths | keyof typeof fills
 

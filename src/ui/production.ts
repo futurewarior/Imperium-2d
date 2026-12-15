@@ -8,6 +8,7 @@ import { groundIcon, groundPortrait } from '../render/ground'
 import { stationed } from '../render/groundForces'
 import { outcome } from '../sim/campaign'
 import { controlBlocker, isBuilding, occupiedSlots, orderBlocker, type Site } from '../sim/production'
+import { buildTicks } from '../sim/charters'
 import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { troops } from './forces'
@@ -57,9 +58,11 @@ function orderRow(id: ProductId, order: (id: ProductId) => void) {
     // Product illustrations indicate what can be ordered, independent of inventory.
     const owner = state.owners[state.selected]
     const side = owner === 'chaos' ? owner : 'imperium'
+    const design = productFor(side, id)
+    const duration = owner === 'imperium' ? buildTicks(state, side, id) : design.ticks
+    price.classList.toggle('accelerated', duration < design.ticks)
+    price.replaceChildren(icon('requisition'), design.cost + ' Req.', icon('timer'), duration + ' Ticks')
     if (owner !== drawnOwner) {
-      const design = productFor(side, id)
-      price.replaceChildren(icon('requisition'), design.cost + ' Req.', icon('timer'), design.ticks + ' Ticks')
       if (!building) {
         const stats = unitStats(side, id)
         role.textContent = stats.power + ' Pkt. · kontert ' + classNames[stats.strong]
@@ -100,17 +103,18 @@ function showGround(state: GameState) {
 function showQueue(site: Site, state: GameState) {
   const [job, ...waiting] = site.queue
   byId('work').hidden = !job || state.owners[state.selected] !== 'imperium'
-  if (!job) return
+  if (!job || state.owners[state.selected] !== 'imperium') return
   const product = products[job.product]
+  const duration = buildTicks(state, 'imperium', job.product, job.id)
   byId('active-job').textContent = product.name
   byId('work-status').textContent = outcome(state) ? 'Kampagne beendet' : state.paused ? 'Wartet auf Fortsetzen' : 'In Arbeit'
-  byId('work-ticks').textContent = job.elapsedTicks + '/' + product.ticks
+  byId('work-ticks').textContent = job.elapsedTicks + '/' + duration
   const bar = byId<HTMLProgressElement>('work-progress')
-  bar.max = product.ticks
+  bar.max = duration
   bar.value = job.elapsedTicks
-  bar.setAttribute('aria-valuetext', job.elapsedTicks + ' von ' + product.ticks + ' Ticks')
+  bar.setAttribute('aria-valuetext', job.elapsedTicks + ' von ' + duration + ' Ticks')
   byId('waiting').textContent = waiting.length
-    ? 'Danach · ' + waiting.map(entry => products[entry.product].name).join(' → ')
+    ? 'Danach · ' + waiting.map(entry => products[entry.product].name + ' (' + buildTicks(state, 'imperium', entry.product, entry.id) + ' T.)').join(' → ')
     : ''
 }
 
@@ -152,12 +156,12 @@ export function productionPanel(order: (id: ProductId) => void) {
       showQueue(site, state)
       const job = site.queue[0]
       byId('fold-action').textContent = job && !control
-        ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + products[job.product].ticks
+        ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + buildTicks(state, 'imperium', job.product, job.id)
         : control ? 'Details' : 'Ausbau'
     }
 
     // Tick progress alone does not affect the action buttons or inventory.
-    if (site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
+    if (state.charters === previous?.charters && site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
       && site.units.ship === lastSite.units.ship && site.units.troop === lastSite.units.troop
       && state.rosters[id] === previous.rosters[id] && state.owners === previous.owners) return
     byId('control-reason').textContent = control ?? ''

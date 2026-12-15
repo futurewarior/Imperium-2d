@@ -22,6 +22,7 @@ import './ui/support.css'
 import './ui/classes.css'
 import './ui/comparison.css'
 import './ui/arena.css'
+import './ui/archive.css'
 import { mountArsenal } from './ui/arsenal'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
@@ -102,6 +103,7 @@ const ui = hud(state, {
   pause: () => update({ type: 'pause', paused: !state.paused }),
   speed: speed => update({ type: 'speed', speed }),
   debit: () => update({ type: 'debit', id: state.lastDebitId + 1 }),
+  charter: (planet, choice) => update({ type: 'charter', planet, choice, id: state.lastDebitId + 1 }),
   order: product => update({ type: 'order', id: state.lastDebitId + 1, planet: state.selected, product }),
   move: update,
   battle: update,

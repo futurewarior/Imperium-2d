@@ -6,7 +6,7 @@ import { expect, type Page } from '@playwright/test'
 
 export async function checkLayout(page: Page) {
   const metrics = await page.evaluate(() => {
-    const tooSmall = [...document.querySelectorAll('button, summary')].filter(button => {
+    const tooSmall = [...document.querySelectorAll('button, summary, select')].filter(button => {
       const { width, height } = button.getBoundingClientRect()
       return width > 0 && height > 0 && (width < 44 || height < 44)
     })
@@ -23,6 +23,8 @@ export async function checkLayout(page: Page) {
       + '#support-actions, #support-land, #support-return, .battle-insight, #support-options .projection, '
       + '#support-navigation, #support-result, .orbit-row, [data-review], #comparison, #compare-body, '
       + '#arena, #arena-commands, #arena-guide, #field, #console, #round-record, .strike, .arena-head, .squad, .squad > div, '
+      + '#archive, #archive-body, #archive-tabs, #archive-index, #archive-receipt, #archive-pager, #world-open, '
+      + '.decree, .decrees, .charter-panel, .regiment, .folio-brief, .folio-routes, .sector-index, '
       + '#compare-units, .counter-unit, .counter-score, .confirm-row, #load-classes, .load-row, .design'
     )].filter(element => element.scrollWidth > element.clientWidth)
     return {

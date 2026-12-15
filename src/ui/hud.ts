@@ -9,6 +9,8 @@ import type { BattleCommand } from '../sim/combat'
 import type { MovementCommand } from '../sim/movement'
 import type { GameState, Speed } from '../sim/state'
 import type { SupportPreview } from '../sim/support'
+import { archivePanel } from './archive'
+import type { Enact } from './economy'
 import { byId } from './dom'
 import { battlePanel } from './battle'
 import { campaignPanel } from './campaign'
@@ -25,6 +27,7 @@ interface Controls {
   locate: (id: PlanetId) => void
   pause: () => void
   debit: () => void
+  charter: Enact
   order: (product: ProductId) => void
   move: (command: MovementCommand | SupportPreview) => void
   battle: (command: BattleCommand) => void
@@ -38,6 +41,7 @@ interface Controls {
 export function hud(initial: GameState, controls: Controls) {
   mountIcons()
   const production = productionPanel(controls.order)
+  const archive = archivePanel(initial, controls.pause, controls.charter)
   const views = panelViews()
   const support = supportPanel(controls.move, controls.pause, controls.battle, controls.locate)
   const fleet = fleetPanel(controls.move, controls.locate, production.notice, id => {
@@ -147,14 +151,16 @@ export function hud(initial: GameState, controls: Controls) {
   progress.setAttribute('aria-valuemax', String(TICKS_PER_DAY))
   const daySeconds = TICKS_PER_DAY * TICK_MS / 1000
   byId('economy-help').textContent = 'Solange du Asterion hältst, erhältst du alle ' + TICKS_PER_DAY + ' Ticks ' + DAILY_INCOME
-    + ' Requisition. Ein Spieltag dauert bei 1× ' + daySeconds + ' Sekunden, bei 2× ' + daySeconds / 2
+    + ' Requisition zuzüglich Zehnt. Ein Spieltag dauert bei 1× ' + daySeconds + ' Sekunden, bei 2× ' + daySeconds / 2
     + ' Sekunden. Während der Pause stehen Zeit und Einkommen still. Du kannst weiterhin Befehle geben.'
 
   function showEconomy(state: GameState, previous?: GameState): void {
     const { paused, speed, ticks, requisition } = state
     const finished = outcome(state) !== null
     const changed = !previous || outcome(previous) !== outcome(state)
-    if (state.owners !== previous?.owners) byId('income').textContent = '+' + dailyIncome(state) + ' / Tag'
+    if (state.owners !== previous?.owners || state.charters !== previous?.charters) {
+      byId('income').textContent = '+' + dailyIncome(state) + ' / Tag'
+    }
     if (paused !== previous?.paused || changed) {
       byId('clock').classList.toggle('running', !paused)
       byId('status').textContent = paused ? 'Pausiert' : 'Läuft'
@@ -199,6 +205,7 @@ export function hud(initial: GameState, controls: Controls) {
       portrait(byId('mini'), state.selected, true, undefined, station)
     }
     showEconomy(state, previous)
+    archive(state, previous)
     production.refresh(state, previous)
     if (state.battle || (previous?.plan && !state.plan && state.flights.length > previous.flights.length)) expand(false)
     fleet.refresh(state, previous)

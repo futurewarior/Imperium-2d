@@ -1,3 +1,5 @@
+import type { Choice } from '../data/charters'
+import { seals } from './marks'
 import { factions, target, worlds, type Faction, type PlanetId } from '../data/sector'
 import type { Side } from '../sim/orbit'
 import { drawPlanet, drawSpace } from './celestial'
@@ -79,6 +81,27 @@ function orbit(ctx: Context, radius: number, color: string, selected: boolean, g
       ctx.rotate(Math.PI / 2)
     }
   }
+}
+
+const charterMarks = { industry: new Path2D(seals.industry), tithe: new Path2D(seals.tithe) }
+
+export function paintCharter(ctx: Context, spot: Spot, choice: Choice) {
+  const size = Math.min(12, Math.max(8, spot.radius * .42))
+  const offset = (spot.radius + 3) * .75
+  ctx.save()
+  ctx.translate(spot.x - offset, spot.y + offset)
+  ctx.strokeStyle = choice === 'industry' ? '#ffd07d' : '#93f2cc'
+  ctx.lineWidth = 1.4
+  ctx.fillStyle = '#09121d'
+  ctx.beginPath()
+  ctx.arc(0, 0, size, 0, tau)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = ctx.strokeStyle
+  ctx.scale(size / 16, size / 16)
+  ctx.translate(-12, -12)
+  ctx.fill(charterMarks[choice], 'evenodd')
+  ctx.restore()
 }
 
 function capitalMark(ctx: Context, radius: number, color: string, small: boolean) {

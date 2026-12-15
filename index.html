@@ -32,13 +32,13 @@
       </button>
     </div>
     <div class="resources">
-      <div class="reserve">
+      <button type="button" class="reserve" id="ledger-open" aria-label="Wirtschaft und Kodex öffnen" aria-haspopup="dialog" title="Wirtschaft und Kodex">
         <span data-icon="requisition"></span>
-        <div>
-          <div class="kicker" id="reserve-label">Requisition</div>
-          <div class="amount"><strong id="requisition" aria-labelledby="reserve-label"></strong><span id="income"></span></div>
-        </div>
-      </div>
+        <span>
+          <span class="kicker" id="reserve-label">Requisition</span>
+          <span class="amount"><strong id="requisition" aria-labelledby="reserve-label"></strong><span id="income"></span></span>
+        </span>
+      </button>
       <div class="cycle">
         <div class="date"><span id="day"></span><span id="ticks"></span></div>
         <div id="progress" role="progressbar" aria-label="Spieltag" aria-valuemin="0"></div>
@@ -197,9 +197,14 @@
           <div class="brackets"></div>
         </div>
         <div class="information">
-          <div aria-live="polite" aria-atomic="true">
-            <h2 id="name"></h2>
-            <div class="owner" id="owner"></div>
+          <div class="site-heading">
+            <div aria-live="polite" aria-atomic="true">
+              <h2 id="name"></h2>
+              <div class="owner" id="owner"></div>
+            </div>
+            <button type="button" id="world-open" aria-haspopup="dialog" aria-controls="archive">
+              <i data-icon="book"></i><span>Wirtschaft</span><strong id="site-role"></strong><i data-icon="right"></i>
+            </button>
           </div>
           <section id="production" aria-label="Bau und Rekrutierung">
             <p id="control-reason"></p>
@@ -471,10 +476,13 @@
         </div>
       </section>
     </section>
+    <button id="archive-open" type="button" aria-controls="archive" aria-haspopup="dialog">
+      <i data-icon="book"></i><span><b>Kodex · Vespera</b><small>Wirtschaft, Welten, Fraktionen und Einheiten</small></span><i data-icon="right"></i>
+    </button>
     <details id="codex">
       <summary>Einheiten &amp; Konter</summary>
       <div id="class-sides" role="group" aria-label="Fraktion"></div>
-      <p>Jede Einheit zählt mit ihrer Stärke. Für jedes passende Paar gibt es drei Punkte extra. Ein Ziel zählt pro Seite nur einmal.</p>
+      <p>Der Katalog zeigt die Grundzeiten. Im Kodex stehen die aktuellen Bauzeiten. Jede Einheit zählt mit ihrer Stärke. Für jedes passende Paar gibt es drei Punkte extra. Ein Ziel zählt pro Seite nur einmal.</p>
       <div id="class-cards"></div>
     </details>
     <div class="guide">
@@ -498,6 +506,7 @@
       <p>Bei einem Besitzerwechsel bleiben fertige Gebäude stehen. Offene Aufträge verfallen ohne Erstattung. Nach dem Schließen des Berichts bleibt die Partie pausiert.</p>
       <h3 class="kicker">Zeit und Requisition</h3>
       <p id="economy-help"></p>
+      <p>Tippe auf die Requisition oder bei einem Planeten auf „Wirtschaft“. Der Kodex pausiert das Spiel. Wähle auf eigenen Welten den Zehnt für mehr Einkommen oder eine Spezialisierung für schnellere Aufträge. Das Pluszeichen markiert den Zehnt, das Zahnrad die Produktion.</p>
       <h3 class="kicker">Ausbau</h3>
       <p>Wähle einen eigenen Planeten und öffne „Ausbau“. Ein Auftrag kostet sofort Requisition und reserviert bei Gebäuden einen Bauplatz. Pro Planet läuft ein Auftrag nach dem anderen. Erst fertige Gebäude schalten Einheiten frei.</p>
       <details class="booking">
@@ -510,6 +519,25 @@
       </details>
       <button class="brass" id="fit" type="button"><span data-icon="frame"></span>Karte einpassen</button>
     </div>
+  </dialog>
+  <dialog id="archive" aria-labelledby="archive-title" aria-describedby="archive-state">
+    <header>
+      <h2 id="archive-title"><i data-icon="book"></i>Kodex</h2>
+      <span id="archive-state">Pausiert</span>
+      <div class="archive-wallet"><strong id="archive-bank"></strong><span id="archive-income"></span></div>
+      <button type="button" class="square" id="archive-close" data-icon="close" aria-label="Kodex schließen"></button>
+    </header>
+    <div id="archive-tabs" role="group" aria-label="Kapitel"></div>
+    <div id="archive-pager">
+      <button type="button" id="archive-previous" data-icon="left" aria-label="Voriger Eintrag"></button>
+      <select id="archive-entry" aria-label="Eintrag"></select>
+      <button type="button" id="archive-next" data-icon="right" aria-label="Nächster Eintrag"></button>
+    </div>
+    <div class="folio-spread">
+      <nav id="archive-index" aria-label="Einträge"></nav>
+      <div id="archive-body" tabindex="0" role="region" aria-label="Kodexseite"></div>
+    </div>
+    <div id="archive-receipt" role="status" aria-atomic="true"></div>
   </dialog>
 </body>
 </html>

@@ -4,6 +4,35 @@
 
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 28 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
+## Phase 2 · Paket C · v2.2.0
+
+Öffne **Wirtschaft** im Planetenfenster oder tippe oben auf die **Requisition** für den Sektorüberblick. Auch im Spielmenü findest du den **Kodex · Vespera**. Seine vier Kapitel zeigen die Chronik des Subsektors, acht Welten mit Besitz und Reiserouten, die beiden Kriegsparteien und die neutralen Welten sowie sechs Einheitenklassen mit zwölf Modellen. Die Einträge sind offline verfügbar. Beim Öffnen pausiert die Kampagne. Blättern ändert weder die Kartenauswahl noch dein Guthaben. Erst **Fortsetzen** startet die Zeit wieder.
+
+### Zehnt oder Spezialisierung
+
+Sobald du den Boden einer Welt hältst, kannst du eine Doktrin wählen. **Zehnt** (Plus) erhöht das Einkommen ab dem nächsten Tageswechsel. **Spezialisierung** (Zahnrad) verkürzt passende neue Aufträge auf allen eigenen Welten. Die Karte zeigt die aktive Wahl, die Vorschau die Auswirkung auf Einkommen oder Bauzeit. Für die Wahl und jeden Wechsel zahlst du sofort 10 Requisition. Ein Wechsel ist nach zehn Spielticks möglich und ersetzt den bisherigen Bonus. Mehrere Spezialisierungen wirken zusammen, bis die Mindestbauzeit von zwei Ticks erreicht ist. Laufende und vorgemerkte Aufträge behalten ihre ursprüngliche Dauer.
+
+| Welt | Spezialisierung | Wirkung für neue Aufträge | Zehnt pro Tag |
+| --- | --- | --- | ---: |
+| Asterion | Bauamt | Werft und Garnison je −2 Ticks | +3 |
+| Helion | Ringwache | Fregatte −2 Ticks | +6 |
+| Karth | Glutdocks | Alle Schiffsklassen je −2 Ticks | +3 |
+| Nivis | Eisrelais | Kreuzer und Elite je −2 Ticks | +4 |
+| Lyra | Pfadschulen | Infanterie und Elite je −2 Ticks | +4 |
+| Silex | Bergehöfe | Läufer −4 Ticks | +5 |
+| Moros | Sturmwerft | Schlachtschiff −4 Ticks | +3 |
+
+Asterion bringt zusätzlich zur gewählten Doktrin das bisherige Grundeinkommen von 10 Requisition pro Spieltag. Varkos ist die feindliche Zitadelle. Ihre Eroberung beendet die Kampagne sofort, deshalb gibt es dort keine Wirtschaftswahl.
+
+**Speicherformat v4** bleibt erhalten. Alte Spielstände beginnen ohne Doktrinen und mit den bisherigen Bauzeiten. Erst die Wahl einer Doktrin ergänzt die Buchungen in `state.charters`. Beim Laden werden Bauzeiten und Einnahmen aus diesen Entscheidungen rekonstruiert. Für die Rückkehr zu v2.1 behalte einen Export vor deiner ersten Wahl.
+
+### Testpartie auf Helion
+
+1. Sichere eine laufende Partie per JSON-Export. Öffne im Spielmenü **JSON importieren**, wähle den [Testspielstand](tests/fixtures/paket-c.json) und tippe auf **Laden**. Die Partie beginnt pausiert an Tag 5 mit 70 Requisition und +10 pro Tag. Asterion hat bereits Werft und Garnison.
+2. Öffne auf Helion **Wirtschaft** und wähle **Ringwache**. Wechsle im Kodex zu Karth und wähle **Glutdocks**. Die Kasse steht auf 50. Unter **Einheiten** sinkt die Bauzeit der imperialen Fregatte von sechs auf zwei Ticks.
+3. Schließe den Kodex und bestelle auf Asterion eine Fregatte. Das Guthaben fällt auf 20. Der Auftrag bleibt bei 0/2, auch nach einem Neuladen. Nach **Fortsetzen** ist die zweite Fregatte bei 1× nach zwei Sekunden fertig.
+4. Zum Vergleich lade den Testspielstand erneut und wähle auf Helion **Zehnt**. Nach der Abbuchung bleiben 60 Requisition, das Tageseinkommen steigt auf 16. Bei **Fortsetzen** erreicht die Kasse zum nächsten Tageswechsel 76.
+
 ## Phase 2 · Paket B · v2.1.0
 
 Bei Feindkontakt pausiert die Kampagne. **Automatisch** nutzt weiterhin die Vorschau aus Paket A. **Selbst führen** öffnet bei beidseitigem Widerstand das Gefechtsfeld. Unverteidigte Ziele lassen sich direkt auswerten. Ein Sieg im Orbit ändert nur die Orbitkontrolle. Erst eine erfolgreiche Landung erobert den Planeten.

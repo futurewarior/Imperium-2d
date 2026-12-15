@@ -33,10 +33,14 @@ export interface Hit {
   readonly losses: number
 }
 
+export function hitPoints(side: Army, id: ClassId) {
+  return 2 * unitStats(side, id).power + 2
+}
+
 export function deploy(kind: Theatre, side: Army, force: Formation): Wing {
   const squads = classes[kind].map(id => {
     const count = quantity(force, id)
-    const perUnit = 2 * unitStats(side, id).power + 2
+    const perUnit = hitPoints(side, id)
     const hp = count * perUnit
     return { id, count, hp, maximum: hp, perUnit }
   })

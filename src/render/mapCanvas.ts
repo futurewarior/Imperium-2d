@@ -1,9 +1,11 @@
+import { industries, type Choice } from '../data/charters'
+import { currentCharter } from '../sim/charters'
 import { factions, planetIds, routeBetween, routes, target as objective, worlds, type PlanetId } from '../data/sector'
 import { shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { Camera } from './camera'
 import { mapSky } from './space'
-import { paintRoute, paintWorld, type Spot } from './chart'
+import { paintCharter, paintRoute, paintWorld, type Spot } from './chart'
 import { flightLayer } from './flightLayer'
 import { orbitBadge, paintDestination, paintLane, paintStation } from './navigation'
 
@@ -37,7 +39,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
   let frame = 0
   let highlighted = false
   let centered: PlanetId | undefined
-  let spots: Spot[] = []
+  let spots: (Spot & { charter: Choice | undefined })[] = []
   const listeners = new AbortController()
 
   // Mirror the same positions for keyboard and assistive technology. All
@@ -153,7 +155,8 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       const { x, y } = location(id)
       const point = camera.project(x, y)
       const r = radius * worlds[id].size * Math.pow(camera.zoom, 0.78)
-      return { id, ...point, radius: r, small: height < 260 && camera.zoom < 1.25, sideLabel: flat && camera.zoom < 1.25 }
+      const charter = id === objective ? undefined : currentCharter(model, id)?.choice
+      return { id, charter, ...point, radius: r, small: height < 260 && camera.zoom < 1.25, sideLabel: flat && camera.zoom < 1.25 }
     })
     for (const [i, point] of spots.entries()) {
       const { id, radius: r } = point
@@ -164,15 +167,18 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       const reachable = !!plan && !!routeBetween(plan.from, id)
       const focus = highlighted && id === objective
       const disabled = !!plan && !reachable
-      if (target.dataset.owner === model.owners[id] && target.dataset.reachable === String(reachable)
+      const charter = point.charter ?? ''
+      if (target.dataset.charter === charter && target.dataset.owner === model.owners[id] && target.dataset.reachable === String(reachable)
         && target.dataset.highlighted === String(focus) && target.ariaPressed === String(selected === id)
         && target.ariaDisabled === String(disabled)) continue
       target.ariaPressed = String(selected === id)
       target.dataset.reachable = String(reachable)
       target.dataset.owner = model.owners[id]
+      target.dataset.charter = charter
       target.dataset.highlighted = String(focus)
       target.ariaDisabled = String(disabled)
       target.ariaDescription = factions[model.owners[id]].name + (worlds[id].capital ? ' · Hauptwelt' : '')
+      if (charter && id !== objective) target.ariaDescription += ' · ' + (charter === 'tithe' ? 'Zehnt' : industries[id].name)
       target.setAttribute('aria-label', worlds[id].name + (reachable ? ' als Reiseziel auswählen' : ' auswählen'))
     }
     for (const { from, to } of routes) {
@@ -187,6 +193,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     }
     for (const s of spots) {
       paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny, highlighted && s.id === objective)
+      if (s.charter && !plan && !s.small) paintCharter(ctx, s, s.charter)
       if (plan && routeBetween(plan.from, s.id)) paintDestination(ctx, s, plan.to === s.id)
       const side = shipsAt(model, s.id) > 0 ? 'imperium' : 'chaos'
       const count = shipsAt(model, s.id, side)
@@ -227,7 +234,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
           || point.y < inset || point.y > canvas.clientHeight - inset) camera.focus(x, y)
       }
       if (state.selected !== previous.selected || state.plan?.from !== previous.plan?.from
-        || state.plan?.to !== previous.plan?.to || state.owners !== previous.owners
+        || state.plan?.to !== previous.plan?.to || state.owners !== previous.owners || state.charters !== previous.charters
         || planetIds.some(id => shipsAt(state, id) !== shipsAt(previous, id)
           || shipsAt(state, id, 'chaos') !== shipsAt(previous, id, 'chaos'))) invalidate()
     },
