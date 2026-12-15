@@ -18,6 +18,7 @@ import './ui/campaign.css'
 import './ui/cargo.css'
 import './ui/traffic.css'
 import './ui/tactics.css'
+import './ui/support.css'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
 const storage = autosave(initialState(build))
@@ -37,7 +38,7 @@ function apply(command: Command) {
   }
   const previous = state
   state = result.state
-  if (command.type === 'previewMove' || command.type === 'cancelMove') ui.notice('')
+  if (command.type === 'previewMove' || command.type === 'previewSupport' || command.type === 'cancelMove') ui.notice('')
   ui.refresh(state, previous, command.type === 'select')
   map.sync(state, sampledAt)
   if (command.type === 'closeBattle' && !state.battle && !outcome(state)) map.focusSelection()

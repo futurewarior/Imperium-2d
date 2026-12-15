@@ -109,7 +109,7 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       showForces(state, plan.to)
     }
     if (plan?.to && (plan !== previous?.plan || state.production[plan.from].units.troop !== previous.production[plan.from].units.troop
-      || state.cargo.imperium[plan.from] !== previous.cargo.imperium[plan.from])) {
+      || state.cargo.imperium !== previous.cargo.imperium)) {
       showCargo(state, issue)
     }
     if (plan?.to && (routeChanged || speed !== previous.speed)) {

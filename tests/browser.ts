@@ -17,7 +17,9 @@ export async function checkLayout(page: Page) {
       + '#ground-panel, .product-art, #attack, #defense, #flight-board, #journeys, .views, #target-control, '
       + '#report-garrison, #garrison-control, #log-list button, #battle .control-summary, #battle .battle-top, '
       + '#log-list, #log-filters button, #report-cargo-loss, .roster-heading, .flight-id, .journey-state, '
-      + '#route-advice, #landing-sites button, #landing-odds, #land, #battle-edge, #report-landing, .battle-footer'
+      + '#route-advice, #landing-sites button, #landing-odds, #land, #battle-edge, #report-landing, .battle-footer, '
+      + '#review-support, #support-body, #support-routes, #support-forces, #support-options button, '
+      + '#support-flights > div, #support-pause, #support-hint, #support-forecast, #report-support'
     )].filter(element => element.scrollWidth > element.clientWidth)
     return {
       overflow: overflow.map(node => node.id || node.className || node.tagName),

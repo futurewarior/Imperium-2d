@@ -8,6 +8,7 @@ import { outcome } from '../sim/campaign'
 import type { BattleCommand } from '../sim/combat'
 import type { MovementCommand } from '../sim/movement'
 import type { GameState, Speed } from '../sim/state'
+import type { SupportPreview } from '../sim/support'
 import { byId } from './dom'
 import { battlePanel } from './battle'
 import { campaignPanel } from './campaign'
@@ -16,6 +17,7 @@ import { orbitStatus } from './forces'
 import { icon, mountIcons } from './icons'
 import { productionPanel } from './production'
 import { panelViews } from './panelViews'
+import { supportPanel } from './support'
 
 interface Controls {
   select: (id: PlanetId) => void
@@ -23,7 +25,7 @@ interface Controls {
   pause: () => void
   debit: () => void
   order: (product: ProductId) => void
-  move: (command: MovementCommand) => void
+  move: (command: MovementCommand | SupportPreview) => void
   battle: (command: BattleCommand) => void
   speed: (speed: Speed) => void
   reset: () => void
@@ -38,6 +40,7 @@ export function hud(initial: GameState, controls: Controls) {
   const views = panelViews()
   const fleet = fleetPanel(controls.move, controls.locate, production.notice)
   const battle = battlePanel(controls.battle)
+  const support = supportPanel(controls.move, controls.pause)
   const campaign = campaignPanel(controls.restart, controls.locate)
   const focus = byId('focus-target')
   const heading = byId('sector-heading')
@@ -195,6 +198,7 @@ export function hud(initial: GameState, controls: Controls) {
     if (state.battle || (previous?.plan && !state.plan && state.flights.length > previous.flights.length)) expand(false)
     fleet.refresh(state, previous)
     if (state.battle && !previous?.battle) production.notice('')
+    support.refresh(state, previous)
     battle.refresh(state, previous)
     campaign.refresh(state, previous)
   }

@@ -14,6 +14,12 @@ Die Vorschau beim Verlegen vergleicht deine Kräfte links mit den bekannten Gegn
 
 Die Zahl am Reiter „Flotten“ zählt laufende Flüge und Planeten mit möglicher Landung. Unter „Landungen prüfen“ siehst du die Trupps an Bord und die Lage am Boden. Ein Tipp auf den Eintrag zeigt den Planeten auf der Karte. Erst „Landung starten“ öffnet das Gefecht, „Gefecht auswerten“ entscheidet es.
 
+**Verstärkung vor der Landung.** Wenn Trupps fehlen, nennt der Bericht die nächste eigene Flotte mit Trupps im Anflug oder die kürzeste verfügbare direkte Route. „+1 · 7 s“ im Flottenreiter bedeutet, dass der nächste Transport bei aktuellem Tempo noch sieben Sekunden Flugzeit hat und einen Trupp bringt. In der Pause bleibt die Restzeit stehen.
+
+Tippe nach „Zur Karte“ neben dem Landungsbefehl auf „Verstärkung“. Die Ansicht zeigt die aktuelle Stärke, alle anfliegenden Flotten beider Seiten und eigene Trupps auf direkt verbundenen Welten mit verfügbaren Schiffen. „Route prüfen“ öffnet die übliche Verlegung. Bereits eingeschiffte Trupps reisen mit. Bei verfügbaren Bodentrupps schlägt das Spiel eine passende Beladung vor, die du ändern kannst. Erst „Flotte senden“ erteilt den Auftrag. Eine Ankunft löst keine automatische Landung auf einer fremden Welt aus.
+
+Zum Ausprobieren schicke je einen Trupp von Asterion nach Helion und von Karth nach Lyra. Lass nach beiden Ankünften nur die Flotte von Helion nach Varkos weiterfliegen. Nach dem Orbitgefecht kannst du die Verstärkung aus Lyra prüfen. Mit dem zweiten Trupp steigt das Kräfteverhältnis am Boden nach sieben Sekunden bei 1× von 1:1 auf 2:1.
+
 Im Gefechtsbericht markieren Krone und „Sieg“ die siegreiche Seite. Die Balken zeigen, welcher Anteil der Schiffe oder Bodentrupps übrig ist. Gehen im Orbit mit den Schiffen auch Trupps verloren, erscheint ihr Verlust in einer eigenen Zeile mit Fraktionssymbol. Darunter stehen die aktuellen Truppenzahlen im Orbit und am Boden. Eine fertige Garnison wechselt erst nach einer erfolgreichen Landung den Besitzer. Der Bericht lässt sich auch aus Spielständen im Format v3 öffnen.
 
 Bei mehreren gleichzeitigen Kontakten zeigt „Weiter“ das nächste Gefecht. „Zur Karte“ zentriert nach dem letzten Bericht den betroffenen Planeten. Die Partie bleibt pausiert, bis du sie bewusst fortsetzt.

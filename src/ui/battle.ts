@@ -5,11 +5,12 @@ import { stationed } from '../render/groundForces'
 import { landingBlocker, type Battle, type BattleCommand } from '../sim/combat'
 import { cargoAt, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
+import { landingBalance } from '../sim/support'
 import { byId } from './dom'
 import { factionTag, orbitTag, ships, troops } from './forces'
 import { icon } from './icons'
 import { reportDetails, transportLoss, type ReportDetails } from './report'
-import { favoredSide, landingAdvice, landingBalance } from './tactics'
+import { favoredSide, landingAdvice, reportSupport } from './tactics'
 
 type Issue = (command: BattleCommand) => void
 
@@ -137,8 +138,12 @@ function showControl(state: GameState) {
   if (reason) odds.replaceChildren()
   const risk = !reason && showLandingAdvice(odds, state, id)
   landing.classList.toggle('risk', risk)
-  byId('landing-status').replaceChildren(icon(canInvade ? 'imperium' : 'chaos'),
-    canInvade ? 'Orbit gesichert' : 'Chaos im Orbit')
+  const review = byId<HTMLButtonElement>('review-support')
+  review.disabled = !canInvade
+  review.setAttribute('aria-label', canInvade ? 'Verstärkung für ' + worlds[id].name + ' prüfen' : 'Chaos im Orbit')
+  const status = byId('landing-status')
+  if (canInvade) status.replaceChildren(icon('imperium'), 'Verstärkung', icon('right'))
+  else status.replaceChildren(icon('chaos'), 'Chaos im Orbit')
   byId('landing-reason').textContent = canInvade
     ? reason ?? troops(cargoAt(state, id)) + ' an Bord'
     : ships(enemy) + ' · ' + troops(cargoAt(state, id, 'chaos')) + ' an Bord'
@@ -182,6 +187,11 @@ export function battlePanel(issue: Issue) {
     landing.hidden = !report || battle.kind !== 'orbit' || report.winner !== 'imperium'
       || state.owners[battle.planet] === 'imperium' || !!next
     if (!landing.hidden) showLandingAdvice(landing, state, battle.planet, true)
+    else landing.replaceChildren()
+    const hint = reportSupport(state)
+    const support = byId('report-support')
+    support.hidden = !hint
+    support.replaceChildren(...(hint ? [icon('imperium'), hint] : []))
     if (report) {
       const finished = outcome(state)
       const label = next ? 'Weiter' : finished ? 'Schließen' : 'Zur Karte'

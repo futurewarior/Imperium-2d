@@ -1,19 +1,22 @@
 import { worlds } from '../data/sector'
-import { availableTroops, plannedTroops, type MovementCommand } from '../sim/movement'
+import { availableTroops, cargoAt, plannedTroops, type MovementCommand } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { troops } from './forces'
 
 export function showCargo(state: GameState, issue: (command: MovementCommand) => void) {
   if (!state.plan) return
-  const { from, troopsToLoad } = state.plan
+  const { from, to, troopsToLoad } = state.plan
   const origin = worlds[from].name
   const available = availableTroops(state, from)
   const aboard = plannedTroops(state)
   byId('cargo-picker').hidden = !available
   byId('cargo-empty').hidden = !!available
   if (!available) {
-    byId('cargo-reason').textContent = 'Keine eigenen Bodentrupps auf ' + origin
+    const present = to && cargoAt(state, to)
+    byId('cargo-reason').textContent = to && present
+      ? present + (present === 1 ? ' Trupp' : ' Trupps') + ' bereits im Orbit von ' + worlds[to].name
+      : 'Keine eigenen Bodentrupps auf ' + origin
     byId('cargo-info').textContent = aboard ? troops(aboard) + ' an Bord' : 'Keine Bodentruppen an Bord'
     return
   }

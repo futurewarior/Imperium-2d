@@ -5,8 +5,9 @@ import { dailyIncome, dispatch, type Command } from '../src/sim/commands'
 import { cargoAt, knownEnemies, plannedTroops, shipsAt, type Flight, type Side } from '../src/sim/movement'
 import { controlBlocker, orderBlocker } from '../src/sim/production'
 import { initialState, type GameState } from '../src/sim/state'
+import { landingBalance } from '../src/sim/support'
 import { reportDetails, transportLoss } from '../src/ui/report'
-import { favoredSide, landingBalance, landingSites, routeAdvice } from '../src/ui/tactics'
+import { favoredSide, landingSites, routeAdvice } from '../src/ui/tactics'
 
 const start = () => initialState({ version: '0.5.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const

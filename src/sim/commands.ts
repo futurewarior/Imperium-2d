@@ -7,6 +7,7 @@ import type { AiAction } from './ai'
 import { handleBattle, type BattleCommand } from './combat'
 import { handleMovement, type MovementCommand } from './movement'
 import { orderBlocker } from './production'
+import { supportRoutes, type SupportPreview } from './support'
 import type { GameState, Speed } from './state'
 
 export { dailyIncome } from './advance'
@@ -14,6 +15,7 @@ export { dailyIncome } from './advance'
 export type Command =
   | BattleCommand
   | MovementCommand
+  | SupportPreview
   | { type: 'advance', elapsedMs: number }
   | { type: 'select', id: PlanetId }
   | { type: 'pause', paused: boolean }
@@ -63,6 +65,23 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
     case 'resolveBattle':
     case 'closeBattle':
       return handleBattle(state, command, side)
+    case 'previewSupport': {
+      if (state.selected !== command.to || state.plan) return reject(state, 'Die Auswahl hat sich geändert.')
+      const option = supportRoutes(state, command.to).find(route => route.from === command.from)
+      if (!option) return reject(state, 'Keine direkte Verstärkung von dort verfügbar.')
+      // Reuse the normal command checks. Publish only the complete preview, never a partial selection.
+      const steps: Command[] = [
+        { type: 'select', id: option.from }, { type: 'beginMove' },
+        { type: 'previewMove', to: command.to }, { type: 'setCargo', count: option.load },
+      ]
+      let next = state
+      for (const step of steps) {
+        const result = dispatch(next, step)
+        if (!result.ok) return reject(state, result.reason)
+        next = result.state
+      }
+      return { ok: true, state: next }
+    }
     case 'beginMove':
     case 'previewMove':
     case 'setCargo':

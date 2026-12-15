@@ -1,0 +1,161 @@
+/* The review is a separate target beside the irreversible landing order. */
+#review-support {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-height: 48px;
+  padding-inline: 5px;
+  line-height: 1.2;
+  text-align: left;
+  border: 1px solid var(--trim);
+  background: #101b25b3;
+}
+#review-support:disabled { opacity: 1; background: none; border-color: transparent; padding: 0 }
+#review-support:enabled #landing-status svg:last-child { width: 14px; height: 14px; margin-left: auto }
+#review-support:enabled #landing-status { width: 100%; gap: 4px }
+#review-support:enabled #landing-reason { margin-top: 0 }
+#report-support:not([hidden]), #support-balance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+#report-support { color: var(--gold); margin: 0 var(--pad) 8px }
+#report-support svg, #support-balance svg { width: 16px; height: 16px }
+#report-landing:has(+ #report-support:not([hidden])) { margin-bottom: 4px }
+
+#support {
+  --pad: clamp(12px, 4vw, 20px);
+  --warp: #80e4e6;
+  /* The pause and close buttons stay put when the last flight arrives. */
+  --offset: clamp(3dvh, 50dvh - 186px, 26dvh);
+  margin-block-start: var(--offset);
+  width: min(94vw, 444px);
+  max-height: calc(97dvh - var(--offset));
+  border-color: #92805b;
+}
+#support[open] { display: flex; flex-direction: column; overflow: hidden }
+#support .panel-top { background: #162331; min-height: 48px; flex: none; color: var(--gold) }
+#support-pause {
+  margin-left: auto;
+  width: 124px;
+  padding-inline: 5px;
+  white-space: nowrap;
+  font-size: 13px;
+  border-inline: 1px solid var(--line);
+  gap: 5px;
+}
+#support-close { color: var(--paper) }
+#support-body { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin }
+#support-overview {
+  text-align: center;
+  padding: 12px var(--pad);
+  background: radial-gradient(ellipse at center, #25374a, transparent 80%), #0b1521;
+  border-bottom: 1px solid var(--line);
+}
+#support-world { font-size: 25px }
+#support-forces {
+  display: grid;
+  grid-template-columns: 1fr 35% 1fr;
+  align-items: center;
+  margin: 7px 0;
+}
+#support-art { width: 100% }
+#support-forces > div { display: grid; justify-items: center; color: #b7c8d6; font-size: 12px }
+#support-forces strong { font: 28px/1.1 var(--serif); color: var(--paper) }
+#support-forces .faction-tag { font-size: 14px; gap: 4px }
+#support-balance { color: #89e6de; font-weight: 600 }
+#support-balance.risk { color: #ffb192 }
+#support-routes { padding: 0 var(--pad) 15px }
+#support-routes h3 { margin: 12px 0 6px; font: 19px/1.3 var(--serif) }
+#support-flights > div, #support-options button {
+  display: grid;
+  align-items: center;
+  gap: 2px 6px;
+  padding: 7px 9px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+#support-flights > div { grid-template-columns: 1fr auto; border-left: 2px solid var(--ink); background: #172432 }
+#support-flights > div + div { margin-top: 4px }
+#support-flights span { grid-column: 1 / -1; color: #ccd9e5; font-size: 13px }
+#support-routes strong, #support-options button > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 15px;
+}
+#support-routes svg { width: 17px; height: 17px }
+#support-routes b { color: var(--warp); font-size: 13px; white-space: nowrap }
+#support-options { display: grid; gap: 7px }
+#support-options button {
+  --ink: var(--gold);
+  grid-template-columns: 48px minmax(0, 1fr) auto auto;
+  min-height: 64px;
+  background: linear-gradient(110deg, #1a303d, #0d1b27);
+  border: 1px solid #47717e;
+}
+#support-options canvas { width: 100%; grid-row: 1 / 3 }
+#support-options small { grid-column: 2 / 4; color: #d3dee9; font-size: 13px }
+#support-options button > span {
+  grid-area: 1 / 4 / 3 / 5;
+  max-width: 67px;
+  text-align: center;
+  line-height: 1.15;
+  padding-left: 8px;
+  height: 100%;
+  border-left: 1px solid var(--line);
+  color: var(--warp);
+  font-size: 13px;
+  gap: 1px;
+}
+#support-hint, #support-forecast { margin-top: 9px; font-size: 13px; color: #b7c8d6; line-height: 1.4 }
+#support-forecast:empty { display: none }
+#support-return:not([hidden]) { margin-top: 14px; width: 100% }
+#support-return[hidden] { display: none }
+#landing-sites .inbound { font-weight: 500; color: #90e9ed; white-space: nowrap }
+@media (min-width: 901px) {
+  #landing { padding-inline: clamp(10px, 1vw, 18px) }
+}
+@media (min-width: 500px) and (min-height: 531px) and (max-height: 700px) {
+  #battle[data-phase="report"] .battle-footer { padding-block: 7px }
+  #battle[data-phase="report"] #remain-paused { padding-top: 6px }
+  #battle[data-phase="report"] #battle-title { margin-bottom: 8px }
+}
+@media (hover: hover) {
+  #review-support:enabled:hover, #support-options button:hover, #support-pause:hover, #support-close:hover {
+    background-color: #243648;
+    border-color: var(--gold);
+  }
+}
+@media (max-width: 380px) {
+  #review-support { padding-inline: 3px }
+  #review-support:enabled #landing-status { gap: 2px; font-size: 12px }
+  #support-pause { width: 111px; font-size: 12px }
+  #support-label { letter-spacing: 1px; font-size: 10px }
+  #support-forces .faction-tag { gap: 2px; font-size: 13px }
+  #support-options canvas { display: none }
+  #support-options button { grid-template-columns: 0 minmax(0, 1fr) auto auto; padding-left: 1px }
+  #support-options strong { grid-column: 2 }
+}
+@media (max-height: 530px) and (min-width: 500px) {
+  #support { width: min(96vw, 670px); --offset: clamp(2dvh, 50dvh - 130px, 18dvh); --pad: 12px }
+  #support-body { display: grid; grid-template-columns: 43% 57% }
+  #support-routes:has(#support-available[hidden] + #support-return:not([hidden])) { align-self: center }
+  #support-overview { border-right: 1px solid var(--line); border-bottom: 0; padding-inline: 6px }
+  #support-forces { grid-template-columns: 1fr 30% 1fr; margin-block: 14px }
+  #support-forces .faction-tag { font-size: 12px; gap: 2px }
+  #support-options button { grid-template-columns: 32px minmax(0, 1fr) auto auto; padding: 5px; gap: 3px }
+  #support-options small { font-size: 12px }
+  #support-options button > span { padding-left: 3px }
+  #battle[data-phase="report"]:has(#report-support:not([hidden])) .battle-insight { padding-block: 2px }
+  #battle[data-phase="report"]:has(#report-support:not([hidden])) #forces section { padding-block: 1px }
+  #report-landing:has(+ #report-support:not([hidden])), #report-support { margin: 0 }
+  #battle[data-phase="report"]:has(#report-support:not([hidden])) #remain-paused { padding-top: 0 }
+}

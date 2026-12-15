@@ -1,13 +1,28 @@
-import { planetIds, type PlanetId } from '../data/sector'
+import { planetIds, worlds, type PlanetId } from '../data/sector'
 import { landingBlocker, requiredAttack, type Battle } from '../sim/combat'
-import { cargoAt, knownEnemies, plannedTroops, shipsAt } from '../sim/movement'
+import { knownEnemies, plannedTroops, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
+import { holdsOrbit, landingBalance, supportRoutes } from '../sim/support'
+import { flightsByArrival, flightStatus, travelTime } from './travel'
 
-export function landingBalance(state: GameState, planet: PlanetId, reinforcements = 0) {
-  const aboard = cargoAt(state, planet) + reinforcements
-  const defenders = state.production[planet].units.troop
-  const missing = Math.max(0, requiredAttack('ground', defenders) - aboard)
-  return { aboard, defenders, missing }
+export function incomingTroops(state: GameState, to: PlanetId) {
+  const inbound = state.flights.filter(f => f.to === to && f.faction === 'imperium' && f.troops > 0)
+  return flightsByArrival(inbound)[0]
+}
+
+export function reportSupport(state: GameState) {
+  const { battle } = state
+  if (!battle?.report || state.pendingBattles.length) return null
+  const to = battle.planet
+  if (!holdsOrbit(state, to) || !landingBalance(state, to).missing) return null
+  const flight = incomingTroops(state, to)
+  if (flight) {
+    const cargo = flight.troops === 1 ? '1 Trupp' : flight.troops + ' Trupps'
+    return cargo + ' im Anflug aus ' + worlds[flight.from].name + ' · ' + flightStatus(state, flight).seconds + ' s'
+  }
+  const option = supportRoutes(state, to)[0]
+  if (!option) return null
+  return 'Verstärkung ab ' + worlds[option.from].name + ' möglich · ' + travelTime(option.from, to, state.speed).time
 }
 
 export function landingAdvice({ aboard, defenders, missing }: ReturnType<typeof landingBalance>) {
