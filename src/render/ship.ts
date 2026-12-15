@@ -65,12 +65,14 @@ export function drawOrbitShip(
 ): void {
   ctx.save()
   ctx.translate(x, y)
-  if (faceLeft) ctx.scale(-1, 1)
+  const ship = fleet?.heavy ? sprites[side].battleship : fleet?.medium ? sprites[side].cruiser : sprites[side].orbit
+  // Abgrund is the only portrait with its bow already pointing left.
+  const bowLeft = ship === sprites.chaos.battleship
+  if (faceLeft !== bowLeft) ctx.scale(-1, 1)
   ctx.imageSmoothingQuality = 'high'
   ctx.shadowColor = '#020611'
   ctx.shadowBlur = width * .032
   ctx.shadowOffsetY = width * .02
-  const ship = fleet?.heavy ? sprites[side].battleship : fleet?.medium ? sprites[side].cruiser : sprites[side].orbit
   const height = width * ship.naturalHeight / ship.naturalWidth
   ctx.drawImage(ship, -width / 2, -height / 2, width, height)
   ctx.restore()

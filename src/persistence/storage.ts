@@ -6,8 +6,10 @@ export interface StoragePort {
   write(serialized: string): void
 }
 
-// Keep the key stable across builds. Even obtaining window.localStorage may throw.
-export const saveKey = 'imperium-2d:autosave'
+// Pages shares localStorage across paths. Isolate this older build from the live campaign.
+const versionedPage = typeof location !== 'undefined' && location.protocol !== 'file:'
+  && location.pathname.split('/').includes('v2.0.1')
+export const saveKey = versionedPage ? 'imperium-2d:autosave:v2.0.1' : 'imperium-2d:autosave'
 const local: StoragePort = {
   read: () => window.localStorage.getItem(saveKey),
   write: value => window.localStorage.setItem(saveKey, value),

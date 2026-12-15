@@ -1,8 +1,8 @@
 # Spielgrafiken
 
-Alle Modelle sind eigene Entwürfe für Imperium 2D. Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht ohne externe Modelle oder Texturen. Die [Exportanleitung](../../../media/blender/) beschreibt die 16 Grundmotive.
+Die [Blender-Skripte](../../../scripts/blender/) erzeugen Geometrie, Materialien und Licht lokal. Die zwölf Klassenporträts verwenden zusätzlich die Bemalung der freigegebenen Vorlagen in `assets/references/`. Die [Exportanleitung](../../../media/blender/) beschreibt die 16 Grundmotive und den getrennten Export der Klassenporträts.
 
-Für die zwölf Klassenporträts im Projektstamm `scripts/blender/classes.sh` mit Blender 4.3 und ImageMagick 7 ausführen. `class_models.py` modelliert die Einheiten beider Seiten. `classes.py` rendert sie mit transparentem Hintergrund in doppelter Auflösung. Der Export erzeugt die WebPs für Fregatten, Kreuzer und Schlachtschiffe (320 × 192) sowie Infanterie, Elite und Läufer (224 × 224). `classes.ts` bindet alle zwölf Motive direkt ein.
+Ab v2.0.1 erzeugt [export_approved.py](../../../scripts/blender/export_approved.py) in Blender 5.2.1 aus den PNGs in `assets/preview/` verlustfreie WebPs mit Alpha. [classes.ts](classes.ts) bindet alle zwölf Motive direkt ein.
 
 | Bild | Pixel | Bytes | Einsatz |
 | --- | --- | ---: | --- |
@@ -22,6 +22,18 @@ Für die zwölf Klassenporträts im Projektstamm `scripts/blender/classes.sh` mi
 | [chaos-troop.webp](chaos-troop.webp) | 256 × 224 | 11 516 | Chaos-Bodentrupp |
 | [imperium-garrison.webp](imperium-garrison.webp) | 288 × 224 | 11 912 | Imperiale Garnison |
 | [chaos-garrison.webp](chaos-garrison.webp) | 288 × 224 | 12 544 | Chaos-Garnison |
+| [imperium-frigate.webp](imperium-frigate.webp) | 320 × 192 | 29 706 | Lichtfalke |
+| [chaos-frigate.webp](chaos-frigate.webp) | 320 × 192 | 30 508 | Dorn |
+| [imperium-cruiser.webp](imperium-cruiser.webp) | 320 × 192 | 45 906 | Aurelia |
+| [chaos-cruiser.webp](chaos-cruiser.webp) | 320 × 192 | 59 412 | Nachtwind |
+| [imperium-battleship.webp](imperium-battleship.webp) | 320 × 192 | 50 194 | Bastion |
+| [chaos-battleship.webp](chaos-battleship.webp) | 320 × 192 | 45 502 | Abgrund |
+| [imperium-infantry.webp](imperium-infantry.webp) | 224 × 224 | 25 184 | Legionäre |
+| [chaos-infantry.webp](chaos-infantry.webp) | 224 × 224 | 25 484 | Aschenbund |
+| [imperium-elite.webp](imperium-elite.webp) | 224 × 224 | 27 194 | Goldene Wacht |
+| [chaos-elite.webp](chaos-elite.webp) | 224 × 224 | 36 030 | Blutgarde |
+| [imperium-walker.webp](imperium-walker.webp) | 224 × 224 | 46 058 | Koloss |
+| [chaos-walker.webp](chaos-walker.webp) | 224 × 224 | 48 952 | Malmer |
 
 [planets.ts](planets.ts), [fleets.ts](fleets.ts) und [ground.ts](ground.ts) importieren jede Grafik mit `?inline`. [sprites.ts](../../render/sprites.ts) dekodiert sie einmal vor dem ersten Bild. Alle Ansichten greifen auf dieselben Bilder zu.
 

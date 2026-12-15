@@ -19,7 +19,18 @@ Die [Modell- und Render-Skripte](../../scripts/blender/) erzeugen die acht Welte
 
 Für die Vorschau eines einzelnen Modells im Projektstamm etwa `blender -b --factory-startup --python-exit-code 1 -P scripts/blender/render.py -- chaos --asset garrison --draft` ausführen. Der Entwurf ersetzt nur das zugehörige lokale PNG. Für eine neue Spielgrafik anschließend den vollständigen Export ausführen.
 
-## Klassenporträts ab v2.0
+## Klassenporträts ab v2.0.1
+
+Die zwölf freigegebenen PNGs liegen in `assets/preview/`. Der normale Build verwendet die fertigen WebPs in `src/assets/sprites/` und benötigt keine Renderwerkzeuge. Für neue Renderings werden zusätzlich die lokal aufbewahrten Originalvorlagen in `assets/references/` benötigt.
+
+1. Für einen neuen Entwurf mit Blender 5.2.1 aus dem Projektstamm `blender -b --factory-startup --offline-mode --python-exit-code 1 -P scripts/blender/preview.py -- lichtfalke --draft` ausführen. Für die beiden Fregatten und die Infanterie gilt `preview.py`, für Kreuzer, Schlachtschiffe, Elite und Läufer `preview_roster.py`. Als Namen den Dateinamen der Vorschau ohne Endung angeben. Ohne Namen rendert das jeweilige Skript seine gesamte Gruppe.
+2. Der Entwurf landet unter `media/blender/renders/preview/`. Ohne `--draft` werden die zugehörigen Szenen, 512-Pixel-Renderings und PNG-Vorschauen überschrieben. Vorher sichern. Die Bemalung aus `assets/references/` ist auf die jeweilige Kameraperspektive abgestimmt.
+3. Nach Sichtprüfung und Freigabe `blender -b --factory-startup --offline-mode --python-exit-code 1 -P scripts/blender/export_approved.py` ausführen. Das Skript vergleicht alle zwölf WebPs mit den freigegebenen PNGs und ersetzt die Klassenporträts erst nach erfolgreicher Prüfung.
+4. `npm run verify` und nach erfolgreichem Abschluss `npm run package:artifacts` ausführen. Die Offline-Datei liegt unter `dist-offline/imperium-2d.html`.
+
+## Archiv · Klassenporträts v2.0.0
+
+Das frühere Verfahren überschreibt die freigegebenen Porträts mit den ursprünglichen Modellen.
 
 Im Projektstamm mit Blender 4.3 und ImageMagick 7 `sh scripts/blender/classes.sh` ausführen. [class_models.py](../../scripts/blender/class_models.py) definiert die zwölf Modelle. [classes.py](../../scripts/blender/classes.py) baut Szenen, Beleuchtung und Kamera auf. Das [Exportskript](../../scripts/blender/classes.sh) schreibt die transparenten WebP-Dateien direkt nach `src/assets/sprites/`. Ein Spiel-Build verwendet die eingecheckten WebP-Dateien.
 

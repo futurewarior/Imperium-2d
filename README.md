@@ -1,8 +1,14 @@
 # Imperium 2D
 
-[Im Browser spielen](https://futurewarior.github.io/Imperium-2d/) · [Offline-Ausgabe in GitHub Actions](https://github.com/futurewarior/Imperium-2d/actions/workflows/build-and-deploy.yml)
+[v2.0.1 im Browser spielen](https://futurewarior.github.io/Imperium-2d/v2.0.1/) · [Aktuelle Hauptversion](https://futurewarior.github.io/Imperium-2d/) · [Offline-Ausgabe in GitHub Actions](https://github.com/futurewarior/Imperium-2d/actions/workflows/build-and-deploy.yml)
+
+Der Handytest unter `/v2.0.1/` hat einen eigenen automatischen Spielstand. Die Kampagne der Hauptversion bleibt beim Testen erhalten.
 
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 28 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium und Chaos. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
+
+## Grafik-Update · v2.0.1
+
+„Einheiten & Konter“ und die Bauliste zeigen die zwölf neuen Klassenporträts für Imperium und Chaos. Auf 320 bis 430 Pixel breiten Bildschirmen können lange Klassennamen und Konterhinweise in der Einheitenliste umbrechen. Speicherformat v4 und Pausenverhalten bleiben unverändert.
 
 ## Phase 2 · Paket A · v2.0.0
 

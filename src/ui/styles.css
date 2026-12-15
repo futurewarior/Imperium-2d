@@ -238,6 +238,19 @@ main { flex: 1; min-height: 0; display: flex; position: relative }
 }
 #fold { display: none }
 #details { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #675e49 transparent }
+
+@media (max-width: 430px) {
+  /* Keep the unit list inside the sheet even with enlarged system fonts. */
+  #units { grid-template-columns: minmax(0, 1fr) }
+  #units .product > span {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #units .stock { display: inline-block; max-width: 100% }
+  #units .unit-role { text-wrap: balance }
+  #units .price { white-space: normal }
+}
 .panel-top {
   min-height: 56px;
   padding: 0 max(6px, var(--pad) - 12px) 0 var(--pad);
