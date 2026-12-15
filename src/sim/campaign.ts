@@ -1,5 +1,6 @@
 import { productIds } from '../data/production'
-import { home, target, type PlanetId } from '../data/sector'
+import { capitalOf, objectiveOf, playerOf } from '../data/addons/registry'
+import { type PlanetId } from '../data/sector'
 import type { Side } from './orbit'
 import type { GameState } from './state'
 
@@ -7,8 +8,8 @@ export type Outcome = 'victory' | 'defeat'
 
 // Ownership changes only when a landing resolves. Never trust a second, saved win flag.
 export function outcome(state: GameState): Outcome | null {
-  if (state.owners[home] !== 'imperium') return 'defeat'
-  return state.owners[target] === 'imperium' ? 'victory' : null
+  if (state.owners[capitalOf(state)] !== playerOf(state)) return 'defeat'
+  return state.owners[objectiveOf(state)] === playerOf(state) ? 'victory' : null
 }
 
 export const logLimit = 64

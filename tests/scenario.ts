@@ -49,3 +49,17 @@ export function helionEconomy() {
     { type: 'select', id: 'helion' }, { type: 'land', planet: 'helion' },
     { type: 'resolveBattle', id: 1 }, { type: 'closeBattle', id: 1 }, play, wait(33000), stop)
 }
+
+// Both Chaos formations reached Helion via a regular landing. The capital is one jump away.
+export function chaosAtHelion() {
+  const start = initialState({ version: '2.3.0', commit: 'fixture' }, 'chaos')
+  const ready = act(start,
+    { type: 'charter', planet: 'varkos', choice: 'industry', id: 1 },
+    { type: 'order', planet: 'varkos', product: 'shipyard', id: 2 },
+    { type: 'order', planet: 'varkos', product: 'elite', id: 3 }, play, wait(40000), stop,
+    { type: 'order', planet: 'varkos', product: 'cruiser', id: 4 }, play, wait(10000), stop)
+  return act(ready, { type: 'beginMove' }, { type: 'previewMove', to: 'helion' },
+    { type: 'setCargo', count: 2 }, { type: 'sendFleet' }, play, wait(12000), stop,
+    { type: 'select', id: 'helion' }, { type: 'land', planet: 'helion' },
+    { type: 'resolveBattle', id: 1 }, { type: 'closeBattle', id: 1 })
+}

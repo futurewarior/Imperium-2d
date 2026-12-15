@@ -1,3 +1,4 @@
+import { packs, playerOf, rivalOf } from '../data/addons/registry'
 import { land, type LandId } from '../data/classes'
 import { planetIds, routeBetween, type PlanetId } from '../data/sector'
 import { TICK_MS } from './clock'
@@ -41,18 +42,18 @@ export type MovementCommand =
   | { type: 'sendFleet' }
 
 export function knownEnemies(state: GameState, planet: PlanetId): { ship: number, troop: number } {
-  const troop = state.owners[planet] === 'chaos' ? state.production[planet].units.troop : 0
-  return { ship: shipsAt(state, planet, 'chaos'), troop }
+  const troop = state.owners[planet] === rivalOf(state) ? state.production[planet].units.troop : 0
+  return { ship: shipsAt(state, planet, rivalOf(state)), troop }
 }
 
 export function moveBlocker(state: GameState, planet: PlanetId): string | null {
   if (outcome(state)) return 'Die Kampagne ist beendet.'
   if (!planetIds.includes(planet)) return 'Unbekannter Planet.'
-  if (shipsAt(state, planet) < 1) return 'Keine imperialen Schiffe im Orbit.'
+  if (shipsAt(state, planet) < 1) return packs[playerOf(state)].noFleet
   return null
 }
 
-export function availableTroops(state: GameState, planet: PlanetId, side: Side = 'imperium'): number {
+export function availableTroops(state: GameState, planet: PlanetId, side: Side = playerOf(state)): number {
   return state.owners[planet] === side ? state.production[planet].units.troop : 0
 }
 
@@ -69,11 +70,11 @@ export function planLoad(plan: MovePlan) {
   return group(plan.troopsToLoad, plan.manifest?.troops)
 }
 
-export function localAt(state: GameState, from: PlanetId, side: Side = 'imperium') {
+export function localAt(state: GameState, from: PlanetId, side: Side = playerOf(state)) {
   return state.owners[from] === side ? groundAt(state, from) : group(0)
 }
 
-export function embarked(state: GameState, plan: MovePlan, side: Side = 'imperium') {
+export function embarked(state: GameState, plan: MovePlan, side: Side = playerOf(state)) {
   return join(aboardAt(state, plan.from, side), planLoad(plan))
 }
 
@@ -88,7 +89,7 @@ export function plannedTroops(state: GameState): number {
 export function handleMovement(state: GameState, command: MovementCommand, aiPlan?: MovePlan): Result {
   const blocked = (reason: string): Result => ({ ok: false, state, reason })
   const plan = aiPlan ?? state.plan
-  const side = aiPlan ? 'chaos' : 'imperium'
+  const side = aiPlan ? rivalOf(state) : playerOf(state)
   const { selected } = state
   if (command.type === 'beginMove') {
     if (plan) return blocked('Verlegung bereits in Planung.')

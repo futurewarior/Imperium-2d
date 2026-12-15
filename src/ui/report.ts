@@ -1,13 +1,13 @@
 import type { Faction } from '../data/sector'
 import type { Battle } from '../sim/combat'
-import { cargoAt, opponent } from '../sim/orbit'
+import { cargoAt } from '../sim/orbit'
 import type { GameState } from '../sim/state'
 
 // Ship losses and the troops lost with those ships are separate in a v3 report.
 export function transportLoss(battle: Battle) {
   const { kind, report, attacker } = battle
-  if (kind !== 'orbit' || !report?.cargoLost) return null
-  return { side: report.winner === attacker ? opponent(attacker) : attacker, troops: report.cargoLost }
+  if (kind !== 'orbit' || !report?.cargoLost || battle.defender === 'neutral') return null
+  return { side: report.winner === attacker ? battle.defender : attacker, troops: report.cargoLost }
 }
 
 // A saved report already contains the result. Never replay combat to display it.
@@ -18,7 +18,7 @@ export function reportDetails(state: GameState) {
   const site = state.production[planet]
   const owner = state.owners[planet]
   // Landing battles leave the attacking fleet in orbit even on defeat.
-  const orbit = kind === 'ground' || report.winner === attacker ? attacker : opponent(attacker)
+  const orbit = kind === 'ground' || report.winner === 'neutral' ? attacker : report.winner
   function balance(side: Faction, losses: number) {
     const won = report.winner === side
     return { won, losses, survivors: won ? report.survivors : 0 }

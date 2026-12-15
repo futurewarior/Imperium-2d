@@ -1,6 +1,7 @@
+import { defaultPlayer, opposing, playerOf, rivalOf } from '../data/addons/registry'
 import { planetIds, type Faction, type PlanetId } from '../data/sector'
 import type { Result } from './commands'
-import { aboardAt, cargoAt, fleetAt, groundAt, opponent, setGround, setOrbit, shipsAt, station, unload, type Side } from './orbit'
+import { aboardAt, cargoAt, fleetAt, groundAt, setGround, setOrbit, shipsAt, station, unload, type Side } from './orbit'
 import { compare, group, ranks, specialists, type Formation, type Lineup } from './formations'
 import type { GameState } from './state'
 import { outcome, record } from './campaign'
@@ -34,14 +35,14 @@ export type BattleCommand =
   | { type: 'resolveBattle', id: number }
   | { type: 'closeBattle', id: number }
 
-export function landingBlocker(state: GameState, planet: PlanetId, side: Side = 'imperium'): string | null {
+export function landingBlocker(state: GameState, planet: PlanetId, side: Side = playerOf(state)): string | null {
   if (outcome(state)) return 'Die Kampagne ist beendet.'
   if (!planetIds.includes(planet)) return 'Unbekannter Planet.'
   if (state.battle) return 'Zuerst das laufende Gefecht abschließen.'
-  if (state.plan && side === 'imperium') return 'Zuerst die Verlegung abschließen.'
+  if (state.plan && side === playerOf(state)) return 'Zuerst die Verlegung abschließen.'
   if (state.owners[planet] === side) return 'Planet bereits unter eigener Kontrolle.'
   if (!shipsAt(state, planet, side)) return 'Keine eigenen Schiffe im Orbit.'
-  if (shipsAt(state, planet, opponent(side))) return 'Feindliche Schiffe im Orbit.'
+  if (shipsAt(state, planet, opposing(state, side))) return 'Feindliche Schiffe im Orbit.'
   if (!cargoAt(state, planet, side)) return 'Keine Bodentruppen an Bord.'
   return null
 }
@@ -55,27 +56,28 @@ function openBattle(state: GameState, battle: Battle): GameState {
 export function detectContacts(before: GameState, produced: GameState, after: GameState, elapsedMs: number): GameState {
   const contacts: Battle[] = []
   let settled = after
+  const player = playerOf(after), rival = rivalOf(after)
   for (const planet of planetIds) {
     const owner = after.owners[planet]
     let attacker: Side | undefined
-    if (shipsAt(after, planet) && shipsAt(after, planet, 'chaos')) {
-      if (shipsAt(before, planet)) attacker = 'chaos'
-      else if (shipsAt(before, planet, 'chaos')) attacker = 'imperium'
+    if (shipsAt(after, planet) && shipsAt(after, planet, rival)) {
+      if (shipsAt(before, planet)) attacker = rival
+      else if (shipsAt(before, planet, rival)) attacker = player
       else if (owner !== 'neutral' && produced.production[planet].units.ship > before.production[planet].units.ship) {
-        attacker = opponent(owner)
+        attacker = opposing(after, owner)
       } else {
         const first = before.flights.find(f => f.to === planet && f.remainingMs <= elapsedMs)
-        if (first) attacker = opponent(first.faction)
+        if (first) attacker = opposing(after, first.faction)
       }
     } else if (owner !== 'neutral') {
-      const intruder = opponent(owner)
+      const intruder = opposing(after, owner)
       if (!shipsAt(before, planet, intruder) && shipsAt(after, planet, intruder)) attacker = intruder
     }
     if (!attacker) {
       settled = unload(settled, planet)
       continue
     }
-    const defender = opponent(attacker)
+    const defender = opposing(after, attacker)
     contacts.push({
       id: after.lastBattleId + contacts.length + 1, planet, kind: 'orbit', attacker, defender,
       ...forces(fleetAt(after, planet, attacker), fleetAt(after, planet, defender)), report: null,
@@ -109,9 +111,9 @@ export function assessment({ kind, attack, defense, lineup }: Forces) {
   return compare(kind, group(attack, lineup?.offense), group(defense, lineup?.defense))
 }
 
-export function settlement(battle: Forces) {
+export function settlement(battle: Forces, player: Side = defaultPlayer) {
   if (!battle.orders) return assessment(battle)
-  const result = replay(battle)?.verdict
+  const result = replay(battle, player)?.verdict
   if (!result) throw new Error('Das Rundengefecht ist noch offen.')
   return { won: result.winner === battle.attacker, remaining: result.remaining }
 }
@@ -129,15 +131,15 @@ export function battleOutcome(battle: Forces, result = settlement(battle)): Omit
 
 function resolve(state: GameState, battle: Battle): GameState {
   const { planet, kind, attacker } = battle
-  const result = settlement(battle)
+  const result = settlement(battle, playerOf(state))
   const outcome = battleOutcome(battle, result)
   const { remaining } = result
   const won = outcome.winner === attacker
   let next: GameState
   let cargoLost = 0
   if (kind === 'orbit') {
-    const victor = won ? attacker : opponent(attacker)
-    const loser = opponent(victor)
+    const victor = won ? attacker : opposing(state, attacker)
+    const loser = opposing(state, victor)
     cargoLost = cargoAt(state, planet, loser)
     next = setOrbit(state, planet, loser, 0, 0)
     next = station(next, planet, victor, remaining, aboardAt(next, planet, victor))
@@ -149,7 +151,7 @@ function resolve(state: GameState, battle: Battle): GameState {
     next = setGround(next, planet, remaining)
   }
   const resolved = { ...next, battle: { ...battle, report: { ...outcome, cargoLost } } }
-  const victor = won ? attacker : opponent(attacker)
+  const victor = won ? attacker : opposing(state, attacker)
   return record(resolved, kind === 'orbit' ? 'orbit' : won ? 'capture' : 'repelled', planet, victor)
 }
 
@@ -179,11 +181,11 @@ export function handleBattle(state: GameState, command: BattleCommand, side: Sid
       if (!order || typeof order !== 'object') return blocked('Ungültiger Einsatzbefehl.')
       const { source, target, skill } = order
       final = { ...battle, orders: [...(battle.orders ?? []), { source, target, skill }] }
-      const match = replay(final)
+      const match = replay(final, playerOf(state))
       if (!match) return blocked('Klasse, Ziel oder Reserve nicht verfügbar.')
       if (!match.verdict) return { ok: true, state: { ...state, battle: final } }
     } else if (battle.orders) {
-      final = { ...battle, orders: finishRounds(battle) }
+      final = { ...battle, orders: finishRounds(battle, playerOf(state)) }
     }
     const resolved = resolve(state, final)
     const result = outcome(resolved)

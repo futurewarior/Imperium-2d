@@ -1,0 +1,45 @@
+import type { FactionPack } from './contract'
+
+export const imperium = {
+  id: 'imperium', rival: 'chaos', seat: 'imperium', art: 'imperium',
+  identity: { name: 'Imperium der Menschheit', short: 'Imperium', color: '#f2cb82' },
+  emblem: 'M12 1 14 6 12 8 10 6ZM0 5 9 7 10 10 3 9ZM24 5 15 7 14 10 21 9ZM3 11 10 12 10 15 6 14ZM21 11 14 12 14 15 18 14ZM12 8 15 12 12 22 9 12Z',
+  banner: 'Der letzte Eid',
+  briefing: 'Die Werft von Karth ist einsatzbereit. Sichere die Routen von Asterion, bevor die Zitadelle ihre Flotte entsendet.',
+  control: 'Keine imperiale Kontrolle.',
+  noFleet: 'Keine imperialen Schiffe im Orbit.',
+  article: 'Das Imperium',
+  citadel: 'Zitadelle',
+  units: {
+    ship: { name: 'Lichtfalke', weapon: 'Sterntorpedo', cost: 30, ticks: 6 },
+    cruiser: { name: 'Aurelia', weapon: 'Impulsfächer', cost: 48, ticks: 9 },
+    battleship: { name: 'Bastion', weapon: 'Sonnenlanze', cost: 68, ticks: 13 },
+    troop: { name: 'Legionäre', weapon: 'Melter', cost: 20, ticks: 4 },
+    elite: { name: 'Goldene Wacht', weapon: 'Schnellfeuer', cost: 32, ticks: 7 },
+    walker: { name: 'Koloss', weapon: 'Panzerbrecher', cost: 45, ticks: 10 },
+  },
+  sites: {
+    varkos: null,
+    asterion: { name: 'Bauamt', tithe: 3, products: ['shipyard', 'garrison'], reduction: 2 },
+    karth: { name: 'Glutdocks', tithe: 3, products: ['ship', 'cruiser', 'battleship'], reduction: 2 },
+    helion: { name: 'Ringwache', tithe: 6, products: ['ship'], reduction: 2 },
+    nivis: { name: 'Eisrelais', tithe: 4, products: ['cruiser', 'elite'], reduction: 2 },
+    lyra: { name: 'Pfadschulen', tithe: 4, products: ['troop', 'elite'], reduction: 2 },
+    silex: { name: 'Bergehöfe', tithe: 5, products: ['walker'], reduction: 4 },
+    moros: { name: 'Sturmwerft', tithe: 3, products: ['battleship'], reduction: 4 },
+  },
+  codex: {
+    title: 'Der Eid der Fluttürme',
+    story: 'Auf Asterion wird jedes neue Schiff mit einer Schale Meerwasser getauft. Die Angehörigen der Besatzung tragen die leere Schale nach Hause und bewahren sie bis zur Rückkehr auf.',
+    rule: 'Du führst die Flotten von Asterion und Karth. Sichere den Boden einer Welt, bevor du über ihren Zehnt oder ihre Produktion verfügst.',
+    rivalRule: 'Karth verstärkt die Verteidigung. Asterions Flotte kann über Nivis bis nach Varkos vorstoßen.',
+  },
+  stories: {
+    ship: 'Die Lotsen erkennen den Lichtfalken an den zwei blauen Feuern im Kielwasser. Oft ist er das letzte Schiff, das einen sterbenden Konvoi verlässt.',
+    cruiser: 'In der Galerie der Aurelia hängt für jeden verlorenen Geleitzug ein stummer Gong. Nur bei der Rückkehr eines Vermissten darf er erklingen.',
+    battleship: 'Die älteste Kapelle der Bastion war einst ihr Bug. Generationen von Werftarbeitern haben den Rumpf um sie herum verlängert.',
+    troop: 'Ein Messingzeichen auf der Brust nennt den Heimathafen. Unter dem Zeichen tragen die Legionäre eine Handvoll Erde von ihrer ersten Landung.',
+    elite: 'Die Goldene Wacht tritt bei Flut zur Vereidigung an. Das Salz frisst sich in den Goldsaum ihrer Mäntel und verrät die Jahre im Dienst.',
+    walker: 'Ein Koloss trägt die Namen seiner früheren Piloten auf den Innenseiten der Luken. Auf Silex gibt es Maschinen, auf denen kein Platz mehr ist.',
+  },
+} as const satisfies FactionPack

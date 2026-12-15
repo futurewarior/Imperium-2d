@@ -1,0 +1,45 @@
+import type { FactionPack } from './contract'
+
+export const chaos = {
+  id: 'chaos', rival: 'imperium', seat: 'chaos', art: 'chaos',
+  identity: { name: 'Chaos', short: 'Chaos', color: '#ff8770' },
+  emblem: 'M12 0 15 8 21 3 18 10 24 12 18 14 21 21 15 16 12 24 9 16 3 21 6 14 0 12 6 10 3 3 9 8ZM12 7 8 12 12 17 16 12Z',
+  banner: 'Der gebrochene Ring',
+  briefing: 'Varkos und Moros halten mit je einer Garnison die äußeren Routen. Baue eine Werft, bevor Asterions Flotte ausläuft.',
+  control: 'Keine Chaos-Kontrolle.',
+  noFleet: 'Keine Chaos-Schiffe im Orbit.',
+  article: 'Das Chaos',
+  citadel: 'Fluttürme',
+  units: {
+    ship: { name: 'Dorn', weapon: 'Schattentorpedo', cost: 30, ticks: 6 },
+    cruiser: { name: 'Nachtwind', weapon: 'Splitterfächer', cost: 44, ticks: 10 },
+    battleship: { name: 'Abgrund', weapon: 'Risslanze', cost: 72, ticks: 12 },
+    troop: { name: 'Aschenbund', weapon: 'Glutmelter', cost: 20, ticks: 4 },
+    elite: { name: 'Blutgarde', weapon: 'Sturmfeuer', cost: 34, ticks: 6 },
+    walker: { name: 'Malmer', weapon: 'Panzerbrecher', cost: 42, ticks: 11 },
+  },
+  sites: {
+    asterion: null,
+    varkos: { name: 'Rissschmiede', tithe: 3, products: ['shipyard', 'garrison'], reduction: 2 },
+    moros: { name: 'Sturmdocks', tithe: 3, products: ['ship', 'cruiser', 'battleship'], reduction: 2 },
+    helion: { name: 'Ringjäger', tithe: 6, products: ['ship'], reduction: 2 },
+    nivis: { name: 'Frostchor', tithe: 4, products: ['cruiser', 'elite'], reduction: 2 },
+    lyra: { name: 'Bluthain', tithe: 4, products: ['troop', 'elite'], reduction: 2 },
+    silex: { name: 'Aschegruben', tithe: 5, products: ['walker'], reduction: 4 },
+    karth: { name: 'Schlundwerft', tithe: 3, products: ['battleship'], reduction: 4 },
+  },
+  codex: {
+    title: 'Der gebrochene Ring',
+    story: 'Die ersten Deserteure von Moros feilten einen Spalt in ihre Dienstsiegel. Heute tragen ganze Flotten den gebrochenen Ring. Ihre Kommandanten schwören, dass jedes Versprechen eine Kette sei.',
+    rule: 'Du führst Varkos und Moros. Beide Welten besitzen Garnisonen. Errichte eine Werft und führe den gebrochenen Ring bis zu den Fluttürmen von Asterion.',
+    rivalRule: 'Moros baut aus einer eigenen Reserve Verteidiger auf. Die Flotte von Varkos nimmt über Nivis Kurs auf Asterion. Nur eine erfolgreiche Landung kann deine Hauptstadt zu Fall bringen.',
+  },
+  stories: {
+    ship: 'Die gebogenen Flanken des Dorns werfen drei Schatten auf die Ringe Helions. Die Lotsen nennen diesen Anblick die letzte Warnung.',
+    cruiser: 'Der Nachtwind sendet die letzten Funksprüche verschollener Frachter. In den Wachstuben kennen sie mittlerweile jedes Wort.',
+    battleship: 'Die Schreiber von Varkos führen den Abgrund als versunkene Stadt. Bis heute kommen aus seinem Bauch versiegelte Steuerlisten.',
+    troop: 'Der Aschenbund brennt die alten Regimentsfarben von den Platten. Durch die Gitter der Masken glühen die Kohlen der verlassenen Schmieden.',
+    elite: 'Die Blutgarde bewacht die Treppen unter Moros. Jede neue Schicht beginnt damit, die Namen der vorigen aus dem Stein zu kratzen.',
+    walker: 'Die Schritte des Malmers erschüttern die Fundamente der Festungen. Man sagt, dass sie auch nach dem Stillstand im Gestein weiterhallen.',
+  },
+} as const satisfies FactionPack

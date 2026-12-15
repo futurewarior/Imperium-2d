@@ -1,7 +1,8 @@
+import { activeArmies, capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf, seatOf } from '../data/addons/registry'
 import { campaignBudget } from './charters'
 import { buildTicks } from '../sim/charters'
-import { defenseOrders, productFor, products, starting } from '../data/production'
-import { home, planetIds, routeBetween, target } from '../data/sector'
+import { defensePlan, productFor, starting } from '../data/production'
+import { planetIds, routeBetween } from '../data/sector'
 import { TICK_MS } from '../sim/clock'
 import { localAt, planFleet, planLoad } from '../sim/movement'
 import { contains, specialists } from '../sim/formations'
@@ -11,19 +12,21 @@ import type { GameState } from '../sim/state'
 import { validEncounters } from './encounters'
 
 function validProduction(state: GameState, budget: number): boolean {
+  const ai = rivalOf(state)
+  const defenseOrders = defensePlan(ai)
   const ids = new Set(state.charters?.map(entry => entry.id))
   let spent = 0
   for (const planet of planetIds) {
     const { buildings, queue, units } = state.production[planet]
     const owner = state.owners[planet]
-    if (owner !== 'imperium' && queue.length && (owner !== 'chaos' || planet !== 'moros')) return false
+    if (owner !== playerOf(state) && queue.length && (owner !== ai || planet !== frontOf(ai).base)) return false
     if (owner === 'neutral' && (buildings.length || units.ship || units.troop)) return false
     const slots = new Set(buildings)
     if (slots.size !== buildings.length) return false
     let previous = 0
     for (const { id, elapsedTicks, product } of queue) {
       if (owner === 'neutral' || id <= previous) return false
-      if (owner === 'chaos') {
+      if (owner === ai) {
         if (id > state.chaosOrders || product !== defenseOrders[id - 1]) return false
       } else if (id > state.lastDebitId || ids.has(id)) return false
       const { requires, cost } = productFor(owner, product)
@@ -34,7 +37,7 @@ function validProduction(state: GameState, budget: number): boolean {
         if (slots.has(product)) return false
         slots.add(product)
       }
-      if (owner === 'imperium') {
+      if (owner === playerOf(state)) {
         ids.add(id)
         spent += cost
       }
@@ -52,14 +55,13 @@ function validMovement(state: GameState, budget: number): boolean {
   let units = 0
   for (const planet of planetIds) {
     const owner = state.owners[planet]
-    if ((owner === 'imperium' && state.visitingShips[planet])
-      || (owner === 'chaos' && state.chaosVisitors[planet])) return false
+    if (owner !== 'neutral' && state[frontOf(owner).visitors][planet]) return false
     const contestedOrbit = contested.has(planet)
-    if (shipsAt(state, planet) && shipsAt(state, planet, 'chaos') && !contestedOrbit) return false
-    for (const side of ['imperium', 'chaos'] as const) {
+    if (shipsAt(state, planet) && shipsAt(state, planet, rivalOf(state)) && !contestedOrbit) return false
+    for (const side of activeArmies(state)) {
       const cargo = cargoAt(state, planet, side)
       const ships = shipsAt(state, planet, side)
-      const mix = state.rosters[planet][side]
+      const mix = state.rosters[planet][seatOf(side)]
       if (specialists(mix.fleet) > ships || specialists(mix.troops) > cargo) return false
       if (cargo && (!ships || (owner === side && !contestedOrbit))) return false
       units += ships + cargo
@@ -82,7 +84,7 @@ function validMovement(state: GameState, budget: number): boolean {
   // An upper bound, not a reconstruction of costs or combat history.
   const initial = planetIds.reduce((sum, id) => sum + starting[id].units.ship + starting[id].units.troop, 0)
   if (units > initial + Math.max(0, state.chaosOrders - 1)
-    + Math.floor(budget / Math.min(products.ship.cost, products.troop.cost))) return false
+    + Math.floor(budget / Math.min(...Object.values(packs[playerOf(state)].units).map(unit => unit.cost)))) return false
   if (!plan) return true
   const { from, to, troopsToLoad } = plan
   return from === state.selected && contains(fleetAt(state, from), planFleet(plan))
@@ -91,6 +93,14 @@ function validMovement(state: GameState, budget: number): boolean {
 }
 
 export function invalidReason(state: GameState): string | null {
+  const home = capitalOf(state), target = objectiveOf(state)
+  const active = activeArmies(state)
+  const involved = [state.battle, ...state.pendingBattles]
+  if (Object.values(state.owners).some(side => side !== 'neutral' && !active.includes(side))
+    || state.log.some(e => !active.includes(e.side)) || state.flights.some(f => !active.includes(f.faction))
+    || involved.some(b => b && (!active.includes(b.attacker) || (b.defender !== 'neutral' && !active.includes(b.defender))))) {
+    return 'Fraktion gehört nicht zu dieser Kampagne.'
+  }
   if (state.owners[home] === 'neutral' || state.owners[target] === 'neutral') return 'Eine Hauptwelt fehlt.'
   if (state.log.some((entry, i, entries) => entry.tick > state.ticks || entry.tick < (entries[i - 1]?.tick ?? 0))) {
     return 'Die Zeitangaben im Meldungslog sind ungültig.'

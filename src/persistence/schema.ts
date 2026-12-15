@@ -1,5 +1,6 @@
+import { armyIds, isArmy } from '../data/addons/registry'
 import { choices } from '../data/charters'
-import { provinces, type Charter } from '../sim/charters'
+import type { Charter } from '../sim/charters'
 import { defenseOrders, productIds, type BuildingId } from '../data/production'
 import type { Manifest, Ranks } from '../sim/formations'
 import { planetIds, type PlanetId } from '../data/sector'
@@ -63,8 +64,8 @@ const positive = integer(1)
 const count = integer()
 const flag = (value: unknown): value is boolean => typeof value === 'boolean'
 const planet = choice(...planetIds)
-const side = choice('imperium', 'chaos')
-const faction = choice('imperium', 'chaos', 'neutral')
+const side = choice(...armyIds)
+const faction = choice(...armyIds, 'neutral')
 const building: Check<BuildingId> = choice('shipyard', 'garrison')
 const job = object<Job>({ id: positive, product: choice(...productIds), elapsedTicks: count })
 const site = object<Site>({
@@ -117,17 +118,19 @@ const common = {
 
 const v4 = { ...common, plan: nullable(plan), rosters: byPlanet(roster),
   chaosOrders: integer(0, defenseOrders.length) }
-const charter = object<Charter>({ planet: choice(...provinces), id: positive, choice: choice(...choices), tick: count })
-const original = object<Omit<Snapshot, 'charters'>>(v4)
-const extended = object<Required<Snapshot>>({ ...v4, charters: list(charter) })
-const snapshot: Check<Snapshot> = (v): v is Snapshot => original(v) || extended(v)
+const charter = object<Charter>({ planet, id: positive, choice: choice(...choices), tick: count })
+const original = object<Omit<Snapshot, 'player' | 'charters'>>(v4)
+const extended = object<Required<Omit<Snapshot, 'player'>>>({ ...v4, charters: list(charter) })
+const campaign = object<Required<Omit<Snapshot, 'charters'>>>({ ...v4, player: isArmy })
+const developed = object<Required<Snapshot>>({ ...v4, player: isArmy, charters: list(charter) })
+const snapshot: Check<Snapshot> = (v): v is Snapshot => original(v) || extended(v) || campaign(v) || developed(v)
 export const isSaveFile = object<SaveFile>({ format: choice(format), version: choice(version), state: snapshot })
 
 const oldFields = {
   ...common, flights: list(plainFlight, 128), battle: nullable(plainBattle),
   pendingBattles: list(plainBattle, planetIds.length - 1),
 }
-type Previous = Omit<Snapshot, 'rosters' | 'chaosOrders' | 'charters'>
+type Previous = Omit<Snapshot, 'player' | 'rosters' | 'chaosOrders' | 'charters'>
 export const isVersion3 = object<{ format: typeof format, version: 3, state: Previous }>({
   format: choice(format), version: choice(3), state: object<Previous>({ ...oldFields, plan: nullable(plainPlan) }),
 })

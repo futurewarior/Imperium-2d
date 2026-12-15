@@ -1,6 +1,7 @@
 import { invasionTick } from '../data/charters'
-import { home, target, type PlanetId } from '../data/sector'
-import { defenseOrders, type ProductId } from '../data/production'
+import { capitalOf, frontOf, objectiveOf, rivalOf } from '../data/addons/registry'
+import { type PlanetId } from '../data/sector'
+import { defensePlan, type ProductId } from '../data/production'
 import { orderBlocker } from './production'
 import { TICK_MS } from './clock'
 import { landingBlocker } from './combat'
@@ -9,29 +10,34 @@ import { fleetAt } from './orbit'
 import type { GameState } from './state'
 
 export type AiAction =
-  | { type: 'order', id: number, planet: 'moros', product: ProductId }
+  | { type: 'order', id: number, planet: PlanetId, product: ProductId }
   | { type: 'sendFleet', plan: MovePlan }
   | { type: 'land', planet: PlanetId }
 
 const decisionInterval = 10
 
 function invasion(state: GameState): AiAction | null {
-  if (landingBlocker(state, home, 'chaos') === null) return { type: 'land', planet: home }
+  const home = capitalOf(state)
+  const target = objectiveOf(state)
+  const ai = rivalOf(state)
+  if (landingBlocker(state, home, ai) === null) return { type: 'land', planet: home }
   for (const from of ['nivis', target] as const) {
-    const ships = shipsAt(state, from, 'chaos')
+    const ships = shipsAt(state, from, ai)
     if (!ships) continue
     const to = from === target ? 'nivis' : home
-    const troops = localAt(state, from, 'chaos')
+    const troops = localAt(state, from, ai)
     return { type: 'sendFleet', plan: { from, to, ships, troopsToLoad: troops.total,
-      ...withManifest(fleetAt(state, from, 'chaos'), troops) } }
+      ...withManifest(fleetAt(state, from, ai), troops) } }
   }
   return null
 }
 
 function defense(state: GameState): AiAction | null {
-  const product = defenseOrders[state.chaosOrders]
-  if (!product || orderBlocker(state, 'moros', product, 'chaos')) return null
-  return { type: 'order', planet: 'moros', product, id: state.chaosOrders + 1 }
+  const ai = rivalOf(state)
+  const planet = frontOf(ai).base
+  const product = defensePlan(ai)[state.chaosOrders]
+  if (!product || orderBlocker(state, planet, product, ai)) return null
+  return { type: 'order', planet, product, id: state.chaosOrders + 1 }
 }
 
 export function chooseAction(state: GameState): AiAction | null {

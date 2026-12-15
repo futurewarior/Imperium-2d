@@ -1,3 +1,4 @@
+import { playerOf, rivalOf } from '../data/addons/registry'
 import { routes, type PlanetId } from '../data/sector'
 import { compare, group, join, specialists, standardNeeded, strongest, type Formation } from './formations'
 import { availableTroops, moveBlocker } from './movement'
@@ -26,7 +27,7 @@ export function reinforcement(state: GameState, from: PlanetId, count: number): 
 
 // A landing can be reviewed even if there is no cargo left after a failed attempt.
 export function holdsOrbit(state: GameState, id: PlanetId) {
-  return state.owners[id] !== 'imperium' && shipsAt(state, id) > 0 && !shipsAt(state, id, 'chaos')
+  return state.owners[id] !== playerOf(state) && shipsAt(state, id) > 0 && !shipsAt(state, id, rivalOf(state))
 }
 
 export function supportRoutes(state: GameState, to: PlanetId) {

@@ -1,3 +1,4 @@
+import { playerOf } from '../data/addons/registry'
 import { buildTicks, dailyIncome } from './charters'
 import { planetIds } from '../data/sector'
 import { chooseAction, nextDecisionMs, type AiAction } from './ai'
@@ -60,7 +61,7 @@ export function advance(
         const before = current.production[id].queue
         const owner = current.owners[id]
         // The build log reports the player's orders, never a hidden enemy queue.
-        if (owner === 'imperium' && before.length > production[id].queue.length) {
+        if (owner === playerOf(state) && before.length > production[id].queue.length) {
           produced = record(produced, before[0]!.product, id, owner)
         }
       }

@@ -1,21 +1,25 @@
 import type { Army } from '../data/classes'
 import type { Battle } from './combat'
 import { group, strongest, type Formation } from './formations'
-import { opponent } from './orbit'
+import type { Seat } from '../data/atlas'
+import { defaultPlayer, packs, seatOf } from '../data/addons/registry'
 import { chooseShot, deploy, formation, receive, shot, strength, type Hit, type Order, type Wing } from './volley'
 
 export const roundLimit = 8
 export type Decision = Order | 'auto'
-export interface Board {
-  readonly imperium: Wing
-  readonly chaos: Wing
+// Keep the two stable position keys, with command authority bound to the human side.
+export interface Board extends Readonly<Record<Seat, Wing>> {
+  readonly player: Army
 }
-export interface Round {
-  readonly imperium: Hit
-  readonly chaos: Hit
+export interface Round extends Readonly<Record<Seat, Hit>> {
   readonly after: Board
   readonly automatic: boolean
 }
+
+function pair<T>(side: Army, left: T, right: T): Record<Seat, T> {
+  return seatOf(side) === 'imperium' ? { imperium: left, chaos: right } : { imperium: right, chaos: left }
+}
+
 export interface Verdict {
   readonly winner: Army
   readonly remaining: Formation
@@ -31,48 +35,58 @@ export interface Engagement {
 type Contact = Pick<Battle, 'kind' | 'attacker' | 'defender' | 'attack' | 'defense' | 'lineup' | 'orders'>
 
 export function canDirect(battle: Contact) {
-  return battle.defender === opponent(battle.attacker) && battle.attack > 0 && battle.defense > 0
+  return battle.defender !== 'neutral' && battle.attacker !== battle.defender && battle.attack > 0 && battle.defense > 0
     && Math.max(battle.attack, battle.defense) <= Number.MAX_SAFE_INTEGER / 16
 }
 
-function initialBoard(battle: Contact): Board {
+function initialBoard(battle: Contact, player: Army): Board | null {
+  const rival = packs[player].rival
+  if (!(battle.attacker === player && battle.defender === rival)
+    && !(battle.attacker === rival && battle.defender === player)) return null
   const attacker = deploy(battle.kind, battle.attacker, group(battle.attack, battle.lineup?.offense))
-  const defender = deploy(battle.kind, opponent(battle.attacker), group(battle.defense, battle.lineup?.defense))
-  return battle.attacker === 'imperium' ? { imperium: attacker, chaos: defender } : { imperium: defender, chaos: attacker }
+  const defender = deploy(battle.kind, battle.defender, group(battle.defense, battle.lineup?.defense))
+  return { player, ...pair(battle.attacker, attacker, defender) }
 }
 
 // Called both by the preview and by the dispatcher. Hits are simultaneous, even on a knockout.
 export function exchange(board: Board, choice: Decision): Round | null {
-  const { imperium, chaos } = board
-  if (!strength(imperium) || !strength(chaos)) return null
+  const { player } = board
+  const rival = packs[player].rival
+  const own = board[seatOf(player)], enemy = board[seatOf(rival)]
+  if (!strength(own) || !strength(enemy)) return null
   const automatic = choice === 'auto'
-  const own = automatic ? chooseShot('imperium', imperium, chaos, true) : choice
-  const enemy = chooseShot('chaos', chaos, imperium, true)
-  const left = shot('imperium', imperium, chaos, own, enemy.skill === 'guard')
+  const order = automatic ? chooseShot(player, own, enemy, true) : choice
+  const reply = chooseShot(rival, enemy, own, true)
+  const left = shot(player, own, enemy, order, reply.skill === 'guard')
   if (!left) return null
-  const right = shot('chaos', chaos, imperium, enemy, own.skill === 'guard')
+  const right = shot(rival, enemy, own, reply, order.skill === 'guard')
   if (!right) return null
   return {
-    imperium: left, chaos: right, automatic,
-    after: { imperium: receive(imperium, right, own.skill), chaos: receive(chaos, left, enemy.skill) },
+    ...pair(player, left, right), automatic,
+    after: { player, ...pair(player, receive(own, right, order.skill), receive(enemy, left, reply.skill)) },
   }
 }
 
 function decide(battle: Contact, turn: number, before: Board, after: Board): Verdict | null {
-  const left = strength(after.imperium)
-  const right = strength(after.chaos)
+  const { player } = after
+  const rival = packs[player].rival
+  const left = strength(after[seatOf(player)])
+  const right = strength(after[seatOf(rival)])
   if (left && right && turn < roundLimit) return null
-  const priority = battle.kind === 'orbit' ? battle.attacker : opponent(battle.attacker)
-  const winner = left === right ? priority : left > right ? 'imperium' : 'chaos'
-  const remaining = strength(after[winner]) ? formation(after[winner]) : strongest(formation(before[winner]), 1)
+  const defender = battle.attacker === player ? rival : player
+  const priority = battle.kind === 'orbit' ? battle.attacker : defender
+  const winner = left === right ? priority : left > right ? player : rival
+  const key = seatOf(winner)
+  const remaining = strength(after[key]) ? formation(after[key]) : strongest(formation(before[key]), 1)
   return { winner, remaining, reason: left === right ? 'tie' : left && right ? 'limit' : 'eliminated' }
 }
 
 // v4 stores only committed decisions. Rebuild HP, AI orders and losses in bounded time.
 // A suffix of automatic rounds is valid only after one manual round and must finish the battle.
-export function replay(battle: Contact): Engagement | null {
+export function replay(battle: Contact, player: Army = defaultPlayer): Engagement | null {
   if (!canDirect(battle)) return null
-  const initial = initialBoard(battle)
+  const initial = initialBoard(battle, player)
+  if (!initial) return null
   const rounds: Round[] = []
   let board = initial
   let verdict: Verdict | null = null
@@ -90,8 +104,8 @@ export function replay(battle: Contact): Engagement | null {
   return automatic && !verdict ? null : { initial, board, rounds, verdict }
 }
 
-export function finishRounds(battle: Contact): readonly Decision[] {
-  const match = replay(battle)
+export function finishRounds(battle: Contact, player: Army = defaultPlayer): readonly Decision[] {
+  const match = replay(battle, player)
   if (!match || !match.rounds.length || match.verdict) throw new Error('Kein offenes Rundengefecht.')
   let board = match.board
   const orders = [...(battle.orders ?? [])]

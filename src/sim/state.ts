@@ -1,10 +1,11 @@
 import { START_REQUISITION } from '../data/economy'
-import { home, perPlanet, worlds, type Faction, type PlanetId } from '../data/sector'
+import { defaultPlayer, frontOf, isArmy, packs, seatOf, type Army } from '../data/addons/registry'
+import { perPlanet, worlds, type Faction, type PlanetId, type Seat } from '../data/sector'
 import type { Charter } from './charters'
 import type { CampaignEvent } from './campaign'
 import type { Battle } from './combat'
 import { basic, type Manifest, type Ranks } from './formations'
-import type { Flight, MovePlan, Side } from './movement'
+import type { Flight, MovePlan } from './movement'
 import { initialProduction, type Production } from './production'
 
 export interface BuildInfo {
@@ -26,6 +27,8 @@ export function emptyRosters() {
 }
 
 export interface GameState {
+  // An absent player is the original v4 campaign.
+  readonly player?: Army
   readonly selected: PlanetId
   readonly paused: boolean
   readonly build: BuildInfo
@@ -37,6 +40,7 @@ export interface GameState {
   readonly charters?: readonly Charter[]
   readonly production: Production
   readonly rosters: Readonly<Record<PlanetId, Roster>>
+  // Legacy v4 key for the computer-controlled side’s independent order counter.
   readonly chaosOrders: number
   readonly plan: MovePlan | null
   readonly flights: readonly Flight[]
@@ -44,7 +48,7 @@ export interface GameState {
   readonly owners: Readonly<Record<PlanetId, Faction>>
   readonly visitingShips: Readonly<Record<PlanetId, number>>
   readonly chaosVisitors: Readonly<Record<PlanetId, number>>
-  readonly cargo: Readonly<Record<Side, Readonly<Record<PlanetId, number>>>>
+  readonly cargo: Readonly<Record<Seat, Readonly<Record<PlanetId, number>>>>
   readonly battle: Battle | null
   readonly pendingBattles: readonly Battle[]
   readonly lastBattleId: number
@@ -53,12 +57,17 @@ export interface GameState {
 
 const emptyOrbit = () => perPlanet(() => 0)
 
-export function initialState(build: BuildInfo): GameState {
+export function initialState(build: BuildInfo, player: Army = defaultPlayer): GameState {
+  if (!isArmy(player)) throw new Error('Unbekannte Fraktion.')
   return {
-    selected: home, paused: true, build, speed: 1,
+    ...(player === defaultPlayer ? {} : { player }),
+    selected: frontOf(player).capital, paused: true, build, speed: 1,
     production: initialProduction(), rosters: emptyRosters(), chaosOrders: 0,
     plan: null, flights: [], lastFlightId: 0,
-    owners: perPlanet(id => worlds[id].faction),
+    owners: perPlanet(id => {
+      const seat = worlds[id].faction
+      return seat === 'neutral' ? seat : seat === seatOf(player) ? player : packs[player].rival
+    }),
     log: [],
     visitingShips: emptyOrbit(), chaosVisitors: emptyOrbit(),
     cargo: { imperium: emptyOrbit(), chaos: emptyOrbit() },

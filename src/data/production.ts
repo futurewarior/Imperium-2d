@@ -1,3 +1,4 @@
+import { defaultPlayer, frontOf, packs } from './addons/registry'
 import { classNames, designs, theatreOf, type Army, type ClassId } from './classes'
 import type { PlanetId } from './sector'
 
@@ -31,13 +32,14 @@ export const products = {
 export const productIds = Object.keys(products) as ProductId[]
 
 export function productFor(side: Army, id: ProductId) {
-  return side === 'chaos' && id !== 'shipyard' && id !== 'garrison' ? unit(id, side) : products[id]
+  return id !== 'shipyard' && id !== 'garrison' ? unit(id, side) : products[id]
 }
 
 // Fixed defensive procurement, independent of the player's treasury.
-export const defenseOrders = ['shipyard', 'elite', 'cruiser', 'walker', 'battleship'] as const
-export const reserve = (issued: number) => 232 - defenseOrders.slice(0, issued)
-  .reduce((sum, id) => sum + productFor('chaos', id).cost, 0)
+export const defensePlan = (side: Army) => [frontOf(side).firstOrder, 'elite', 'cruiser', 'walker', 'battleship'] as const
+export const defenseOrders = defensePlan(packs[defaultPlayer].rival)
+export const reserve = (issued: number, side: Army = packs[defaultPlayer].rival) => 232 - defensePlan(side).slice(0, issued)
+  .reduce((sum, id) => sum + productFor(side, id).cost, 0)
 
 interface StartingSite {
   readonly slots: number

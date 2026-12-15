@@ -1,5 +1,6 @@
 import { DEBIT_COST } from '../data/economy'
-import { products, type ProductId } from '../data/production'
+import { playerOf, rivalOf } from '../data/addons/registry'
+import { productFor, type ProductId } from '../data/production'
 import { planetIds, type PlanetId } from '../data/sector'
 import { advance } from './advance'
 import { outcome } from './campaign'
@@ -41,17 +42,18 @@ export function debitBlocker(state: GameState): string | null {
 }
 
 export function dispatch(state: GameState, command: Command): Result {
-  return applyCommand(state, { side: 'imperium', command })
+  return applyCommand(state, { ai: false, command })
 }
 
 // Actor context is private: a player command cannot impersonate the AI.
-type Request = { side: 'imperium', command: Command } | { side: 'chaos', command: AiAction }
+type Request = { ai: false, command: Command } | { ai: true, command: AiAction }
 
 function submitAi(state: GameState, command: AiAction): Result {
-  return applyCommand(state, { side: 'chaos', command })
+  return applyCommand(state, { ai: true, command })
 }
 
-function applyCommand(state: GameState, { command, side }: Request): Result {
+function applyCommand(state: GameState, { command, ai }: Request): Result {
+  const side = ai ? rivalOf(state) : playerOf(state)
   if (!command || typeof command !== 'object') return reject(state, 'Ungültiger Befehl.')
   if (outcome(state) && !state.battle) {
     if (command.type === 'advance') return { ok: true, state }
@@ -93,7 +95,7 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
     case 'changeDestination':
     case 'cancelMove':
     case 'sendFleet':
-      return handleMovement(state, command, side === 'chaos' ? command.plan : undefined)
+      return handleMovement(state, command, ai ? command.plan : undefined)
     case 'select':
       if (state.plan) return reject(state, 'Zuerst die Verlegung bestätigen oder abbrechen.')
       if (!planetIds.includes(command.id)) return reject(state, 'Unbekannter Planet.')
@@ -112,7 +114,7 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
       if (!Number.isSafeInteger(command.id) || command.id <= 0) {
         return reject(state, 'Die Buchungsnummer muss eine positive ganze Zahl sein.')
       }
-      if (command.id <= (side === 'chaos' ? state.chaosOrders : state.lastDebitId)) {
+      if (command.id <= (ai ? state.chaosOrders : state.lastDebitId)) {
         return reject(state, 'Diese Buchungsnummer ist bereits verwendet oder veraltet.')
       }
       if (command.type === 'charter') return enact(state, command)
@@ -125,8 +127,8 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
         return {
           ok: true,
           state: {
-            ...state, ...(side === 'chaos' ? { chaosOrders: id }
-              : { lastDebitId: id, requisition: state.requisition - products[product].cost }),
+            ...state, ...(ai ? { chaosOrders: id }
+              : { lastDebitId: id, requisition: state.requisition - productFor(side, product).cost }),
             production: { ...state.production, [planet]: { ...site, queue } },
           },
         }

@@ -1,3 +1,4 @@
+import { packs, playerOf, rivalOf, seatOf } from '../data/addons/registry'
 import { productFor, productIds, products, reserve, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
 import { theatreOf, type Army } from '../data/classes'
 import { buildTicks } from './charters'
@@ -41,13 +42,13 @@ export function occupiedSlots(site: Site): number {
 export function controlBlocker(state: GameState, planet: PlanetId): string | null {
   if (outcome(state)) return 'Die Kampagne ist beendet.'
   if (!planetIds.includes(planet)) return 'Unbekannter Planet.'
-  if (state.owners[planet] !== 'imperium') return 'Keine imperiale Kontrolle.'
+  if (state.owners[planet] !== playerOf(state)) return packs[playerOf(state)].control
   return null
 }
 
-export function orderBlocker(state: GameState, planet: PlanetId, product: ProductId, side: Army = 'imperium'): string | null {
-  const control = side === 'imperium' ? controlBlocker(state, planet)
-    : state.owners[planet] !== 'chaos' || outcome(state) ? 'Keine Chaos-Kontrolle.' : null
+export function orderBlocker(state: GameState, planet: PlanetId, product: ProductId, side: Army = playerOf(state)): string | null {
+  const control = side === playerOf(state) ? controlBlocker(state, planet)
+    : side !== rivalOf(state) || state.owners[planet] !== side || outcome(state) ? packs[rivalOf(state)].control : null
   if (control) return control
   if (!productIds.includes(product)) return 'Unbekannter Auftrag.'
 
@@ -59,7 +60,7 @@ export function orderBlocker(state: GameState, planet: PlanetId, product: Produc
     if (site.queue.some(job => job.product === product)) return name + ' bereits beauftragt.'
   }
   if (requires && !site.buildings.includes(requires)) return products[requires].name + ' erforderlich.'
-  const balance = side === 'imperium' ? state.requisition : reserve(state.chaosOrders)
+  const balance = side === playerOf(state) ? state.requisition : reserve(state.chaosOrders, side)
   if (balance < cost) return 'Es fehlen ' + (cost - balance) + ' Requisition.'
   return null
 }
@@ -101,7 +102,7 @@ export function advanceProduction(state: GameState, ticks: number) {
     }
     if (original.units.ship === site.units.ship && original.units.troop === site.units.troop) continue
     const row = rosters[planet]
-    rosters = { ...rosters, [planet]: { ...row, ground: ranks(ground), [side]: { ...row[side], fleet: ranks(fleet) } } }
+    rosters = { ...rosters, [planet]: { ...row, ground: ranks(ground), [seatOf(side)]: { ...row[seatOf(side)], fleet: ranks(fleet) } } }
   }
   return { production, rosters }
 }

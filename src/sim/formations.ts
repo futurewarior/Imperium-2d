@@ -1,4 +1,4 @@
-import { bonus, classes, rankOf, unitStats, type ClassId, type Theatre } from '../data/classes'
+import { bonus, classes, rankOf, classStats, type ClassId, type Theatre } from '../data/classes'
 
 // Standard units are the remainder of the public total. Keep one count per specialist.
 export interface Ranks { readonly medium: number, readonly heavy: number }
@@ -36,7 +36,7 @@ export function matchup(kind: Theatre, own: Formation, enemy: Formation) {
   let extra = 0
   const counters: { id: ClassId, target: ClassId, count: number }[] = []
   for (const id of classes[kind]) {
-    const { power, strong } = unitStats('imperium', id)
+    const { power, strong } = classStats(id)
     const amount = quantity(own, id)
     base += power * amount
     const count = Math.min(amount, quantity(enemy, strong))
