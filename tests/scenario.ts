@@ -63,3 +63,17 @@ export function chaosAtHelion() {
     { type: 'select', id: 'helion' }, { type: 'land', planet: 'helion' },
     { type: 'resolveBattle', id: 1 }, { type: 'closeBattle', id: 1 })
 }
+
+// A legal advance from the clan homeworld. The player still has a doctrine to choose on Nivis.
+export function clansAtNivis() {
+  const start = initialState({ version: '2.4.0', commit: 'fixture' }, 'pack-klans')
+  const ready = act(start,
+    { type: 'charter', planet: 'varkos', choice: 'industry', id: 1 },
+    { type: 'order', planet: 'varkos', product: 'shipyard', id: 2 },
+    { type: 'order', planet: 'varkos', product: 'elite', id: 3 }, play, wait(30000), stop,
+    { type: 'order', planet: 'varkos', product: 'cruiser', id: 4 }, play, wait(10000), stop)
+  return act(ready, { type: 'beginMove' }, { type: 'previewMove', to: 'nivis' },
+    { type: 'setCargo', count: 2 }, { type: 'sendFleet' }, play, wait(8000), stop,
+    { type: 'select', id: 'nivis' }, { type: 'land', planet: 'nivis' },
+    { type: 'resolveBattle', id: 1 }, { type: 'closeBattle', id: 1 })
+}

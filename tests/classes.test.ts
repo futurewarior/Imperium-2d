@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { artIds } from '../src/data/addons/contract'
+import { armyIds } from '../src/data/addons/registry'
 import { classArt } from '../src/assets/sprites/classes'
 import { classIds, classes, unitStats } from '../src/data/classes'
 import { batch, compare, group, join, matchup } from '../src/sim/formations'
 
 describe('Einheitenklassen und Konterpaare', () => {
-  it('liefert zwölf eigenständige lokale Grafiken und pro Seite sechs Bauprofile', () => {
+  it('liefert eigenständige lokale Grafiken und pro Seite sechs Bauprofile', () => {
     const images = Object.values(classArt).flatMap(side => Object.values(side))
-    expect(new Set(images).size).toBe(12)
+    expect(new Set(images).size).toBe(artIds.length * classIds.length)
     expect(images.every(src => src.startsWith('data:image/webp;base64,'))).toBe(true)
-    for (const id of classIds) for (const side of ['imperium', 'chaos'] as const) {
+    for (const id of classIds) for (const side of armyIds) {
       const unit = unitStats(side, id)
       expect(unit.cost).toBeGreaterThan(0)
       expect(unit.ticks).toBeGreaterThan(0)

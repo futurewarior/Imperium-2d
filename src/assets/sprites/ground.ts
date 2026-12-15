@@ -1,12 +1,15 @@
-import type { Seat } from '../../data/atlas'
+import type { ArtId } from '../../data/addons/contract'
 import imperiumTroop from './imperium-troop.webp?inline'
 import imperiumGarrison from './imperium-garrison.webp?inline'
 import chaosTroop from './chaos-troop.webp?inline'
 import chaosGarrison from './chaos-garrison.webp?inline'
+import klansTroop from './klans-troop.webp?inline'
+import klansGarrison from './klans-garrison.webp?inline'
 
 export type GroundSprite = 'troop' | 'garrison'
 
 export const ground = {
   imperium: { troop: imperiumTroop, garrison: imperiumGarrison },
   chaos: { troop: chaosTroop, garrison: chaosGarrison },
-} as const satisfies Record<Seat, Record<GroundSprite, string>>
+  klans: { troop: klansTroop, garrison: klansGarrison },
+} as const satisfies Record<ArtId, Record<GroundSprite, string>>

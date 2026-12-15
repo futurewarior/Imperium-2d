@@ -1,0 +1,415 @@
+{
+  "format": "imperium-2d",
+  "version": 4,
+  "state": {
+    "player": "pack-klans",
+    "selected": "nivis",
+    "paused": true,
+    "speed": 1,
+    "production": {
+      "asterion": {
+        "buildings": [],
+        "units": {
+          "ship": 1,
+          "troop": 1
+        },
+        "queue": []
+      },
+      "helion": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "varkos": {
+        "buildings": [
+          "garrison",
+          "shipyard"
+        ],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "nivis": {
+        "buildings": [],
+        "units": {
+          "ship": 2,
+          "troop": 2
+        },
+        "queue": []
+      },
+      "karth": {
+        "buildings": [
+          "shipyard",
+          "garrison"
+        ],
+        "units": {
+          "ship": 1,
+          "troop": 2
+        },
+        "queue": []
+      },
+      "lyra": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "silex": {
+        "buildings": [],
+        "units": {
+          "ship": 0,
+          "troop": 0
+        },
+        "queue": []
+      },
+      "moros": {
+        "buildings": [
+          "garrison"
+        ],
+        "units": {
+          "ship": 1,
+          "troop": 1
+        },
+        "queue": []
+      }
+    },
+    "rosters": {
+      "asterion": {
+        "ground": {
+          "medium": 0,
+          "heavy": 0
+        },
+        "imperium": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        },
+        "chaos": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        }
+      },
+      "helion": {
+        "ground": {
+          "medium": 0,
+          "heavy": 0
+        },
+        "imperium": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        },
+        "chaos": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        }
+      },
+      "varkos": {
+        "ground": {
+          "medium": 0,
+          "heavy": 0
+        },
+        "imperium": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        },
+        "chaos": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        }
+      },
+      "nivis": {
+        "ground": {
+          "medium": 1,
+          "heavy": 0
+        },
+        "imperium": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        },
+        "chaos": {
+          "fleet": {
+            "medium": 1,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        }
+      },
+      "karth": {
+        "ground": {
+          "medium": 1,
+          "heavy": 0
+        },
+        "imperium": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        },
+        "chaos": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        }
+      },
+      "lyra": {
+        "ground": {
+          "medium": 0,
+          "heavy": 0
+        },
+        "imperium": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        },
+        "chaos": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        }
+      },
+      "silex": {
+        "ground": {
+          "medium": 0,
+          "heavy": 0
+        },
+        "imperium": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        },
+        "chaos": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        }
+      },
+      "moros": {
+        "ground": {
+          "medium": 0,
+          "heavy": 0
+        },
+        "imperium": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        },
+        "chaos": {
+          "fleet": {
+            "medium": 0,
+            "heavy": 0
+          },
+          "troops": {
+            "medium": 0,
+            "heavy": 0
+          }
+        }
+      }
+    },
+    "chaosOrders": 2,
+    "plan": null,
+    "flights": [],
+    "lastFlightId": 1,
+    "owners": {
+      "asterion": "imperium",
+      "helion": "neutral",
+      "varkos": "pack-klans",
+      "nivis": "pack-klans",
+      "karth": "imperium",
+      "lyra": "neutral",
+      "silex": "neutral",
+      "moros": "pack-klans"
+    },
+    "log": [
+      {
+        "tick": 0,
+        "kind": "industry",
+        "planet": "varkos",
+        "side": "pack-klans"
+      },
+      {
+        "tick": 5,
+        "kind": "shipyard",
+        "planet": "varkos",
+        "side": "pack-klans"
+      },
+      {
+        "tick": 13,
+        "kind": "elite",
+        "planet": "varkos",
+        "side": "pack-klans"
+      },
+      {
+        "tick": 39,
+        "kind": "cruiser",
+        "planet": "varkos",
+        "side": "pack-klans"
+      },
+      {
+        "tick": 40,
+        "kind": "departure",
+        "planet": "nivis",
+        "side": "pack-klans"
+      },
+      {
+        "tick": 48,
+        "kind": "arrival",
+        "planet": "nivis",
+        "side": "pack-klans"
+      },
+      {
+        "tick": 48,
+        "kind": "landing",
+        "planet": "nivis",
+        "side": "pack-klans"
+      },
+      {
+        "tick": 48,
+        "kind": "capture",
+        "planet": "nivis",
+        "side": "pack-klans"
+      }
+    ],
+    "visitingShips": {
+      "asterion": 0,
+      "helion": 0,
+      "varkos": 0,
+      "nivis": 0,
+      "karth": 0,
+      "lyra": 0,
+      "silex": 0,
+      "moros": 0
+    },
+    "chaosVisitors": {
+      "asterion": 0,
+      "helion": 0,
+      "varkos": 0,
+      "nivis": 0,
+      "karth": 0,
+      "lyra": 0,
+      "silex": 0,
+      "moros": 0
+    },
+    "cargo": {
+      "imperium": {
+        "asterion": 0,
+        "helion": 0,
+        "varkos": 0,
+        "nivis": 0,
+        "karth": 0,
+        "lyra": 0,
+        "silex": 0,
+        "moros": 0
+      },
+      "chaos": {
+        "asterion": 0,
+        "helion": 0,
+        "varkos": 0,
+        "nivis": 0,
+        "karth": 0,
+        "lyra": 0,
+        "silex": 0,
+        "moros": 0
+      }
+    },
+    "battle": null,
+    "pendingBattles": [],
+    "lastBattleId": 1,
+    "ticks": 48,
+    "remainderMs": 0,
+    "requisition": 14,
+    "lastDebitId": 4,
+    "charters": [
+      {
+        "id": 1,
+        "planet": "varkos",
+        "choice": "industry",
+        "tick": 0
+      }
+    ]
+  }
+}

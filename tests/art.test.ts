@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertGameAsset } from '../scripts/media-policy'
+import { artIds } from '../src/data/addons/contract'
 import { fleets } from '../src/assets/sprites/fleets'
 import { ground } from '../src/assets/sprites/ground'
 import { planetArt } from '../src/assets/sprites/planets'
@@ -25,8 +26,8 @@ describe('Sternenkarte und Spielgrafiken', () => {
   it('verwendet pro Fraktion eigene Grafiken für Karte, Orbit, Trupp und Garnison', () => {
     const views = Object.values(fleets).flatMap(fleet => [fleet.map, fleet.orbit])
     const units = Object.values(ground).flatMap(side => [side.troop, side.garrison])
-    expect(new Set([...views, ...units]).size).toBe(8)
-    expect(fleets.imperium.engine).not.toBe(fleets.chaos.engine)
+    expect(new Set([...views, ...units]).size).toBe(4 * artIds.length)
+    expect(new Set(artIds.map(id => fleets[id].engine)).size).toBe(artIds.length)
   })
 
   it('ordnet jeder Welt genau ein eigenes Planetenbild zu', () => {

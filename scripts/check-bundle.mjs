@@ -15,7 +15,7 @@ assert.doesNotMatch(html, /<(?:video|audio|source|track|iframe|object|embed)\b|d
 const embedded = [...html.matchAll(/data:image\/webp;base64,([a-z0-9+/=]+)/gi)].map(match => match[1])
 const views = ['map', 'orbit', 'troop', 'garrison', 'frigate', 'cruiser', 'battleship', 'infantry', 'elite', 'walker']
 const planets = ['asterion', 'helion', 'varkos', 'nivis', 'karth', 'lyra', 'silex', 'moros']
-const graphics = [...planets, ...['imperium', 'chaos'].flatMap(side => views.map(view => side + '-' + view))]
+const graphics = [...planets, ...['imperium', 'chaos', 'klans'].flatMap(side => views.map(view => side + '-' + view))]
 assert.equal(embedded.length, graphics.length, 'Unerwartete Anzahl eingebetteter Spielgrafiken.')
 for (const name of graphics) {
   const file = name + '.webp'

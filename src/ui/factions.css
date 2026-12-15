@@ -23,13 +23,13 @@
 #dialog[data-picking] #review-summary { display: none }
 #dialog[data-picking] #review-warning { font-size: 13px; margin: 12px 0; color: #b6c4d2 }
 #faction-choices {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 12px 0;
 }
 #faction-choices button {
   padding: 8px; min-height: 56px; justify-content: flex-start; gap: 8px;
   color: var(--ink); background: #0e1621; border: 1px solid #536173;
 }
-#faction-choices strong { font: 20px/1.1 var(--serif); overflow-wrap: anywhere }
+#faction-choices strong { font: 18px/1.1 var(--serif); overflow-wrap: anywhere }
 #faction-choices button svg:first-child { width: 29px; height: 29px }
 #faction-choices button svg:last-child { margin-left: auto; width: 17px; height: 17px; visibility: hidden }
 #faction-choices button[aria-pressed=true] {
@@ -54,6 +54,8 @@
 @media (max-width: 460px), (max-height: 610px) {
   #dialog[data-picking] #save-review { padding-top: 6px }
   #faction-choices { gap: 6px; margin: 9px 0 }
+  #faction-choices button[data-faction] { position: relative; flex-direction: column; justify-content: center; gap: 4px }
+  #faction-choices button svg:last-child { position: absolute; top: 6px; right: 4px }
   #faction-choices button { min-height: 48px; gap: 5px; padding: 6px }
   #faction-choices strong { font-size: 17px }
   #faction-choices button svg:first-child { width: 20px; height: 20px }
@@ -69,7 +71,7 @@
 @media (max-width: 370px) {
   #menu-faction .faction-tag { font-size: 12px }
   #new-game { font-size: 12px; padding: 4px 6px }
-  #faction-choices strong { font-size: 16px }
+  #faction-choices strong { font-size: 15px }
   .briefing-goal span { font-size: 12px }
   .briefing-art h4 { font-size: 20px }
 }
@@ -77,3 +79,12 @@
   #faction-open:hover { background: #ffde9610 }
   #faction-choices button:hover { border-color: var(--ink) }
 }
+
+/* The salvage yards use verdigris with amber hazard markings. */
+.pack-klans:is(.design, .regiment, .strike, .folio-hero),
+.pack-klans .counter-unit, .journey.pack-klans, #flight-board .journey.pack-klans {
+  background: radial-gradient(ellipse at 10% 12%, #19463f, transparent 82%), #101c20;
+  border-color: #3e826c; --warp: #70efb0; --track: #234c43;
+}
+.journey.pack-klans strong { color: #a4ffcf }
+#briefing.pack-klans .briefing-goal { border-top: 2px solid #deb664 }

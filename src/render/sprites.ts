@@ -3,7 +3,7 @@ import { fleets } from '../assets/sprites/fleets'
 import { ground } from '../assets/sprites/ground'
 import { planetArt } from '../assets/sprites/planets'
 import { perPlanet } from '../data/sector'
-import type { Seat } from '../data/atlas'
+import type { ArtId } from '../data/addons/contract'
 import { byArmy, packs } from '../data/addons/registry'
 
 const ready: Promise<void>[] = []
@@ -17,7 +17,7 @@ function load(label: string, url: string) {
   return image
 }
 
-function loadSide(side: Seat) {
+function loadSide(side: ArtId) {
   return {
     map: load(side + ' / map', fleets[side].map),
     orbit: load(side + ' / orbit', fleets[side].orbit),
@@ -33,7 +33,7 @@ function loadSide(side: Seat) {
 }
 
 // Resolve once, in parallel, before the first frame or a restored encounter.
-const sets = { imperium: loadSide('imperium'), chaos: loadSide('chaos') }
+const sets = { imperium: loadSide('imperium'), chaos: loadSide('chaos'), klans: loadSide('klans') }
 export const sprites = byArmy(id => sets[packs[id].art])
 export const planets = perPlanet(id => load(id, planetArt[id]))
 await Promise.all(ready)

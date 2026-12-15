@@ -11,7 +11,7 @@ type Context = CanvasRenderingContext2D
 const still = new Map<Side, HTMLCanvasElement>()
 const moving = new Map<Side, HTMLCanvasElement>()
 
-// Cache at most four small sprites. The same pivot serves the hull, trail and hit target.
+// Cache one still and one moving sprite per faction. The same pivot serves the hull, trail and hit target.
 function shipSprite(side: Side, underway: boolean): HTMLCanvasElement {
   const cache = underway ? moving : still
   const cached = cache.get(side)

@@ -1,8 +1,9 @@
 import { classIds } from '../archetypes'
 import { planetIds, type Seat } from '../atlas'
-import type { FactionPack } from './contract'
+import { artIds, type FactionPack } from './contract'
 import { imperium } from './imperium'
 import { chaos } from './chaos'
+import { klans } from './klans'
 
 // Seats are the two starting positions and storage keys used since v4.
 // A pack's identity is independent of its position, artwork and human/AI role.
@@ -20,7 +21,7 @@ export function register<const T extends readonly FactionPack[]>(entries: T) {
     const fail = (why: string): never => { throw new Error('Fraktionspaket ' + p.id + ' · ' + why) }
     if (!/^(imperium|chaos|pack-[a-z][a-z0-9-]*)$/.test(p.id) || ids.has(p.id)) fail('Ungültige oder doppelte Kennung')
     ids.add(p.id)
-    if (!Object.hasOwn(fronts, p.seat) || !Object.hasOwn(fronts, p.art)) fail('Unbekannte Startlage oder Grafik')
+    if (!Object.hasOwn(fronts, p.seat) || !artIds.includes(p.art)) fail('Unbekannte Startlage oder Grafik')
     const rival = entries.find(other => other.id === p.rival)
     if (!rival || rival.seat === p.seat) throw new Error('Kein passender Gegner für ' + p.id)
     if (!/^#[a-f0-9]{6}$/i.test(p.identity.color) || !/^M[\dMLHVQZCAT. ,+-]+$/i.test(p.emblem)
@@ -50,7 +51,7 @@ export function register<const T extends readonly FactionPack[]>(entries: T) {
 }
 
 // Add a new local pack here. The chooser, codex, validators and art tables use this same list.
-export const packs = register([imperium, chaos])
+export const packs = register([imperium, chaos, klans])
 export type Army = keyof typeof packs
 export const armyIds = Object.keys(packs) as Army[]
 export const isArmy = (key: unknown): key is Army => typeof key === 'string' && Object.hasOwn(packs, key)

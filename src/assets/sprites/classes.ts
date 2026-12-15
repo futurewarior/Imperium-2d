@@ -1,4 +1,4 @@
-import type { Seat } from '../../data/atlas'
+import type { ArtId } from '../../data/addons/contract'
 import imperium_ship from './imperium-frigate.webp?inline'
 import imperium_cruiser from './imperium-cruiser.webp?inline'
 import imperium_battleship from './imperium-battleship.webp?inline'
@@ -11,6 +11,12 @@ import chaos_battleship from './chaos-battleship.webp?inline'
 import chaos_troop from './chaos-infantry.webp?inline'
 import chaos_elite from './chaos-elite.webp?inline'
 import chaos_walker from './chaos-walker.webp?inline'
+import klans_ship from './klans-frigate.webp?inline'
+import klans_cruiser from './klans-cruiser.webp?inline'
+import klans_battleship from './klans-battleship.webp?inline'
+import klans_troop from './klans-infantry.webp?inline'
+import klans_elite from './klans-elite.webp?inline'
+import klans_walker from './klans-walker.webp?inline'
 import type { ClassId } from '../../data/classes'
 
 export const classArt = {
@@ -30,4 +36,12 @@ export const classArt = {
     elite: chaos_elite,
     walker: chaos_walker,
   },
-} as const satisfies Record<Seat, Record<ClassId, string>>
+  klans: {
+    ship: klans_ship,
+    cruiser: klans_cruiser,
+    battleship: klans_battleship,
+    troop: klans_troop,
+    elite: klans_elite,
+    walker: klans_walker,
+  },
+} as const satisfies Record<ArtId, Record<ClassId, string>>
