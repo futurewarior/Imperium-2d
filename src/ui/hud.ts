@@ -36,7 +36,7 @@ export function hud(initial: GameState, controls: Controls) {
   mountIcons()
   const production = productionPanel(controls.order)
   const views = panelViews()
-  const fleet = fleetPanel(controls.move, controls.select, production.notice)
+  const fleet = fleetPanel(controls.move, controls.locate, production.notice)
   const battle = battlePanel(controls.battle)
   const campaign = campaignPanel(controls.restart, controls.locate)
   const focus = byId('focus-target')

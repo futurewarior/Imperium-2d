@@ -36,6 +36,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
   const flights = flightLayer(layer, initial, events.select)
   let frame = 0
   let highlighted = false
+  let centered: PlanetId | undefined
   let spots: Spot[] = []
   const listeners = new AbortController()
 
@@ -75,18 +76,27 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     if (frame) paintNow()
     const id = hit(x, y)
     if (id) events.select(id)
-  })
+  }, () => { centered = undefined })
 
   function reset() {
+    centered = undefined
     highlighted = false
     events.highlight(false)
     camera.reset()
   }
 
   function focus(id: PlanetId) {
-    const { x, y } = projection().location(id)
     camera.zoomBy(1.5 / camera.zoom)
-    camera.focus(x, y)
+    centered = id
+    resize()
+  }
+
+  // Rotation and changes to the bottom sheet can switch the entire map projection.
+  function resize() {
+    if (centered && canvas.clientWidth && canvas.clientHeight) {
+      const { x, y } = projection().location(centered)
+      camera.focus(x, y)
+    } else invalidate()
   }
 
   function projection() {
@@ -195,7 +205,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       canvas.style.cursor = hit(e.offsetX, e.offsetY) ? 'pointer' : 'grab'
     }
   }, { signal: listeners.signal })
-  const observer = new ResizeObserver(invalidate)
+  const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   window.addEventListener('resize', invalidate, { signal: listeners.signal })
   invalidate()
@@ -204,6 +214,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
     sync(state: GameState, sampledAt: number) {
       const previous = model
       model = state
+      if (state.selected !== previous.selected || state.battle) centered = undefined
       if (state.flights.length || previous.flights.length) flights.sync(state, sampledAt)
       if ((state.plan && !previous.plan) || (highlighted && (state.plan !== previous.plan || state.selected !== previous.selected || state.battle))) {
         // The entire set of legal neighbours should be in view at the start of planning.

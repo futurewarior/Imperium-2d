@@ -5,7 +5,7 @@ import { dailyIncome, dispatch, type Command } from '../src/sim/commands'
 import { cargoAt, knownEnemies, plannedTroops, shipsAt, type Flight, type Side } from '../src/sim/movement'
 import { controlBlocker, orderBlocker } from '../src/sim/production'
 import { initialState, type GameState } from '../src/sim/state'
-import { reportDetails } from '../src/ui/report'
+import { reportDetails, transportLoss } from '../src/ui/report'
 
 const start = () => initialState({ version: '0.5.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const
@@ -222,6 +222,8 @@ describe('Ereigniszeit und Chaos-KI', () => {
     })
     const report = apply(intercepted, resolve(1))
     expect(report.battle?.report).toMatchObject({ winner: 'imperium', survivors: 1, cargoLost: 1 })
+    expect(transportLoss(intercepted.battle!)).toBeNull()
+    expect(transportLoss(report.battle!)).toEqual({ side: 'chaos', troops: 1 })
     const final = apply(report, close(1), run, wait(1000000000))
     expect(final.flights).toEqual([])
     expect(final.battle).toBeNull()
@@ -292,6 +294,7 @@ describe('Gleichzeitige Kontakte', () => {
       flights: [flight(3, 'imperium', 'helion', home, 1, 2)], lastFlightId: 3 }
     const report = apply(defended, run, wait(200), resolve(2))
     expect(report.battle?.report).toMatchObject({ winner: 'chaos', survivors: 2, cargoLost: 2 })
+    expect(transportLoss(report.battle!)).toEqual({ side: 'imperium', troops: 2 })
     expect(report.production[home].units.troop).toBe(1)
     expect(cargoAt(report, home)).toBe(0)
   })

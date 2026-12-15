@@ -6,6 +6,7 @@ import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { factionTag } from './forces'
 import { icon } from './icons'
+import { filterLog, logFilters, type LogFilter } from './logFilter'
 
 type Locate = (id: PlanetId) => void
 
@@ -42,34 +43,85 @@ function logItem({ tick, side, planet, kind }: CampaignEvent, locate: Locate | n
   return item
 }
 
-export function campaignPanel(restart: () => void, locate: Locate) {
+function logPanel(locate: Locate) {
   const log = byId<HTMLDialogElement>('log-dialog')
-  const result = byId<HTMLDialogElement>('campaign-result')
   const list = byId('log-list')
   const hint = byId('log-hint')
+  const empty = byId('log-empty')
+  const rows = new Map<CampaignEvent, HTMLLIElement>()
+  let filter: LogFilter = 'Alle'
   let entries: readonly CampaignEvent[] = []
   let planning = false
+  const buttons = logFilters.map(name => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = name
+    button.onclick = () => {
+      filter = name
+      renderLog(true)
+    }
+    return button
+  })
+  byId('log-filters').replaceChildren(...buttons)
 
   function focusEvent(planet: PlanetId) {
     log.close()
     locate(planet)
   }
 
-  function renderLog() {
-    byId('log-info').textContent = 'Sektorlog · ' + entries.length + ' / ' + logLimit
-    byId('log-empty').hidden = entries.length > 0
-    hint.hidden = entries.length === 0
+  function renderLog(reset: boolean) {
+    const visible = filterLog(entries, filter)
+    buttons.forEach((button, index) => { button.ariaPressed = String(filter === logFilters[index]) })
+    byId('log-info').textContent = filter === 'Alle' ? entries.length + ' / ' + logLimit : visible.length + ' von ' + entries.length
+    empty.hidden = visible.length > 0
+    empty.textContent = entries.length ? 'Keine Meldungen für „' + filter + '“.' : 'Noch keine Meldungen im Sektor.'
+    hint.hidden = !visible.length
     hint.textContent = planning
-      ? 'Für die Kartenauswahl zuerst die Verlegung bestätigen oder abbrechen.'
-      : 'Tippe auf eine Meldung, um den Planeten auf der Karte zu sehen.'
-    list.replaceChildren(...entries.slice().reverse().map(entry => logItem(entry, planning ? null : focusEvent)))
+      ? 'Zuerst die Verlegung bestätigen oder abbrechen.'
+      : 'Meldung antippen, um den Ort zu zeigen.'
+
+    // Events are immutable. Retain the reader's row even when an old event expires at the log limit.
+    if (reset) {
+      rows.clear()
+      list.replaceChildren()
+      list.scrollTop = 0
+    }
+    const scroll = list.scrollTop
+    const head = list.firstElementChild
+    const retained = new Set(visible)
+    for (const [event, item] of rows) {
+      if (retained.has(event)) continue
+      item.remove()
+      rows.delete(event)
+    }
+    for (const event of visible) {
+      if (rows.has(event)) continue
+      const item = logItem(event, planning ? null : focusEvent)
+      rows.set(event, item)
+      list.prepend(item)
+    }
+    if (scroll > 0 && head instanceof HTMLElement && head.isConnected) list.scrollTop = scroll + head.offsetTop
   }
   byId('log-open').onclick = () => {
-    renderLog()
+    filter = 'Alle'
+    renderLog(true)
     log.showModal()
-    log.scrollTop = 0
   }
   byId('log-close').onclick = () => log.close()
+  return (state: GameState) => {
+    if (state.battle && log.open) log.close()
+    const changedPlan = planning !== !!state.plan
+    if (entries === state.log && !changedPlan) return
+    entries = state.log
+    planning = !!state.plan
+    byId('log-count').textContent = String(entries.length)
+    if (log.open) renderLog(changedPlan)
+  }
+}
+
+export function campaignPanel(restart: () => void, locate: Locate) {
+  const updateLog = logPanel(locate)
+  const result = byId<HTMLDialogElement>('campaign-result')
   byId('result-map').onclick = () => result.close()
   byId('result-new').onclick = () => {
     result.close()
@@ -77,13 +129,7 @@ export function campaignPanel(restart: () => void, locate: Locate) {
   }
 
   function refresh(state: GameState, previous?: GameState) {
-    if (state.battle && log.open) log.close()
-    if (entries !== state.log || planning !== !!state.plan) {
-      entries = state.log
-      planning = !!state.plan
-      byId('log-count').textContent = String(entries.length)
-      if (log.open) renderLog()
-    }
+    updateLog(state)
     const end = outcome(state)
     if (!end || state.battle) {
       if (result.open) result.close()

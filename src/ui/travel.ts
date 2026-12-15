@@ -25,6 +25,11 @@ export function routeAdvice(state: GameState, to: PlanetId) {
   return defended ? 'Zuerst den Orbit sichern, dann die Landung starten.' : 'Zur Eroberung nach Ankunft die Landung starten.'
 }
 
+export function flightsByArrival(flights: readonly Flight[]) {
+  // Use exact simulation time even when the displayed countdowns round to the same second.
+  return [...flights].sort((a, b) => a.remainingMs - b.remainingMs || a.id - b.id)
+}
+
 export function flightStatus(state: GameState, flight: Flight) {
   const progress = flight.durationMs - flight.remainingMs
   const seconds = travelSeconds(flight.remainingMs, state.speed)

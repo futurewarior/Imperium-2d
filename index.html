@@ -180,8 +180,10 @@
           </div>
         </div>
         <section id="flight-board" aria-labelledby="roster-title" hidden>
-          <h2 id="roster-title">Flottenbewegungen</h2>
-          <p id="flight-status"></p>
+          <div class="roster-heading">
+            <h2 id="roster-title">Ankünfte</h2>
+            <p id="flight-status"></p>
+          </div>
         </section>
         <div class="portrait">
           <canvas width="840" height="420" id="portrait" aria-hidden="true"></canvas>
@@ -243,12 +245,13 @@
   <dialog id="log-dialog" aria-labelledby="log-title">
     <div class="panel-top">
       <h2 id="log-title">Meldungen</h2>
+      <span id="log-info" role="status"></span>
       <button class="square" type="button" data-icon="close" id="log-close" aria-label="Meldungen schließen"></button>
     </div>
-    <p id="log-info" class="kicker"></p>
+    <div id="log-filters" class="views" role="group" aria-label="Meldungen filtern"></div>
     <p id="log-hint" hidden></p>
     <ol id="log-list"></ol>
-    <p id="log-empty">Noch keine Meldungen. Hier erscheinen Bauabschlüsse, Flottenbewegungen und Gefechte mit Ort und Zeitpunkt.</p>
+    <p id="log-empty"></p>
   </dialog>
   <dialog id="campaign-result" aria-labelledby="result-title" aria-describedby="result-text">
     <div class="result-banner">
@@ -276,6 +279,7 @@
         <section id="attack" aria-label="Angriff"></section>
         <section id="defense" aria-label="Verteidigung"></section>
       </div>
+      <p id="report-cargo-loss" hidden></p>
       <p id="battle-text" aria-live="polite"></p>
       <dl class="control-summary">
         <div><dt>Orbit</dt><dd id="battle-orbit"></dd><dd id="report-aboard" hidden></dd></div>

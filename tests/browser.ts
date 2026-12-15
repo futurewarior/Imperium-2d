@@ -15,7 +15,8 @@ export async function checkLayout(page: Page) {
       + '#landing, #battle, #forces, #cargo-picker, .cargo-controls, #cargo-summary, #cargo-empty, #load-troops, '
       + '.command, .mission, .plan-top, #cancel-move, #destinations, #campaign-result, #log-dialog, '
       + '#ground-panel, .product-art, #attack, #defense, #flight-board, #journeys, .views, #target-control, '
-      + '#report-garrison, #garrison-control, #log-list button, #battle .control-summary, #battle .battle-top'
+      + '#report-garrison, #garrison-control, #log-list button, #battle .control-summary, #battle .battle-top, '
+      + '#log-list, #log-filters button, #report-cargo-loss, .roster-heading, .flight-id, .journey-state'
     )].filter(element => element.scrollWidth > element.clientWidth)
     return {
       overflow: overflow.map(node => node.id || node.className || node.tagName),

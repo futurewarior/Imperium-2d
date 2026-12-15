@@ -182,6 +182,47 @@ test('Nach gescheiterter Landung hält das Imperium nur den Orbit', async ({ pag
   await viaNeutral(page, isMobile, 'Nivis', 1)
 })
 
+test('Der Orbitbericht trennt Schiffs- und Transportverluste auch nach dem Laden', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  await openOffline(page, async () => {
+    if (isMobile) await press('#fold')
+    await press('#order-shipyard')
+    await press('#pause')
+    await page.clock.fastForward(8000)
+    await press('#order-ship')
+    await page.clock.fastForward(6000)
+    await press('#move')
+    await press('[data-planet=nivis]')
+    await press('#send-fleet')
+    await page.clock.fastForward(100000)
+    await contact(page, 'orbit', 'Orbitgefecht über Nivis')
+    const loss = page.locator('#report-cargo-loss')
+    await expect(loss).toBeHidden()
+    await press('#resolve-battle')
+    await expect(loss.locator('.faction-tag.chaos')).toHaveText('Chaos')
+    await expect(loss).toContainText('1 Bodentrupp an Bord verloren')
+    await expect(page.locator('#defense.victor strong')).toHaveText('1 Raumschiff')
+    await expect(page.locator('#defense .balance')).toHaveCSS('--remaining', '50%')
+    await expect(page.locator('#report-aboard')).toHaveText('0 Trupps an Bord')
+    await checkLayout(page)
+    await page.reload()
+    await expect(loss).toBeVisible()
+    await expect(page.locator('#resolve-battle')).toBeHidden()
+    if (isMobile) {
+      for (const [width, height] of [[320, 568], [568, 320]] as const) {
+        await page.setViewportSize({ width, height })
+        await expect(page.locator('#close-battle')).toBeInViewport({ ratio: 1 })
+        await expect(loss).toBeInViewport({ ratio: 1 })
+        await checkLayout(page)
+      }
+    }
+    await press('#close-battle')
+    await page.clock.fastForward(30000)
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+    await expect(page.locator('#day')).toHaveText('Tag 9')
+  })
+})
+
 test('Chaos greift über Nivis an und landet erst nach bewusstem Fortsetzen', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {
@@ -203,6 +244,7 @@ test('Chaos greift über Nivis an und landet erst nach bewusstem Fortsetzen', as
     await expect(page.locator('#defense .faction-tag')).toHaveText('Imperium')
     await press('#resolve-battle')
     await expect(page.locator('#battle-orbit')).toHaveText('Chaos')
+    await expect(page.locator('#report-cargo-loss')).toBeHidden()
     await expect(page.locator('#battle-ground')).toHaveText('Imperium')
     await press('#close-battle')
     await page.clock.fastForward(30000)

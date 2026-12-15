@@ -2,13 +2,27 @@ import { describe, expect, it } from 'vitest'
 import { home, target, type PlanetId } from '../src/data/sector'
 import { deserialize, serialize } from '../src/persistence/format'
 import { version } from '../src/persistence/schema'
-import { logLimit, outcome, record } from '../src/sim/campaign'
+import { eventKinds, logLimit, outcome, record, type CampaignEvent } from '../src/sim/campaign'
 import { dispatch, type Command } from '../src/sim/commands'
 import { initialState, type GameState } from '../src/sim/state'
+import { filterLog } from '../src/ui/logFilter'
 import legacy from './fixtures/v0.6.0.json' with { type: 'json' }
 
 const build = { version: '1.0.0', commit: 'a77e1f2' }
 const start = () => initialState(build)
+
+it('ordnet jede Meldung einer Rubrik zu und erhält Reihenfolge und Ort des v3-Logs', () => {
+  const events: CampaignEvent[] = eventKinds.map(kind => ({ kind, side: 'imperium', planet: home, tick: 8 }))
+  const original = structuredClone(events)
+  expect(filterLog(events, 'Flotten').map(e => e.kind)).toEqual(['departure', 'arrival'])
+  expect(filterLog(events, 'Ausbau').map(e => e.kind).sort()).toEqual(['garrison', 'ship', 'shipyard', 'troop'])
+  expect(filterLog(events, 'Gefechte').map(e => e.kind)).toEqual([
+    'contact', 'orbit', 'landing', 'capture', 'repelled', 'victory', 'defeat',
+  ])
+  expect(filterLog(events, 'Alle')).toEqual(original)
+  expect(events).toEqual(original)
+})
+
 const run = { type: 'pause', paused: false } as const
 const wait = (elapsedMs: number) => ({ type: 'advance', elapsedMs } as const)
 const resolve = (id: number) => ({ type: 'resolveBattle', id } as const)

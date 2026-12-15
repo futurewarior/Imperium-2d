@@ -31,7 +31,8 @@ export class Camera {
   private scale = 1
   private shift = { x: 0, y: 0 }
 
-  constructor(surface: HTMLCanvasElement, repaint: () => void, onTap: (x: number, y: number) => void) {
+  constructor(surface: HTMLCanvasElement, repaint: () => void, onTap: (x: number, y: number) => void,
+    private readonly onNavigate: () => void) {
     this.surface = surface
     this.repaint = repaint
     this.onTap = onTap
@@ -70,6 +71,7 @@ export class Camera {
   }
 
   private transform(from: Point, to: Point, factor: number): void {
+    this.onNavigate()
     const center = this.center()
     const next = Math.max(0.8, Math.min(2.4, this.scale * factor))
     const ratio = next / this.scale

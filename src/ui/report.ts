@@ -1,6 +1,14 @@
 import type { Faction } from '../data/sector'
+import type { Battle } from '../sim/combat'
 import { cargoAt, opponent } from '../sim/orbit'
 import type { GameState } from '../sim/state'
+
+// Ship losses and the troops lost with those ships are separate in a v3 report.
+export function transportLoss(battle: Battle) {
+  const { kind, report, attacker } = battle
+  if (kind !== 'orbit' || !report?.cargoLost) return null
+  return { side: report.winner === attacker ? opponent(attacker) : attacker, troops: report.cargoLost }
+}
 
 // A saved report already contains the result. Never replay combat to display it.
 export function reportDetails(state: GameState) {

@@ -3,7 +3,7 @@ import { home, planetIds, routeBetween, routes, target, type PlanetId } from '..
 import { dispatch, type Command } from '../src/sim/commands'
 import { availableTroops, cargoAt, knownEnemies, moveBlocker, plannedTroops, shipsAt } from '../src/sim/movement'
 import { initialState, type GameState } from '../src/sim/state'
-import { flightStatus, routeAdvice, travelTime } from '../src/ui/travel'
+import { flightsByArrival, flightStatus, routeAdvice, travelTime } from '../src/ui/travel'
 
 const start = () => initialState({ version: '0.4.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const
@@ -39,6 +39,16 @@ function inventory(state: GameState): number {
 }
 
 describe('Flottenübersicht und Routenvorschau', () => {
+  it('sortiert nach exakter Ankunft und dann Flugnummer, ohne den Spielstand umzuordnen', () => {
+    const first = apply(start(), select('karth'), begin, preview('lyra'), send, run, wait(1999))
+    const both = apply(first, select(home), begin, preview('helion'), send, { type: 'pause', paused: true })
+    const snapshot = structuredClone(both)
+    expect(flightsByArrival(both.flights).map(f => f.remainingMs)).toEqual([8000, 8001])
+    const tied = both.flights.map(f => ({ ...f, remainingMs: 8000 })).reverse()
+    expect(flightsByArrival(tied).map(f => f.id)).toEqual([1, 2])
+    expect(both).toEqual(snapshot)
+  })
+
   it('unterscheidet leere und beladene Flüge und friert beide bei Pause ein', () => {
     const first = apply(start(), begin, preview('helion'), { type: 'setCargo', count: 1 }, send)
     const both = apply(first, select('karth'), begin, preview('lyra'), send)

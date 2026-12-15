@@ -16,11 +16,24 @@
   background: var(--gold);
 }
 #log-dialog, #campaign-result { --pad: clamp(14px, 4vw, 22px); overscroll-behavior: contain; scrollbar-width: thin }
-#log-dialog .panel-top { position: sticky; top: 0; background: #152130 }
-#log-info { margin: 16px var(--pad) 4px; font-size: 10px }
-#log-hint { margin: 0 var(--pad) 10px; font-size: 13px; color: #b8cbdc }
+#log-dialog[open] { display: flex; flex-direction: column; height: min(590px, 90dvh); overflow: hidden }
+#log-dialog .panel-top { flex: none; background: #152130 }
+#log-info { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; color: #bfcedd }
+#log-filters { flex: none; border-bottom: 1px solid var(--line); padding-inline: 5px }
+#log-filters button { flex: 1 0 auto; padding: 0 4px; font-size: clamp(13px, 4vw, 15px) }
+#log-hint { margin: 6px var(--pad); font-size: 13px; color: #b8cbdc }
 #log-empty { margin: 14px var(--pad) 24px; color: #ccdae8 }
-#log-list { padding: 0 var(--pad); margin: 0; list-style: none }
+#log-list {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 var(--pad);
+  margin: 0;
+  list-style: none;
+}
 #log-list li { border-top: 1px solid var(--line) }
 #log-list button {
   display: grid;
@@ -28,9 +41,14 @@
   width: 100%;
   min-height: 60px;
   text-align: left;
+  line-height: 20px;
   gap: 4px 10px;
   padding: 12px 3px;
-  scroll-margin-top: 58px;
+}
+@media (max-height: 440px) {
+  #log-dialog[open] { height: 96dvh; max-height: 96dvh; width: min(94vw, 580px) }
+  #log-hint { margin-block: 3px }
+  #log-list button { padding-block: 6px; min-height: 52px }
 }
 #log-list button:disabled { grid-template-columns: 1fr auto; opacity: 1 }
 #log-list button > svg { grid-area: 1 / 3 / 3 / 4; width: 20px; color: var(--gold) }

@@ -8,7 +8,7 @@ import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { factionTag, orbitTag, ships, troops } from './forces'
 import { icon } from './icons'
-import { reportDetails, type ReportDetails } from './report'
+import { reportDetails, transportLoss, type ReportDetails } from './report'
 
 type Issue = (command: BattleCommand) => void
 
@@ -23,6 +23,7 @@ function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails[
   const amount = result?.survivors ?? size
   units.append(icon(kind === 'orbit' ? 'ship' : 'troop'), kind === 'orbit' ? ships(amount) : troops(amount))
   group.replaceChildren(role, factionTag(side), units)
+  group.className = side
   group.classList.toggle('victor', !!result?.won)
   if (portrait) {
     portrait.className = 'force-art'
@@ -30,7 +31,7 @@ function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails[
     group.append(portrait)
   }
   if (result) {
-    if (result.won) role.append(' · Sieg')
+    if (result.won) role.append(' · Sieg', icon('crown'))
     const label = document.createElement('span')
     label.className = 'survivors'
     label.textContent = kind === 'orbit' ? 'Verblieben' : 'Überlebende'
@@ -38,10 +39,21 @@ function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails[
     const losses = document.createElement('small')
     losses.textContent = size ? result.losses + ' von ' + size + ' verloren' : 'Unverteidigt'
     group.append(losses)
+    if (size) {
+      const bar = document.createElement('span')
+      bar.className = 'balance'
+      bar.ariaHidden = 'true'
+      bar.style.setProperty('--remaining', (100 * amount / size) + '%')
+      group.append(bar)
+    }
   }
 }
 
-function showAftermath(details: ReportDetails | null) {
+function showAftermath(battle: Battle, details: ReportDetails | null) {
+  const lost = transportLoss(battle)
+  const loss = byId('report-cargo-loss')
+  loss.hidden = !lost
+  if (lost) loss.replaceChildren(factionTag(lost.side), troops(lost.troops) + ' an Bord verloren')
   const aboard = byId('report-aboard')
   const ground = byId('report-stationed')
   const control = byId('garrison-control')
@@ -88,14 +100,12 @@ function summary(state: GameState, battle: Battle) {
       : 'Deine Truppen halten den Boden. Die Chaos-Flotte bleibt im Orbit.'
   }
   const owner = state.owners[planet]
-  const lost = report.cargoLost ? ' ' + (report.winner === 'imperium' ? 'Das Chaos verliert ' : 'Du verlierst ')
-    + 'auch ' + troops(report.cargoLost) + ' an Bord.' : ''
-  if (owner === 'neutral') return name + ' bleibt neutral.' + lost
+  if (owner === 'neutral') return name + ' bleibt neutral.'
   if (owner === report.winner) return (owner === 'imperium' ? 'Du hältst' : 'Das Chaos hält')
-    + ' den Orbit und den Boden von ' + name + '.' + lost
-  if (owner === 'imperium') return 'Du kontrollierst ' + name + ' weiterhin am Boden.' + lost
+    + ' den Orbit und den Boden von ' + name + '.'
+  if (owner === 'imperium') return 'Du kontrollierst ' + name + ' weiterhin am Boden.'
   const next = cargoAt(state, planet) ? 'Du kannst jetzt die Landung starten.' : 'Zur Landung fehlen Truppen an Bord.'
-  return 'Das Chaos hält weiterhin den Boden von ' + name + '. ' + next + lost
+  return 'Das Chaos hält weiterhin den Boden von ' + name + '. ' + next
 }
 
 function showControl(state: GameState) {
@@ -157,7 +167,7 @@ export function battlePanel(issue: Issue) {
     const details = reportDetails(state)
     forceColumn(battle, true, details?.attack, portraits?.attack)
     forceColumn(battle, false, details?.defense, portraits?.defense)
-    showAftermath(details)
+    showAftermath(battle, details)
     byId('battle-text').textContent = summary(state, battle)
     byId('battle-orbit').replaceChildren(!report && battle.kind === 'orbit' && !battle.defense
       ? 'Unverteidigt' : orbitTag(state, battle.planet))

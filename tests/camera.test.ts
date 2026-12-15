@@ -12,16 +12,30 @@ function setup() {
     releasePointerCapture: (id: number) => captures.delete(id),
   })
   const tap = vi.fn()
-  const camera = new Camera(surface as unknown as HTMLCanvasElement, vi.fn(), tap)
+  const navigate = vi.fn()
+  const camera = new Camera(surface as unknown as HTMLCanvasElement, vi.fn(), tap, navigate)
   function pointer(type: string, id: number, x: number, y: number, button = 0) {
     surface.dispatchEvent(Object.assign(new Event(type), {
       pointerId: id, clientX: x + 20, clientY: y + 50, button,
     }))
   }
-  return { camera, pointer, captures, tap, surface }
+  return { camera, pointer, captures, tap, surface, navigate }
 }
 
 describe('Camera in CSS pixels', () => {
+  it('keeps focus for a tap and releases it on deliberate drag or zoom', () => {
+    const { camera, pointer, navigate } = setup()
+    camera.focus(60, 200)
+    pointer('pointerdown', 1, 100, 90)
+    pointer('pointerup', 1, 103, 90)
+    expect(navigate).not.toHaveBeenCalled()
+    pointer('pointerdown', 1, 100, 90)
+    pointer('pointerup', 1, 113, 90)
+    expect(navigate).toHaveBeenCalledOnce()
+    camera.zoomBy(1.2)
+    expect(navigate).toHaveBeenCalledTimes(2)
+  })
+
   it('distinguishes taps from cumulative drag and movement on release', () => {
     const { pointer, tap, camera } = setup()
     pointer('pointerdown', 1, 50, 90)
