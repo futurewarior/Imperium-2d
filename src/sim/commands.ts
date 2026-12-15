@@ -55,13 +55,15 @@ function applyCommand(state: GameState, { command, side }: Request): Result {
     if (command.type === 'advance') return { ok: true, state }
     if (command.type !== 'select') return reject(state, 'Die Kampagne ist beendet.')
   }
-  if (state.battle && command.type !== 'advance' && command.type !== 'resolveBattle' && command.type !== 'closeBattle') {
+  if (state.battle && command.type !== 'advance' && command.type !== 'resolveBattle'
+    && command.type !== 'playRound' && command.type !== 'closeBattle') {
     return reject(state, 'Zuerst das laufende Gefecht abschließen.')
   }
   switch (command.type) {
     case 'advance':
       return advance(state, command.elapsedMs, submitAi)
     case 'land':
+    case 'playRound':
     case 'resolveBattle':
     case 'closeBattle':
       return handleBattle(state, command, side)

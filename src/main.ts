@@ -73,7 +73,7 @@ function update(command?: Exclude<Command, { type: 'advance' }>) {
   sampledAt = now
   if (!state.paused && elapsedMs > 0) apply({ type: 'advance', elapsedMs })
   // Contact during catch-up takes precedence over the tap that triggered this update.
-  if (command && (!state.battle || command.type === 'resolveBattle' || command.type === 'closeBattle')) apply(command)
+  if (command && (!state.battle || command.type === 'resolveBattle' || command.type === 'playRound' || command.type === 'closeBattle')) apply(command)
   // Save the completed transition, including any contact, only once per update.
   if (state !== before) saves.status(storage.write(state))
   if (!state.paused) {

@@ -4,6 +4,9 @@ import { planetIds, type PlanetId } from '../data/sector'
 import { eventKinds, logLimit, type CampaignEvent } from '../sim/campaign'
 import { TICK_MS } from '../sim/clock'
 import type { Battle } from '../sim/combat'
+import { classIds } from '../data/classes'
+import { roundLimit, type Decision } from '../sim/rounds'
+import { skills, type Order } from '../sim/volley'
 import type { Flight, MovePlan } from '../sim/movement'
 import type { Job, Site } from '../sim/production'
 import type { GameState } from '../sim/state'
@@ -85,13 +88,17 @@ const battleFields = {
 
 const plainPlan = object<Omit<MovePlan, 'manifest'>>(planFields)
 const plainFlight = object<Omit<Flight, 'manifest'>>(flightFields)
-const plainBattle = object<Omit<Battle, 'lineup'>>(battleFields)
+const plainBattle = object<Omit<Battle, 'lineup' | 'orders'>>(battleFields)
 const mixedPlan = object<Required<MovePlan>>({ ...planFields, manifest })
 const mixedFlight = object<Required<Flight>>({ ...flightFields, manifest })
-const mixedBattle = object<Required<Battle>>({ ...battleFields, lineup })
+const mixedBattle = object<Required<Omit<Battle, 'orders'>>>({ ...battleFields, lineup })
+const order = object<Order>({ source: choice(...classIds), target: choice(...classIds), skill: choice(...skills) })
+const orders = list<Decision>((value): value is Decision => value === 'auto' || order(value), roundLimit)
+const directBattle = object<Required<Omit<Battle, 'lineup'>>>({ ...battleFields, orders })
+const directMixedBattle = object<Required<Battle>>({ ...battleFields, lineup, orders })
 const plan: Check<MovePlan> = (v): v is MovePlan => plainPlan(v) || mixedPlan(v)
 const flight: Check<Flight> = (v): v is Flight => plainFlight(v) || mixedFlight(v)
-const battle: Check<Battle> = (v): v is Battle => plainBattle(v) || mixedBattle(v)
+const battle: Check<Battle> = (v): v is Battle => plainBattle(v) || mixedBattle(v) || directBattle(v) || directMixedBattle(v)
 
 const common = {
   log: list(object<CampaignEvent>({ tick: count, kind: choice(...eventKinds), planet, side }), logLimit),

@@ -28,3 +28,12 @@ export function trainingState() {
     { type: 'order', id: 7, planet: 'asterion', product: 'walker' },
     { type: 'order', id: 8, planet: 'asterion', product: 'elite' }, play, wait(30000), stop)
 }
+
+// Reach Moros at the moment of first contact. The four passengers remain in orbit.
+export function morosContact() {
+  const first = act(trainingState(), { type: 'beginMove' }, { type: 'previewMove', to: 'silex' },
+    { type: 'setLoad', unit: 'troop', count: 1 }, { type: 'setLoad', unit: 'elite', count: 2 },
+    { type: 'setLoad', unit: 'walker', count: 1 }, { type: 'sendFleet' }, play, wait(7000), stop)
+  return act(first, { type: 'select', id: 'silex' }, { type: 'beginMove' }, { type: 'previewMove', to: 'moros' },
+    { type: 'sendFleet' }, play, wait(10000))
+}

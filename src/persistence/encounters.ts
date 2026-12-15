@@ -1,5 +1,6 @@
 import { planetIds } from '../data/sector'
-import { assessment, battleOutcome, type Battle } from '../sim/combat'
+import { settlement, battleOutcome, type Battle } from '../sim/combat'
+import { replay } from '../sim/rounds'
 import { group, specialists, type Formation } from '../sim/formations'
 import { aboardAt, fleetAt, groundAt, opponent, shipsAt } from '../sim/orbit'
 import type { GameState } from '../sim/state'
@@ -13,7 +14,11 @@ function consistent(state: GameState, battle: Battle): boolean {
   const b = group(defense, battle.lineup?.defense)
   if (specialists(a) > attack || specialists(b) > defense) return false
   const same = (x: Formation, y: Formation) => x.total === y.total && x.medium === y.medium && x.heavy === y.heavy
-  const left = assessment(battle).remaining
+  if (battle.orders) {
+    const match = replay(battle)
+    if (!match || !!match.verdict !== !!report) return false
+  }
+  const left = report ? settlement(battle).remaining : group(0)
   if (report) {
     const expected = battleOutcome(battle)
     if (report.winner !== expected.winner || report.survivors !== expected.survivors
@@ -43,7 +48,7 @@ export function validEncounters(state: GameState): boolean {
   if (battle.kind === 'ground') return !pendingBattles.length
   let previous = battle
   for (const next of pendingBattles) {
-    if (next.report || next.kind !== 'orbit' || next.id !== previous.id + 1
+    if (next.report || next.orders || next.kind !== 'orbit' || next.id !== previous.id + 1
       || planetIds.indexOf(next.planet) <= planetIds.indexOf(previous.planet)
       || !consistent(state, next)) return false
     previous = next

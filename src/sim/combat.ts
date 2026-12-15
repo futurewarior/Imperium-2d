@@ -4,6 +4,8 @@ import { aboardAt, cargoAt, fleetAt, groundAt, opponent, setGround, setOrbit, sh
 import { compare, group, ranks, specialists, type Formation, type Lineup } from './formations'
 import type { GameState } from './state'
 import { outcome, record } from './campaign'
+import { finishRounds, replay, type Decision } from './rounds'
+import type { Order } from './volley'
 
 interface Report {
   readonly winner: Faction
@@ -14,6 +16,7 @@ interface Report {
 }
 
 export interface Battle {
+  readonly orders?: readonly Decision[]
   readonly lineup?: Lineup
   readonly id: number
   readonly planet: PlanetId
@@ -27,6 +30,7 @@ export interface Battle {
 
 export type BattleCommand =
   | { type: 'land', planet: PlanetId }
+  | { type: 'playRound', id: number, turn: number, order: Order }
   | { type: 'resolveBattle', id: number }
   | { type: 'closeBattle', id: number }
 
@@ -100,14 +104,21 @@ export function forces(a: Formation, b: Formation) {
   return { attack: a.total, defense: b.total, ...(specialists(a) || specialists(b) ? { lineup } : {}) }
 }
 
-type Forces = Pick<Battle, 'kind' | 'attack' | 'defense' | 'attacker' | 'defender' | 'lineup'>
+type Forces = Pick<Battle, 'kind' | 'attack' | 'defense' | 'attacker' | 'defender' | 'lineup' | 'orders'>
 export function assessment({ kind, attack, defense, lineup }: Forces) {
   return compare(kind, group(attack, lineup?.offense), group(defense, lineup?.defense))
 }
 
-export function battleOutcome(battle: Forces): Omit<Report, 'cargoLost'> {
+export function settlement(battle: Forces) {
+  if (!battle.orders) return assessment(battle)
+  const result = replay(battle)?.verdict
+  if (!result) throw new Error('Das Rundengefecht ist noch offen.')
+  return { won: result.winner === battle.attacker, remaining: result.remaining }
+}
+
+export function battleOutcome(battle: Forces, result = settlement(battle)): Omit<Report, 'cargoLost'> {
   const { attack, defense, attacker, defender } = battle
-  const { won, remaining } = assessment(battle)
+  const { won, remaining } = result
   const survivors = remaining.total
   return {
     winner: won ? attacker : defender, survivors,
@@ -118,8 +129,9 @@ export function battleOutcome(battle: Forces): Omit<Report, 'cargoLost'> {
 
 function resolve(state: GameState, battle: Battle): GameState {
   const { planet, kind, attacker } = battle
-  const outcome = battleOutcome(battle)
-  const { remaining } = assessment(battle)
+  const result = settlement(battle)
+  const outcome = battleOutcome(battle, result)
+  const { remaining } = result
   const won = outcome.winner === attacker
   let next: GameState
   let cargoLost = 0
@@ -158,9 +170,22 @@ export function handleBattle(state: GameState, command: BattleCommand, side: Sid
   }
   const { battle } = state
   if (!battle || command.id !== battle.id) return blocked('Keine passende Gefechtsnummer.')
-  if (command.type === 'resolveBattle') {
+  if (command.type === 'resolveBattle' || command.type === 'playRound') {
     if (battle.report) return blocked('Gefecht bereits ausgewertet.')
-    const resolved = resolve(state, battle)
+    let final = battle
+    if (command.type === 'playRound') {
+      const { order, turn } = command
+      if (turn !== (battle.orders?.length ?? 0) + 1) return blocked('Diese Runde ist nicht mehr aktuell.')
+      if (!order || typeof order !== 'object') return blocked('Ungültiger Einsatzbefehl.')
+      const { source, target, skill } = order
+      final = { ...battle, orders: [...(battle.orders ?? []), { source, target, skill }] }
+      const match = replay(final)
+      if (!match) return blocked('Klasse, Ziel oder Reserve nicht verfügbar.')
+      if (!match.verdict) return { ok: true, state: { ...state, battle: final } }
+    } else if (battle.orders) {
+      final = { ...battle, orders: finishRounds(battle) }
+    }
+    const resolved = resolve(state, final)
     const result = outcome(resolved)
     return { ok: true, state: result && !outcome(state)
       ? record(resolved, result, battle.planet, battle.attacker) : resolved }
