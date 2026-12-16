@@ -1,3 +1,5 @@
+@import './codex.css';
+
 /* One route into the archive from each surface. */
 #ledger-open { text-align: left; position: relative; border-bottom: 1px solid var(--trim) }
 #ledger-open .kicker { display: block }
@@ -50,8 +52,8 @@
 .archive-wallet { margin-left: auto; display: flex; align-items: baseline; gap: 10px; font-size: 14px; flex-wrap: wrap }
 #archive-income { color: #90e7c2 }
 #archive-close { border: 1px solid var(--line); background: #1b2a3d }
-#archive-tabs { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #0c1520 }
-#archive-tabs button { font-size: 15px; color: #ccd9e5; border-bottom: 1px solid var(--line) }
+#archive-tabs { flex: none; display: flex; flex-wrap: wrap; background: #0c1520 }
+#archive-tabs button { flex: 1 0 auto; padding: 0 2px; font-size: 1rem; color: #ccd9e5; border-bottom: 1px solid var(--line) }
 #archive-tabs button[aria-pressed=true] {
   background: linear-gradient(transparent, #c59c5b29); color: #ffda92; box-shadow: inset 0 -2px var(--gold);
 }
@@ -164,7 +166,7 @@
   #archive-title { font-size: 21px; gap: 6px }
   #archive-title svg { width: 17px; height: 17px }
   #archive-state { font-size: 10px; letter-spacing: .5px }
-  #archive-tabs button { font-size: 13px }
+  #archive-tabs button { font-size: .87rem }
   .archive-wallet { font-size: 13px; gap: 0 9px }
   .folio-hero { padding: 11px; min-height: 118px }
   .folio-title { font-size: 29px }
@@ -192,7 +194,7 @@
   #archive header { gap: 6px }
   #archive-title svg, .decree h4 svg { display: none }
   .archive-wallet { display: grid; line-height: 1.2 }
-  #archive-tabs button { font-size: 12px }
+  #archive-tabs button { font-size: .8rem }
   #archive h4 { font-size: 18px }
   .decree { padding: 7px }
   .decree span, .decree button { font-size: 12px }

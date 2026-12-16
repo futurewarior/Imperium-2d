@@ -1,15 +1,17 @@
 import { activeArmies, playerOf } from '../data/addons/registry'
 import { classIds, classNames, type ClassId } from '../data/classes'
 import { factions, planetIds, worlds, type Faction, type PlanetId } from '../data/sector'
+import { codex, type CodexEntry } from '../data/codex'
 import { dailyIncome } from '../sim/charters'
 import type { GameState } from '../sim/state'
 import { classPage, factionPage, sectorPage } from './archivePages'
+import { codexReader, readingLink } from './codexReader'
 import { byId } from './dom'
 import { worldPage, worldRole, type Enact } from './economy'
 import { factionTag } from './forces'
 import { el, link } from './folio'
 
-const groups = { sector: 'Sektor', worlds: 'Welten', factions: 'Fraktionen', classes: 'Einheiten' }
+const groups = { library: 'Archiv', sector: 'Sektor', worlds: 'Welten', factions: 'Fraktionen', classes: 'Einheiten' }
 type Section = keyof typeof groups
 
 export function archivePanel(initial: GameState, pause: () => void, enact: Enact) {
@@ -24,6 +26,14 @@ export function archivePanel(initial: GameState, pause: () => void, enact: Enact
   const selector = byId<HTMLSelectElement>('archive-entry')
   const tabs = byId('archive-tabs')
   const status = byId('archive-receipt')
+
+  const reader = codexReader(dialog, list, body, browse)
+
+  function read(entry: CodexEntry) {
+    reader.select(entry)
+    show('library')
+    body.focus({ preventScroll: true })
+  }
 
   function browse(id: PlanetId) {
     world = id
@@ -61,15 +71,22 @@ export function archivePanel(initial: GameState, pause: () => void, enact: Enact
     byId('archive-bank').textContent = state.requisition.toLocaleString('de-AT') + ' Req.'
     byId('archive-income').textContent = '+' + dailyIncome(state) + ' / Tag'
     switch (next) {
+      case 'library':
+        reader.show()
+        break
       case 'sector':
         list.replaceChildren()
         selector.replaceChildren()
         body.replaceChildren(sectorPage(state, browse))
         break
-      case 'worlds':
+      case 'worlds': {
         index(planetIds, world, id => worlds[id].name, browse)
-        body.replaceChildren(worldPage(state, world, enact, browse))
+        const page = worldPage(state, world, enact, browse)
+        const entry = codex.find(e => e.category === 'Planet' && e.planet === world)
+        if (entry) page.append(readingLink(entry, read))
+        body.replaceChildren(page)
         break
+      }
       case 'factions':
         index<Faction>([...activeArmies(state), 'neutral'], faction, id => '[' + factions[id].short[0] + '] ' + factions[id].short,
           id => { faction = id; show('factions') }, factionTag)
@@ -78,7 +95,7 @@ export function archivePanel(initial: GameState, pause: () => void, enact: Enact
         break
       case 'classes':
         index(classIds, unit, id => classNames[id], id => { unit = id; show('classes') })
-        body.replaceChildren(classPage(state, unit))
+        body.replaceChildren(classPage(state, unit, read))
         break
     }
     body.scrollTop = restoreScroll ? scroll : 0
@@ -99,7 +116,7 @@ export function archivePanel(initial: GameState, pause: () => void, enact: Enact
     show(first)
   }
 
-  byId('archive-open').onclick = () => open('sector')
+  byId('archive-open').onclick = () => open('library')
   byId('ledger-open').onclick = () => open('sector')
   byId('world-open').onclick = () => open('worlds')
   byId('archive-close').onclick = () => dialog.close()

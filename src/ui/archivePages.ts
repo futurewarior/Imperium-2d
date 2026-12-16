@@ -1,5 +1,6 @@
 import { activeArmies, campaignFor, capitalOf, objectiveOf, playerOf } from '../data/addons/registry'
 import { classNames, theatreOf, unitStats, type Army, type ClassId } from '../data/classes'
+import { codex, type CodexEntry } from '../data/codex'
 import { classLore, factionLore, sectorLore } from '../data/lore'
 import { productFor, products, productIds } from '../data/production'
 import { factions, planetIds, routes, worlds, type Faction } from '../data/sector'
@@ -8,6 +9,7 @@ import { dayOf } from '../sim/clock'
 import type { GameState } from '../sim/state'
 import { hitPoints } from '../sim/volley'
 import { unitArt } from './arsenal'
+import { readingLink } from './codexReader'
 import { worldRole, type Browse } from './economy'
 import { el, globe, link } from './folio'
 import { factionTag } from './forces'
@@ -73,7 +75,7 @@ export function factionPage(state: GameState, side: Faction, browse: Browse) {
   return page
 }
 
-function regiment(state: GameState, id: ClassId, side: Army) {
+function regiment(state: GameState, id: ClassId, side: Army, read: (entry: CodexEntry) => void) {
   const info = unitStats(side, id)
   const ticks = buildTicks(state, side, id)
   const card = el('section', 'regiment ' + side)
@@ -82,10 +84,12 @@ function regiment(state: GameState, id: ClassId, side: Army) {
     el('p', '', info.cost + ' Req. · ' + (ticks < info.ticks ? info.ticks + ' → ' : '') + ticks + ' Ticks'),
     el('p', '', info.weapon))
   card.append(unitArt(side, id), data, el('p', 'regiment-tale', classLore[side][id]))
+  const entry = codex.find(e => e.category === 'Einheit' && e.army === side && e.unit === id)
+  if (entry) card.append(readingLink(entry, read))
   return card
 }
 
-export function classPage(state: GameState, id: ClassId) {
+export function classPage(state: GameState, id: ClassId, read: (entry: CodexEntry) => void) {
   const page = el('article', 'folio-class')
   const [player, rival] = activeArmies(state)
   const stats = unitStats(player, id)
@@ -94,7 +98,7 @@ export function classPage(state: GameState, id: ClassId) {
   facts.append(el('span', '', 'Stärke ' + stats.power), el('span', '', hitPoints(player, id) + ' LP'),
     el('span', '', 'Kontert ' + classNames[stats.strong]), el('span', '', 'Schwach gegen ' + classNames[stats.weak]))
   const cards = el('div', 'regiments')
-  cards.append(regiment(state, id, player), regiment(state, id, rival))
+  cards.append(regiment(state, id, player, read), regiment(state, id, rival, read))
   page.append(el('span', 'kicker', theater), el('h3', 'folio-title', classNames[id]), facts, cards)
   return page
 }

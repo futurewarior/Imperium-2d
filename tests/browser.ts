@@ -25,6 +25,7 @@ export async function checkLayout(page: Page) {
       + '#arena, #arena-commands, #arena-guide, #field, #console, #round-record, .strike, .arena-head, .squad, .squad > div, '
       + '#save-review, #recruit, #briefing, #faction-choices, .rivals, #rival-choices, #review-warning, #review-summary, .save-heading, '
       + '#archive, #archive-body, #archive-tabs, #archive-index, #archive-receipt, #archive-pager, #world-open, '
+      + '#codex-tools, #codex-nav, .codex-position, .codex-name, .codex-cover, .codex-empty, .codex-link, '
       + '.decree, .decrees, .charter-panel, .regiment, .folio-brief, .folio-routes, .sector-index, '
       + '#compare-units, .counter-unit, .counter-score, .confirm-row, #load-classes, .load-row, .design'
     )].filter(element => element.scrollWidth > element.clientWidth)

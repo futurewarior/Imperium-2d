@@ -8,6 +8,14 @@ Der Test hat einen eigenen automatischen Spielstand. Die Kampagne der Hauptversi
 
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 38 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium, Chaos und Nietklans. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
+## Das Vespera-Archiv · v2.6.0
+
+Öffne **Spielmenü → Kodex · Vespera → Archiv**. Die 38 Einträge umfassen sechs Chroniken, acht Planeten, 18 Einheiten und sechs Fraktionstexte. Du kannst **Fraktion** und **Kategorie** kombinieren. Die Pfeile blättern nur durch die Treffer. Auf dem Handy öffnet **Verzeichnis** die Liste, **Zum Text** bringt dich zur aktuellen Seite zurück.
+
+**Zum Ausprobieren** wähle **Nietklans → Einheit**. Auch in einer Partie Imperium gegen Chaos findest du alle sechs Karten vom Klauber bis zum Hochofen. Wechsle bei gleicher Kategorie auf **Subsektor** und tippe auf **Filter zurücksetzen**, um wieder alle 38 Beiträge zu sehen.
+
+Die [Archivtexte](src/data/vespera.json) beschreiben die Überlieferung der Fraktionen. Besitz, Startwelten und Boni hängen von der Partie ab. So erzählt der Kodex vom Kaltguss auf Nivis, während **Welten** den tatsächlich verfügbaren Bonus zeigt. Bei den Nietklans beschleunigt Kaltguss Kreuzer und Schlachtschiffe. Unter jeder Einheitenkarte stehen die Grundwerte und Konter aus den Spielregeln. **Einheiten** zeigt die aktuellen Bauzeiten der beiden aktiven Seiten.
+
 ## Einheitenbilder · v2.5.0
 
 Im **Kodex → Einheiten** stehen sich die beiden aktiven Fraktionen je Klasse gegenüber. Bauaufträge, Einheitenübersicht und Rundengefechte verwenden dieselben 18 [freigegebenen Motive](assets/preview/). Die [Anleitung zum lokalen Blender-Export](media/blender/README.md) beschreibt auch die sechs Varianten für Orbit und Landung.
@@ -36,7 +44,7 @@ Wähle die Spezialisierung vor dem Bauauftrag. Für jede der sieben ausbaufähig
 | Elite | Pfandwacht | Brechhammer | Infanterie | 30 | 8 |
 | Läufer | Kesselgänger | Glutstempel | Elite | 44 | 10 |
 
-Alle Fraktionen verwenden dieselben Klassenkonter in automatischen und manuellen Gefechten. **Spielmenü → Kodex · Vespera** zeigt die Geschichte der aktiven Seiten und aller sechs Einheitentypen. Die [Paketanleitung](src/data/addons/README.md) beschreibt die lokale Registrierung. Das Spiel enthält alle Daten und Bilder in einer HTML-Datei.
+Alle Fraktionen verwenden dieselben Klassenkonter in automatischen und manuellen Gefechten. **Spielmenü → Kodex · Vespera → Fraktionen** zeigt die Geschichte der aktiven Seiten. Die [Paketanleitung](src/data/addons/README.md) beschreibt die lokale Registrierung. Das Spiel enthält alle Daten und Bilder in einer HTML-Datei.
 
 ### Testpartie auf Nivis
 
@@ -72,7 +80,7 @@ Beide Seiten beginnen mit 100 Requisition und je einer Fregatte und einem Bodent
 
 ## Phase 2 · Paket C · v2.2.0
 
-Öffne **Wirtschaft** im Planetenfenster oder tippe oben auf die **Requisition** für den Sektorüberblick. Auch im Spielmenü findest du den **Kodex · Vespera**. Seine vier Kapitel zeigen die Chronik des Subsektors, acht Welten mit Besitz und Reiserouten, die beiden Kriegsparteien und die neutralen Welten sowie sechs Einheitenklassen mit zwölf Modellen. Die Einträge sind offline verfügbar. Beim Öffnen pausiert die Kampagne. Blättern ändert weder die Kartenauswahl noch dein Guthaben. Erst **Fortsetzen** startet die Zeit wieder.
+Öffne **Wirtschaft** im Planetenfenster oder tippe oben auf die **Requisition** für den Sektorüberblick. Auch im Spielmenü findest du den **Kodex · Vespera**. Neben dem **Archiv** findest du dort unter **Sektor** den Überblick, unter **Welten** Besitz und Reiserouten, unter **Fraktionen** die Kriegsparteien und neutralen Welten sowie unter **Einheiten** sechs Klassen mit zwölf Modellen. Die Einträge sind offline verfügbar. Beim Öffnen pausiert die Kampagne. Blättern ändert weder die Kartenauswahl noch dein Guthaben. Erst **Fortsetzen** startet die Zeit wieder.
 
 ### Zehnt oder Spezialisierung im Imperium
 

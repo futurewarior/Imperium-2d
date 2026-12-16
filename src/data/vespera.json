@@ -1,0 +1,501 @@
+{
+  "schemaVersion": "1.0.0",
+  "game": "Imperium 2D",
+  "subsector": "Vespera",
+  "entries": [
+    {
+      "id": "KODEX-01",
+      "faction": "Subsektor",
+      "category": "Chronik",
+      "title": "Die Stille von Vespera",
+      "subtitle": "Der abgeschnittene Grenzsektor",
+      "paragraphs": [
+        "Ein gewaltiger Äthersturm schnitt die acht Welten von Vespera von den äußeren Sternenstraßen ab. Seitdem treiben verfallene Kathedral-Welten, Schrottgürtel und alte Schmieden in stürmischer Isolation.",
+        "Versorgung und Verstärkung von außen sind versiegt. Jede Fraktion muss aus den begrenzten Vorräten des Subsektors schöpfen und jeden Verlust mit eigenem Blut bezahlen."
+      ],
+      "quote": "Kein Hilferuf verlässt Vespera unversehrt – der Äther frisst die Worte, bevor die Sterne sie hören.",
+      "source": "Chronik des Vespera-Kommandos"
+    },
+    {
+      "id": "KODEX-02",
+      "faction": "Imperium",
+      "category": "Chronik",
+      "title": "Das Vespera-Kommando",
+      "subtitle": "Eisen, Eid und Reinheitssiegel",
+      "paragraphs": [
+        "Unter dem römischen „V“ halten die Streitkräfte des Imperiums die verbliebenen Bollwerke des Subsektors. Von Asterion und Karth aus sichern sie Werften, Routen und belagerte Welten.",
+        "Die Technologie wird wie ein heiliges Erbe gepflegt, doch die Fronten sind dünn besetzt. Jeder Vorstoß gegen die Zitadelle von Varkos verlangt höchsten Gehorsam."
+      ],
+      "quote": "Wir tragen das ‚V‘ nicht aus Stolz, sondern als Eid, dass die Dunkelheit hier endet.",
+      "source": "Leitspruch der Fünften"
+    },
+    {
+      "id": "KODEX-03",
+      "faction": "Chaos",
+      "category": "Chronik",
+      "title": "Der Aschenbund von Varkos",
+      "subtitle": "Glut, Eisen und gespaltener Ring",
+      "paragraphs": [
+        "Aus der düsteren Zitadellenwelt Varkos brach der Aschenbund hervor, getrieben von fanatischem Eifer und dem Willen zur Zerstörung. Dunkelroter Lack, verkohltes Eisen und glühende Optiken künden von seinem Vormarsch.",
+        "Von Moros aus entsendet er gewaltige Schlachtschiffe und ungestüme Sturmverbände. Für ihn ist der Krieg kein Mittel zum Zweck, sondern das eigene Wesen."
+      ],
+      "quote": "Wo der Sturm brennt, bleibt nichts Schwaches stehen.",
+      "source": "Litanei aus Varkos"
+    },
+    {
+      "id": "KODEX-04",
+      "faction": "Nietklans",
+      "category": "Chronik",
+      "title": "Die Nietklans von Nivis",
+      "subtitle": "Kaltguss, Zange und Schrott",
+      "paragraphs": [
+        "Auf den rauen Feldern von Nivis entstand die Macht der Nietklans aus Bergung, Härte und gnadenloser Praxis. Mit grünem Zangenwappen beanspruchen sie Wracks, Erze und umkämpfte Ruinen.",
+        "Während andere um Ideale ringen, sichern die Klans durch Kaltguss und schwere Maschinen den Nachschub an Eisen. Was andere wegwerfen, wird unter ihren Hämmern zur Waffe."
+      ],
+      "quote": "Ein guter Haken hält, was der Sturm losreißt – und ein schwerer Hammer fragt nicht nach Namen.",
+      "source": "Spruch der Bergungsgilden von Nivis"
+    },
+    {
+      "id": "KODEX-05",
+      "faction": "Imperium",
+      "category": "Planet",
+      "title": "Asterion",
+      "subtitle": "Imperiale Verwaltungs- und Bauwelt",
+      "paragraphs": [
+        "Asterion dient als imperiale Startwelt und festes Fundament des Vespera-Kommandos. Massive Steinkathedrale-Fundamente und eingespielte Baubrigaden beschleunigen hier den Gebäudebau spürbar.",
+        "Als alternativer Zehnt liefert Asterion +3, wenn unmittelbare Versorgung wichtiger ist als zügige Befestigungen. Unter dem römischen „V“ sichern hier Bau- und Versorgungsstäbe den Nachschub."
+      ],
+      "quote": "Ein starker Stein trägt jedes Gebet – und jede Festungsmauer.",
+      "source": "Bau- und Wachrolle von Asterion"
+    },
+    {
+      "id": "KODEX-06",
+      "faction": "Imperium",
+      "category": "Planet",
+      "title": "Karth",
+      "subtitle": "Glutdocks der imperialen Flotte",
+      "paragraphs": [
+        "Als imperiale Startwelt beherbergt Karth die „Glutdocks“, in denen sämtliche Schiffsklassen gebaut werden können. Glühende Schmiedehallen und riesige Trockendocks prägen das Gesicht des Planeten.",
+        "Alternativ lässt sich aus Karth ein Zehnt von +3 ziehen, falls rasche Mittel benötigt werden. Meister-Schmelzer überwachen hier jeden Rumpf, bevor er in den Äthersturm sticht."
+      ],
+      "quote": "Im Feuer der Glutdocks wird Eisen zu Gehorsam geschmiedet.",
+      "source": "Schmiedebuch der Glutdocks von Karth"
+    },
+    {
+      "id": "KODEX-07",
+      "faction": "Subsektor",
+      "category": "Planet",
+      "title": "Helion",
+      "subtitle": "Schlüsselwelt der Ringwache",
+      "paragraphs": [
+        "Helion ist eine umkämpfte Schlüsselwelt, deren „Ringwache“ die Fregattenproduktion antreibt. Jede Fraktion, die Helion hält, kann wendige Kriegsschiffe für den Sektor fertigen.",
+        "Wird stattdessen der alternative Zehnt erhoben, bringt Helion starke +6 ein. Wer hier herrscht, wägt stets zwischen schneller Flottenverstärkung und hohem Ertrag ab."
+      ],
+      "quote": "Wer den Ring hält, bestimmt, welches Schiff die Enge durchquert.",
+      "source": "Flottenprotokoll der Ringwache"
+    },
+    {
+      "id": "KODEX-08",
+      "faction": "Nietklans",
+      "category": "Planet",
+      "title": "Nivis",
+      "subtitle": "Startwelt des Kaltgusses",
+      "paragraphs": [
+        "Nivis ist die raue Startwelt der Nietklans und berühmt für den „Kaltguss“, der Kreuzer und Elite hervorbringt. In eisigen Hallen werden Metalle unter Druck und Kälte zu zähem Kriegsgerät geformt.",
+        "Alternativ wirft Nivis einen Zehnt von +4 ab, wenn schnelle Ressourcen gefragt sind. Für die Klans bleibt es der Ort, an dem Härte über jedes Schwert entscheidet."
+      ],
+      "quote": "Kälte härtet den Stahl, und der Druck zwingt ihn in Form.",
+      "source": "Kodex des Kaltgusses von Nivis"
+    },
+    {
+      "id": "KODEX-09",
+      "faction": "Subsektor",
+      "category": "Planet",
+      "title": "Lyra",
+      "subtitle": "Schlüsselwelt für Infanterie und Elite",
+      "paragraphs": [
+        "Lyra ist eine hart umkämpfte Schlüsselwelt mit Fokus auf Infanterie und Elite. Dichte Siedlungs- und Kasernenbezirke stellen kampfbereite Fußtruppen und Elitesoldaten für den Sektor bereit.",
+        "Als alternativer Zehnt liefert Lyra +4. Jede Fraktion auf Lyra muss entscheiden, ob sie Truppen aushebt oder den direkten Tribut einzieht."
+      ],
+      "quote": "Städte fallen, doch ein geschlossenes Regiment hält die Linie.",
+      "source": "Aushebungsregister von Lyra"
+    },
+    {
+      "id": "KODEX-10",
+      "faction": "Subsektor",
+      "category": "Planet",
+      "title": "Silex",
+      "subtitle": "Schlüsselwelt der Läuferproduktion",
+      "paragraphs": [
+        "Silex ist eine umkämpfte Schlüsselwelt, deren Schwerindustrie auf die Läuferproduktion ausgerichtet ist. Schwere Montagewerke fertigen zweibeinige Kriegsläufer für den harten Einsatz am Boden.",
+        "Alternativ bringt Silex +5 als Zehnt ein, wenn der Bedarf an Ressourcen überwiegt. Wenn Läufer auf Silex anlaufen, bebt der Boden unter jeder Stufe."
+      ],
+      "quote": "Wo der Läufer schreitet, weicht selbst der dickste Wall.",
+      "source": "Werkstatthandbuch von Silex"
+    },
+    {
+      "id": "KODEX-11",
+      "faction": "Chaos",
+      "category": "Planet",
+      "title": "Moros",
+      "subtitle": "Chaos-Startwelt der Schlachtschiffe",
+      "paragraphs": [
+        "Moros ist die Startwelt des Chaos und auf die Schlachtschiffproduktion spezialisiert. Zwischen Vulkanasche und glühenden Hellingen entstehen kolossale Kriegsschiffe des Aschenbundes.",
+        "Der alternative Zehnt von Moros beträgt +3. Für seine Anhänger ist die Welt ein schwarzer Altar, aus dem vernichtende Flotten emporsteigen."
+      ],
+      "quote": "Aus Asche und Rauch erhebt sich der Bug, der Welten spaltet.",
+      "source": "Predigt der Schwarzen Glut"
+    },
+    {
+      "id": "KODEX-12",
+      "faction": "Chaos",
+      "category": "Planet",
+      "title": "Varkos",
+      "subtitle": "Chaos-Zitadelle und Kampagnenziel",
+      "paragraphs": [
+        "Varkos ragt als finstere Zitadelle des Chaos über den Subsektor und bildet das Hauptziel des Imperiums. Geschwärzte Bastionen und unerbittliche Verteidiger machen die Welt zu einem Bollwerk.",
+        "Für den Aschenbund ist Varkos Herz und Zuflucht, für das Imperium das entscheidende Kampagnenziel. Solange Varkos steht, bleibt der Krieg in Vespera unentschieden."
+      ],
+      "quote": "Wer Varkos bezwingt, zwingt den Sturm auf die Knie.",
+      "source": "Einsatzbefehl des Vespera-Kommandos"
+    },
+    {
+      "id": "KODEX-13",
+      "faction": "Imperium",
+      "category": "Einheit",
+      "title": "Legionär",
+      "subtitle": "Disziplinierte Sektor-Infanterie mit Kabel-Gewehr",
+      "paragraphs": [
+        "Ausgestattet mit Gasmasken-Visier und schwerem Kabel-Gewehr bildet der Legionär das verlässliche Rückgrat der imperialen Infanterie. Er hält Stellungen, sichert Versorgungswege und widersteht dem Druck des Sturms.",
+        "Seine Stärke liegt im geschlossenen Verband und diszipliniertem Feuer, während schwere Panzerung ihn vor offenen Flanken schützen muss. Er steht für den nüchternen Eid des Vespera-Kommandos."
+      ],
+      "quote": "Ein Schritt vor, kein Zoll zurück – so hält das ‚V‘ die Linie.",
+      "source": "Felddienstordnung des Vespera-Kommandos"
+    },
+    {
+      "id": "KODEX-14",
+      "faction": "Imperium",
+      "category": "Einheit",
+      "title": "Goldene Wacht",
+      "subtitle": "Schwere imperiale Schocktruppen-Elite mit Reinheitssiegeln",
+      "paragraphs": [
+        "In dunkel gepanzerter Plattenrüstung mit goldenen Kanten, Reinheitssiegeln und schwerem Gewehr bricht die Goldene Wacht durch umkämpfte Linien. Sie schlägt feindliche Infanterie nieder und fängt harte Gegenstöße ab.",
+        "Ihre Rüstung trotzt schwerem Beschuss, doch ihr Einsatz verlangt sorgfältige Führung und Nachschub. Wo die Goldene Wacht erscheint, weicht der Zweifel."
+      ],
+      "quote": "Gold am Harnisch ist kein Prunk – es ist das Zeichen, dass wir nicht fliehen.",
+      "source": "Ehrenrolle der Goldenen Wacht"
+    },
+    {
+      "id": "KODEX-15",
+      "faction": "Imperium",
+      "category": "Einheit",
+      "title": "Koloss",
+      "subtitle": "Zweibeiniger Kampfläufer mit Autokanone, Klaue und Schloten",
+      "paragraphs": [
+        "In olivgrüner, cremeweißer und marineblauer Panzerung mit goldenen Zierleisten sowie Reinheitssiegeln schreitet der Koloss über das Schlachtfeld. Mit Zwillings-Autokanone und Greifklaue bricht er feindliche Linien.",
+        "Gegen konzentriertes Schwerfeuer braucht er Flankenschutz, doch seine Präsenz verändert jede Schlacht. Jeder Schritt des Kolosses lässt den Boden erbeben."
+      ],
+      "quote": "Wo der Koloss steht, endet der Vormarsch des Feindes.",
+      "source": "Technisches Handbuch von Silex"
+    },
+    {
+      "id": "KODEX-16",
+      "faction": "Imperium",
+      "category": "Einheit",
+      "title": "Lichtfalke",
+      "subtitle": "Gotische Kathedral-Fregatte mit Twin-Ionentriebwerken",
+      "paragraphs": [
+        "Mit gotischem Kathedralrumpf und Twin-Ionentriebwerken jagt die Lichtfalke wendige Ziele und sichert orbitale Routen. Sie glänzt bei Aufklärung, Abfangmanövern und schnellen Vorstößen.",
+        "Gegen schwere Großkampfschiffe bleibt ihr Rumpf verwundbar, weshalb sie im Rudel oder als Schirm operiert. Sie ist der flinke Speer der imperialen Flotte."
+      ],
+      "quote": "Schnell wie das Licht, scharf wie ein Schwur im Äthersturm.",
+      "source": "Flottenregister der Ringwache"
+    },
+    {
+      "id": "KODEX-17",
+      "faction": "Imperium",
+      "category": "Einheit",
+      "title": "Aurelia",
+      "subtitle": "Gotischer Kathedralkreuzer mit weiß-goldenem Rammbug",
+      "paragraphs": [
+        "Mit spitzen Kathedraltürmen, Spitzbogen-Geschützbänken und gepanzertem Rammbug durchstößt die Aurelia feindliche Verbände. Sie stellt Kreuzer, deckt Fregatten und hält das Zentrum im Raumgefecht.",
+        "Trotz ihrer Wucht ist sie träger als Fregatten und braucht Rückhalt gegen Schwarmangriffe. Ihr Bug spaltet Formationen wie ein geweihter Keil."
+      ],
+      "quote": "Wenn die Aurelia den Bug senkt, zerbricht jede Linie.",
+      "source": "Werftchronik der Glutdocks von Karth"
+    },
+    {
+      "id": "KODEX-18",
+      "faction": "Imperium",
+      "category": "Einheit",
+      "title": "Bastion",
+      "subtitle": "Kolossale imperiale Festungs-Zitadelle im All",
+      "paragraphs": [
+        "Als kolossale Festungs-Zitadelle im All beherrscht die Bastion ganze Gefechtszonen mit überwältigender Feuerkraft und Panzerung. Sie zerschlägt Kreuzer und Belagerungsverbände mit unerbittlicher Wucht.",
+        "Ihre gewaltige Masse macht sie schwerfällig gegen flinke Flankenmanöver, doch sie ist das Herz jeder Großoffensive. Wo die Bastion kreuzt, weicht der Sturm."
+      ],
+      "quote": "Eine bewegliche Kathedrale aus Eisen und Eid, die niemals wankt.",
+      "source": "Großadmiralitäts-Akte Vespera"
+    },
+    {
+      "id": "KODEX-19",
+      "faction": "Chaos",
+      "category": "Einheit",
+      "title": "Aschenbund",
+      "subtitle": "Fanatische Sturm-Infanterie in zerfetztem Mantel",
+      "paragraphs": [
+        "Mit zerfetzten Mänteln, Gitterhelm, glühenden Orange-Optiken und Stachelpanzerung stürmt der Aschenbund furchtlos in den Kampf. Seine Krieger binden den Feind in zähen Nah- und Feuergefechten.",
+        "Ihre Fanatik ersetzt keine schwere Panzerung, macht sie aber in Masse zu einer unberechenbaren Gefahr. Sie tragen den Brand von Varkos in jede Bresche."
+      ],
+      "quote": "Wir brennen schon, bevor der erste Schuss fällt.",
+      "source": "Litanei des Aschenbundes"
+    },
+    {
+      "id": "KODEX-20",
+      "faction": "Chaos",
+      "category": "Einheit",
+      "title": "Blutgarde",
+      "subtitle": "Gehörnte schwere Chaos-Elite mit Gurt-Sturmkanone",
+      "paragraphs": [
+        "In dunkelrot-eiserner Stachelrüstung mit bronzefarbenen Zierkanten, gehörntem Helm und gurtgespeister Sturmkanone walzt die Blutgarde durch feindliche Linien. Sie erzwingt blutige Durchbrüche gegen harte Ziele.",
+        "Ihre Wucht fordert hohen Tribut an Munition und Nachschub, doch im Sturm ist sie kaum aufzuhalten. Sie verkörpert den rücksichtslosen Kern des Chaos."
+      ],
+      "quote": "Blut am Horn und Feuer im Lauf – so öffnet die Garde das Tor.",
+      "source": "Chronik der Schwarzen Glut"
+    },
+    {
+      "id": "KODEX-21",
+      "faction": "Chaos",
+      "category": "Einheit",
+      "title": "Malmer",
+      "subtitle": "Stachelbewehrter Chaos-Läufer mit Rotationskanone und Klaue",
+      "paragraphs": [
+        "Mit stachelbewehrtem Rumpf, Ketten, zerschlissenem Banner und glühenden Orange-Augen walzt der Malmer durch feindliche Stellungen. Seine schwere Rotationskanone und Greifklaue richten verheerenden Schaden an.",
+        "Konzentriertes Schwerfeuer und Flankenangriffe können ihn ausbremsen, doch sein Anprall ist verheerend. Er ist der wandelnde Albtraum jeder Verteidigung."
+      ],
+      "quote": "Kein Wall ist so hoch, dass die Klaue des Malmers ihn nicht greift.",
+      "source": "Belagerungsbericht von Moros"
+    },
+    {
+      "id": "KODEX-22",
+      "faction": "Chaos",
+      "category": "Einheit",
+      "title": "Dorn",
+      "subtitle": "Chaos-Fregatte mit Klingen-Auslegern und Rückenfinne",
+      "paragraphs": [
+        "Mit geschwungenen Klingen-Auslegern und markanter Rückenfinne schlägt die Dorn schnell und grausam zu. Sie jagt leichte Schiffe, stört Routen und reißt Lücken in feindliche Schirme.",
+        "Gegen schwere Schlachtschiffe ist sie unterlegen, doch in schnellen Wolfsrudeln ist sie tödlich. Ihr Rumpf gleicht einer Klinge im schwarzen Sturm."
+      ],
+      "quote": "Ein Schnitt im Dunkeln, und das Schiff blutet aus.",
+      "source": "Flottenbuch des Aschenbundes"
+    },
+    {
+      "id": "KODEX-23",
+      "faction": "Chaos",
+      "category": "Einheit",
+      "title": "Nachtwind",
+      "subtitle": "Chaos-Kreuzer mit Klingenflügeln und Stachelkamm",
+      "paragraphs": [
+        "Weit geschwungene Klingenflügel, Stachelkamm, Kielkette und das gespaltene Ring-Emblem prägen den Nachtwind. Mit glühenden Heckdüsen stößt er in mittlere Verbände vor und zerreißt feindliche Kreuzer.",
+        "Gegen wendige Kleinschiffe braucht er Begleitschutz, doch im offenen Schlagabtausch ist er gnadenlos. Er trägt das Schreien des Sturms in jedes System."
+      ],
+      "quote": "Wo der Nachtwind weht, bleibt kein Rumpf unversehrt.",
+      "source": "Kriegsrolle von Varkos"
+    },
+    {
+      "id": "KODEX-24",
+      "faction": "Chaos",
+      "category": "Einheit",
+      "title": "Abgrund",
+      "subtitle": "Chaos-Schlachtschiff mit schwarzer Zitadelle und Reißzahn-Bug",
+      "paragraphs": [
+        "Mit finsterer Kathedral-Zitadelle, mehrfachen Deckgeschützen und gezacktem Reißzahn-Rammbug zermalmt die Abgrund selbst stärkste Flottenverbände. Sie beherrscht den Raum durch Masse und Breitseiten.",
+        "Ihre Trägheit macht sie anfällig für geschickte Umfassungen, doch frontal ist sie ein Bollwerk des Schreckens. Sie ist der schwarze Altar aus den Hellingen von Moros."
+      ],
+      "quote": "In den Reißzahn der Abgrund fällt jeder Stern, der zu nah kommt.",
+      "source": "Prophezeiung von Moros"
+    },
+    {
+      "id": "KODEX-25",
+      "faction": "Nietklans",
+      "category": "Einheit",
+      "title": "Klauber",
+      "subtitle": "Bergungs-Infanterie mit Funkenregen und Schrottwaffen",
+      "paragraphs": [
+        "Mit geflickter Panzerung, Atemmaske sowie Werkzeug- und Schrottwaffen durchkämmen Klauber Ruinen und Schlachtfelder. Ihr „Funkenregen“ deckt Gegner ein und sichert Wracks sowie Stellungen.",
+        "Als leichte bis mittlere Infanterie sind sie auf Masse und Deckung angewiesen, arbeiten aber unermüdlich. Sie finden Wert dort, wo andere nur Asche sehen."
+      ],
+      "quote": "Ein Funke genügt, um aus altem Eisen ein neues Feuer zu wecken.",
+      "source": "Bergungsprotokoll von Nivis"
+    },
+    {
+      "id": "KODEX-26",
+      "faction": "Nietklans",
+      "category": "Einheit",
+      "title": "Pfandwacht",
+      "subtitle": "Schwere Klan-Elite mit Kettenpanzer und Brechhammer",
+      "paragraphs": [
+        "In genieteter moosgrün-rostroter Rüstung mit Brustketten, glühendem Visier und langem hydraulischem „Brechhammer“ zerschlägt die Pfandwacht harte Ziele. Sie sprengt Schotts und Linien mit brutaler Wucht.",
+        "Gegen anhaltendes Schwerfeuer braucht sie Deckung, doch im Nahkampf fordert sie jeden Tribut ein. Sie pfändet den Sieg mit Eisen und Druck."
+      ],
+      "quote": "Der Brechhammer fragt nicht nach Titel – er knackt jedes Schloss.",
+      "source": "Gesetz der Pfandwacht"
+    },
+    {
+      "id": "KODEX-27",
+      "faction": "Nietklans",
+      "category": "Einheit",
+      "title": "Kesselgänger",
+      "subtitle": "Schwerer Klan-Läufer mit Schloten, Manometer und Glutstempel",
+      "paragraphs": [
+        "Unter einem runden Panzerdom mit rauchenden Schloten und großem Druckmanometer führt der Kesselgänger Zwillings-Rotationskanone und Greifklaue. Mit dem „Glutstempel“ zermalmt er Truppen und Stellungen.",
+        "Überhitzung und schwerer Beschuss setzen ihm zu, doch im Nahkampf ist sein Griff unerbittlich. Er ist ein dampfendes Koloss-Herz aus Stahl und Zorn."
+      ],
+      "quote": "Steigt der Druck am Manometer, fällt die nächste Mauer.",
+      "source": "Kesselbuch der Hämmerer von Silex"
+    },
+    {
+      "id": "KODEX-28",
+      "faction": "Nietklans",
+      "category": "Einheit",
+      "title": "Beißkiel",
+      "subtitle": "Bergungs-Fregatte mit gezahnter Kielzange am Bug",
+      "paragraphs": [
+        "Mit genieteten Platten, Deckkranen und der gezahnten „Kielzange“ am Bug packt die Beißkiel flinke Ziele und Wracks im Orbit. Sie eignet sich für Überfälle, Blockaden und das Festhalten angeschlagener Schiffe.",
+        "Gegen schwerste Großkampfschiffe braucht sie Rückhalt, doch im Zugriff ist sie zäh und schnell. Was die Kielzange fasst, lässt sie nicht mehr los."
+      ],
+      "quote": "Einmal zugebissen, und der Kiel gehört dem Klan.",
+      "source": "Kaper- und Bergungsrolle von Nivis"
+    },
+    {
+      "id": "KODEX-29",
+      "faction": "Nietklans",
+      "category": "Einheit",
+      "title": "Lastkran",
+      "subtitle": "Bergungskreuzer mit Deckkran und doppelten Greifarmen",
+      "paragraphs": [
+        "Mit einem großen Gittermast-Kran auf dem Oberdeck und zwei vorgestreckten Greifarmen am Bug zieht der Lastkran Wracks heran und zerschlägt mittlere Ziele. Sein „Schleppfeld“ sichert Beute im Gefecht.",
+        "Gegen wendige Kleinschiffe und gezielte Flanken braucht er Schutz, doch seine Zugkraft ist unübertroffen. Er macht selbst zerstörte Rümpfe zur Waffe."
+      ],
+      "quote": "Wir ziehen das Eisen aus dem Feuer, ehe der Feind es kalt werden lässt.",
+      "source": "Werftakte des Eisenkiefer-Klans"
+    },
+    {
+      "id": "KODEX-30",
+      "faction": "Nietklans",
+      "category": "Einheit",
+      "title": "Hochofen",
+      "subtitle": "Industrieschlachtschiff mit Schloten, Schmelzöfen und Stachelramme",
+      "paragraphs": [
+        "Mit drei rauchenden Schloten, glühenden Schmelzöfen, Ladekränen und stachelbewehrter Pflug-Ramme walzt der Hochofen durch feindliche Flotten. Seine „Schlackeflut“ schmilzt Widerstand im direkten Angriff.",
+        "Seine gewaltige Masse macht ihn träge gegen schnelle Umfassungen, doch im Zentrum ist er ein glühendes Bollwerk. Er verwandelt jedes Gefecht in einen Schmelztiegel."
+      ],
+      "quote": "Wenn der Hochofen öffnet, fließt nur noch glühendes Eisen.",
+      "source": "Großschmiede-Chronik von Nivis"
+    },
+    {
+      "id": "KODEX-31",
+      "faction": "Imperium",
+      "category": "Fraktion",
+      "title": "Vespera-Kommando",
+      "subtitle": "Führungsstab unter Präfektin Cassia Vane",
+      "paragraphs": [
+        "Unter Präfektin Cassia Vane koordiniert das Vespera-Kommando Verteidigung, Nachschub und Offensiven des Imperiums im abgeschnittenen Sektor. Strenge Befehlsstrukturen und das römische „V“ halten die verbliebenen Linien zusammen.",
+        "Reibungen mit spezialisierten Gilden und knappe Vorräte fordern Vane täglich heraus. Dennoch bleibt die Zerschlagung von Varkos das oberste strategische Ziel."
+      ],
+      "quote": "Ordnung im Sturm ist kein Luxus – sie ist die einzige Mauer zwischen uns und dem Abgrund.",
+      "source": "Befehlsakte des Vespera-Kommandos"
+    },
+    {
+      "id": "KODEX-32",
+      "faction": "Imperium",
+      "category": "Fraktion",
+      "title": "Gilde der Steinernen Liturgie",
+      "subtitle": "Baumeister und Weihepriester von Asterion",
+      "paragraphs": [
+        "Auf Asterion verbindet die Gilde der Steinernen Liturgie schweren Festungsbau mit ritueller Weihe. Ihre Baumeister beschleunigen den Gebäudebau und sichern das bauliche Rückgrat des Imperiums.",
+        "Wenn akute Notlagen den alternativen Zehnt (+3) verlangen, ringt die Gilde um jedes Fundament. Kein Stein wird gesetzt, ohne dass sein Zweck im Dienst des Kommandos steht."
+      ],
+      "quote": "Was tief gegründet und recht geweiht ist, trägt die Last der Jahrhunderte.",
+      "source": "Bauchronik der Steinernen Liturgie"
+    },
+    {
+      "id": "KODEX-33",
+      "faction": "Imperium",
+      "category": "Fraktion",
+      "title": "Schmiedebrüder von Karth",
+      "subtitle": "Hüter der Glutdocks unter Torin Hald",
+      "paragraphs": [
+        "Angeführt von Meister-Schmelzer Torin Hald betreiben die Schmiedebrüder die „Glutdocks“ auf Karth. Dort entstehen sämtliche Schiffsklassen für die imperialen Flotten im Vespera-Subsektor.",
+        "Zwischen unaufhörlicher Werftarbeit und dem alternativen Zehnt (+3) wahren die Brüder den Takt. In ihren Hallen entscheidet Hitze über die Schlagkraft des gesamten Sektors."
+      ],
+      "quote": "Solange die Glutdocks brennen, hat das Imperium ein Schwert in der Hand.",
+      "source": "Schmiederegister von Karth"
+    },
+    {
+      "id": "KODEX-34",
+      "faction": "Chaos",
+      "category": "Fraktion",
+      "title": "Prediger der Schwarzen Glut",
+      "subtitle": "Fanatiker des Aschenbundes um Malakor",
+      "paragraphs": [
+        "Unter Aschenprophet Malakor dem Verbrannten deuten die Prediger der Schwarzen Glut den Äthersturm als heilige Läuterung. Sie treiben den Aschenbund in rücksichtslose Angriffe und opferreiche Stürme.",
+        "Gegenüber den Festungskommandanten von Varkos vertritt Malakor den kompromisslosen Vorstoß. Für ihn ist jedes Schlachtschiff aus Moros ein brennender Altar des Umbruchs."
+      ],
+      "quote": "Nur im Feuer wird das morsche Alte zu Asche, aus der das Neue wächst.",
+      "source": "Predigtrolle des Aschenbundes"
+    },
+    {
+      "id": "KODEX-35",
+      "faction": "Nietklans",
+      "category": "Fraktion",
+      "title": "Eisenkiefer-Klan",
+      "subtitle": "Bergungs- und Kaltguss-Macht unter Brok Eisenkiefer",
+      "paragraphs": [
+        "Auf Nivis führt Klan-Häuptling Brok Eisenkiefer den Eisenkiefer-Klan durch harten „Kaltguss“ und gnadenlose Bergung. Kreuzer und Eliteverbände entstehen aus unter Druck gehärtetem Metall.",
+        "Eisenkiefer misst Treue an geliefertem Eisen und Beute, nicht an großen Worten. Wenn Wracks treiben und Linien brechen, greift der Klan zuerst zu."
+      ],
+      "quote": "Wer das Eisen hält, bestimmt den Preis – und wer zögert, zahlt ihn.",
+      "source": "Klan-Gesetz von Nivis"
+    },
+    {
+      "id": "KODEX-36",
+      "faction": "Nietklans",
+      "category": "Fraktion",
+      "title": "Hämmerer von Silex",
+      "subtitle": "Läufer-Ingenieure unter Werkmeisterin Lira Vex",
+      "paragraphs": [
+        "Auf Silex fertigen die Hämmerer von Silex unter Werkmeisterin Lira Vex schwere zweibeinige Kriegsläufer. Ihre Werke prägen die Läuferproduktion oder liefern alternativ einen Zehnt von +5.",
+        "Lira Vex verteidigt die Montagehallen gegen jeden Zugriff, der die Maschinen verlangsamt. Jeder Läufer ist für sie ein Meisterwerk aus Druck, Stahl und Gehorsam."
+      ],
+      "quote": "Ein sauberer Schritt aus Stahl wiegt mehr als zehn Reden im Rat.",
+      "source": "Werkstattschwur von Silex"
+    },
+    {
+      "id": "KODEX-37",
+      "faction": "Subsektor",
+      "category": "Chronik",
+      "title": "Doktrin der Schlüsselwelten",
+      "subtitle": "Spezialisierung oder Zehnt im Vespera-Subsektor",
+      "paragraphs": [
+        "Um Helion, Nivis, Lyra und Silex entbrennt der strategische Kernkampf des Subsektors. Eroberer können dort Spezialisierungen wie Ringwache, Kaltguss, Truppen oder Läufer nutzen.",
+        "Alternativ lockt der direkte Zehnt (bis zu +6 auf Helion), bringt aber strategische Nachteile. Jede Entscheidung verschiebt das Gleichgewicht der Kampagne."
+      ],
+      "quote": "Der Zehnt füllt die Kasse für heute; die Werft entscheidet über den Krieg von morgen.",
+      "source": "Strategischer Leitfaden Vespera"
+    },
+    {
+      "id": "KODEX-38",
+      "faction": "Imperium",
+      "category": "Chronik",
+      "title": "Sturm auf Varkos",
+      "subtitle": "Das entscheidende Kampagnenziel des Imperiums",
+      "paragraphs": [
+        "Als dunkle Zitadelle des Chaos bildet Varkos das ultimative Ziel jeder imperialen Kampagne in Vespera. Schwere Befestigungen und fanatische Verteidiger schützen die Bastion.",
+        "Erst wenn Flotten, Läufer und Infanterie sauber koordiniert vorrücken, fällt das Bollwerk. Der Sieg über Varkos beendet die Vorherrschaft des Aschenbundes im Sektor."
+      ],
+      "quote": "Bis das Banner von Varkos fällt, ruht kein Schwert im Vespera-Subsektor.",
+      "source": "Kampagnenbefehl – Operation Varkos"
+    }
+  ]
+}

@@ -481,12 +481,12 @@
       </section>
     </section>
     <button id="archive-open" type="button" aria-controls="archive" aria-haspopup="dialog">
-      <i data-icon="book"></i><span><b>Kodex · Vespera</b><small>Wirtschaft, Welten, Fraktionen und Einheiten</small></span><i data-icon="right"></i>
+      <i data-icon="book"></i><span><b>Kodex · Vespera</b><small>Archiv, Welten, Wirtschaft und Einheiten</small></span><i data-icon="right"></i>
     </button>
     <details id="codex">
       <summary>Einheiten &amp; Konter</summary>
       <div id="class-sides" role="group" aria-label="Fraktion"></div>
-      <p>Der Katalog zeigt die Grundzeiten. Im Kodex stehen die aktuellen Bauzeiten. Jede Einheit zählt mit ihrer Stärke. Für jedes passende Paar gibt es drei Punkte extra. Ein Ziel zählt pro Seite nur einmal.</p>
+      <p>Der Katalog zeigt die Grundzeiten. Unter „Kodex → Einheiten“ stehen die aktuellen Bauzeiten. Jede Einheit zählt mit ihrer Stärke. Für jedes passende Paar gibt es drei Punkte extra. Ein Ziel zählt pro Seite nur einmal.</p>
       <div id="class-cards"></div>
     </details>
     <div class="guide">
@@ -532,6 +532,20 @@
       <button type="button" class="square" id="archive-close" data-icon="close" aria-label="Kodex schließen"></button>
     </header>
     <div id="archive-tabs" role="group" aria-label="Kapitel"></div>
+    <div id="codex-tools">
+      <label>Fraktion<select id="codex-faction"></select></label>
+      <label>Kategorie<select id="codex-category"></select></label>
+      <div id="codex-nav">
+        <button id="codex-previous" type="button" aria-label="Voriger Archivbeitrag" data-icon="left"></button>
+        <div class="codex-position">
+          <button id="codex-directory" type="button" aria-controls="archive-index" aria-expanded="false">
+            <i data-icon="log"></i><span>Verzeichnis</span>
+          </button>
+          <span id="codex-count" role="status" aria-atomic="true"></span>
+        </div>
+        <button id="codex-next" type="button" aria-label="Nächster Archivbeitrag" data-icon="right"></button>
+      </div>
+    </div>
     <div id="archive-pager">
       <button type="button" id="archive-previous" data-icon="left" aria-label="Voriger Eintrag"></button>
       <select id="archive-entry" aria-label="Eintrag"></select>

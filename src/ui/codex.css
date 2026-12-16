@@ -1,0 +1,119 @@
+/* The archive shares the dialog and scroll areas with the live campaign pages. */
+#codex-tools, #codex-directory, #archive[data-section=library] #archive-pager,
+#archive[data-section=library][data-no-matches] #archive-index { display: none }
+#archive[data-section=library] #codex-tools {
+  display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end; gap: 14px; padding: 9px var(--pad) 12px;
+  background: #101b29; border-bottom: 1px solid var(--trim);
+}
+#codex-tools label { display: grid; gap: 3px; min-width: 0; color: #c5d3e2; font-size: .84rem }
+#codex-tools select {
+  font: inherit; font-size: 1rem; width: 100%; min-width: 44px; min-height: 44px;
+  padding-inline: 10px 4px; background: #1b2b3d; color: var(--paper); border: 1px solid #495d73;
+}
+#codex-tools select:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px }
+#codex-nav, .codex-position { display: flex; align-items: center }
+#codex-nav { color: var(--gold); min-height: 44px; background: #0c1622 }
+#codex-nav > button { border: 1px solid var(--trim); align-self: stretch }
+.codex-position { flex: 1; min-width: 0; justify-content: center; gap: 8px; padding: 0 12px }
+#codex-count { color: #ebd3a7; font-size: .94rem; white-space: nowrap; text-align: center; min-width: 5.5em }
+#archive[data-section=library] #archive-index { width: 30%; padding: 0 }
+#archive[data-section=library] #archive-index button {
+  display: grid; grid-template-columns: 2ch minmax(0, 1fr); gap: 3px 12px;
+  padding: 12px 14px; font-size: 1.17rem; line-height: 1.22; border-bottom: 1px solid var(--line);
+}
+#archive[data-section=library] #archive-index button::after { display: none }
+#archive[data-section=library] #archive-index .faction-tag { font: .85rem/1.2 'Segoe UI', Arial, sans-serif }
+#archive-index .faction-tag svg { height: 16px; width: 16px }
+.codex-number { font: .87rem/1.2 monospace; color: #a4b4c8 }
+.codex-name { grid-column: 2; overflow-wrap: anywhere; hyphens: manual; text-wrap: pretty }
+#archive-index [aria-pressed=true] .codex-number { color: var(--gold) }
+#archive[data-section=library] #archive-body { padding: clamp(10px, 2vw, 21px) }
+.codex-page { max-width: 46rem; margin-inline: auto; overflow-wrap: anywhere; user-select: text }
+.codex-page .codex-cover {
+  position: relative; isolation: isolate; display: grid; align-items: center;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px;
+  padding: 13px 17px 18px; border: 1px solid var(--trim); border-top: 2px solid var(--ink);
+  background: radial-gradient(ellipse at 86% 60%, color-mix(in srgb, var(--ink) 17%, transparent), transparent 60%),
+    linear-gradient(125deg, #162435, #0b121e 70%);
+}
+.codex-meta {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  grid-column: 1 / -1; color: #cbd4dd; border-bottom: 1px solid var(--line); padding-bottom: 10px;
+}
+.codex-meta > span:last-child { font: .81rem/1.3 monospace; letter-spacing: .1em }
+#archive .codex-meta .faction-tag { font-size: .96rem }
+.codex-heading { grid-column: 1; grid-row: 2; padding-block: 4px }
+#archive .codex-heading .kicker { color: var(--ink); font-size: .8rem; letter-spacing: .1em }
+#archive .codex-page .folio-title { font-size: 2rem; line-height: 1.12; letter-spacing: 0; margin: 5px 0 9px }
+.codex-subtitle { color: #cad7e6; line-height: 1.4; font-size: 1rem; text-wrap: balance; hyphens: manual }
+.codex-art {
+  position: relative; grid-column: 2; grid-row: 2; height: 158px; display: grid;
+  place-items: center; isolation: isolate; pointer-events: none; color: var(--ink);
+}
+.codex-art::before, .codex-art::after {
+  content: ''; position: absolute; z-index: -1; aspect-ratio: 1; height: min(94%, 23vw);
+  border: 1px solid currentColor; border-radius: 50%; opacity: .23;
+}
+.codex-art::after { height: min(77%, 19vw); border-style: dashed; transform: rotate(22deg) }
+.codex-art > svg { width: 64%; height: 60%; opacity: .9; filter: drop-shadow(0 6px 6px #000b) }
+.codex-art img { position: absolute; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 7px #02060bc9) }
+.codex-art .folio-globe { width: 90%; height: 90% }
+.codex-system .folio-globe:first-child { width: 79%; height: 77%; top: 12%; left: 3% }
+.codex-system .folio-globe:nth-child(2) { width: 56%; height: 55%; bottom: 1%; right: 0 }
+.codex-system .folio-globe:nth-child(3) { width: 26%; height: 27%; top: 3%; right: 8% }
+.codex-text { font: 1.24rem/1.5 var(--serif); color: #ebeaed; margin: 1em 4px; hyphens: auto; text-wrap: pretty }
+.codex-text p + p { margin-top: .75em }
+.codex-citation { margin: 1em 0; padding: 12px 16px; background: #b3925310; border-left: 2px solid var(--gold) }
+#archive .codex-citation blockquote { margin: 0; border: 0; padding: 0; font-size: 1.16rem; font-style: italic; color: #f0d7a8 }
+.codex-citation blockquote::before { content: '„' }
+.codex-citation blockquote::after { content: '“' }
+.codex-citation figcaption { margin-top: 6px; color: #c0cbda; font-size: .92rem }
+.codex-facts { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px }
+#archive .codex-facts h4 { font-size: .82rem; margin: 0 }
+#archive .codex-facts .folio-brief { font-size: .96rem; gap: 6px 10px; margin-bottom: 6px }
+.codex-link {
+  display: flex; width: 100%; grid-column: 1/-1; margin-top: 12px; padding: 5px 9px;
+  font-size: .96rem; border: 1px solid var(--trim); color: var(--gold); background: #b392530c;
+}
+.codex-link svg { width: 17px; height: 17px }
+.codex-empty { max-width: 28rem; margin: 5% auto; text-align: center; overflow-wrap: anywhere }
+.codex-empty > svg { margin: auto; width: 36px; height: 36px; color: var(--gold) }
+.codex-empty h3 { font: 1.55rem var(--serif); margin: 12px 0 }
+.codex-empty p { color: #c6d5e5 }
+.codex-empty .brass { margin-top: 18px; height: auto; padding-block: 9px; font-size: 1rem }
+@media (max-width: 765px), (max-height: 520px) {
+  #archive[data-section=library] #codex-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 6px 10px 0 }
+  #codex-nav { grid-column: 1/-1; margin-inline: -10px }
+  #codex-nav > button { border: 0; width: 48px; background: #1a2c3d }
+  #codex-directory { display: inline-flex; gap: 5px; font-size: .95rem }
+  #codex-directory svg { height: 16px; width: 16px }
+  .codex-position { padding-inline: 3px }
+  #codex-count { min-width: auto; font-size: .89rem }
+  #archive[data-section=library][data-directory] #archive-index { display: block; width: 100% }
+  #archive[data-section=library][data-directory] #archive-body { display: none }
+  #archive[data-section=library] #archive-index button { font-size: 1.15rem }
+  #archive[data-section=library] #archive-body { padding: 10px }
+}
+@media (max-width: 650px) {
+  .codex-page .codex-cover { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 9px 12px 13px }
+  .codex-meta { padding-bottom: 7px }
+  .codex-art { grid-column: 1; grid-row: 2; width: 100%; height: clamp(86px, 26vw, 118px); justify-self: center }
+  .codex-art::before { height: 95% }
+  .codex-art::after { height: 76% }
+  .codex-system { width: 145px }
+  .codex-page[data-category=Einheit] .codex-art { height: clamp(118px, 35vw, 152px) }
+  .codex-heading { grid-column: 1; grid-row: 3; text-align: center; padding: 0 }
+  #archive .codex-page .folio-title { font-size: 1.67rem; margin-block: 3px 6px; text-wrap: balance; hyphens: manual }
+  .codex-text { font-size: 1.15rem; line-height: 1.47; margin: .85em 3px }
+  #archive .codex-citation blockquote { font-size: 1.1rem }
+  .codex-citation { padding: 10px 12px }
+  #codex-tools select { padding-inline: 5px 0 }
+  .regiment .codex-link { margin-top: 0 }
+}
+@media (max-height: 410px) and (min-width: 500px) {
+  #archive[data-section=library] #codex-tools { grid-template-columns: 1fr 1fr 1.6fr; padding: 4px 8px; align-items: center }
+  #codex-nav { grid-column: 3; margin: 0 }
+  #codex-tools label { gap: 0; font-size: .75rem }
+  #codex-directory svg { display: none }
+}

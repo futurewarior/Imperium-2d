@@ -85,6 +85,8 @@ test('Der Kodex stoppt die Uhr, der Zehnt zahlt erst am nächsten Tageswechsel',
     await page.clock.runFor(1000)
     await press('#menu')
     await press('#archive-open')
+    await expect(page.locator('#archive')).toHaveAttribute('data-section', 'library')
+    await press('#archive-tabs [data-section=sector]')
     await press('[data-site=helion]')
     await press('#choose-industry')
     await expect(page.locator('#archive-income')).toHaveText('+10 / Tag')
@@ -98,7 +100,7 @@ test('Der Kodex stoppt die Uhr, der Zehnt zahlt erst am nächsten Tageswechsel',
   })
 })
 
-test('Alle 18 Archivseiten bleiben offline bedienbar, Erkundung ändert keine Welt', async ({ page, isMobile }) => {
+test('Die 18 Kampagnenseiten bleiben offline bedienbar, Erkundung ändert keine Welt', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {
     if (isMobile) await page.setViewportSize({ width: 320, height: 568 })
