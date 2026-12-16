@@ -6,8 +6,28 @@ import { codex } from '../src/data/codex'
 import packet from '../src/data/vespera.json' with { type: 'json' }
 import { saveKey } from '../src/persistence/storage'
 import { checkLayout, openOffline, timedControls } from './browser'
+import { inspectReader } from './codexLayout'
 
-test('38 vollständige Texte und alle Motive unabhängig vom aktiven Fraktionspaar', async ({ page, isMobile }) => {
+test('Archivbreiten von 320 bis 430 px bei 100 und 130 %', async ({ page, isMobile }) => {
+  const full = process.env.KODEX_MOBIL === 'voll'
+  test.setTimeout(full ? 360000 : 60000)
+  const widths = full ? Array.from({ length: 111 }, (_, i) => 320 + i) : [320, 360, 390, 430]
+  const press = await timedControls(page, isMobile)
+  await openOffline(page, async () => {
+    await press('#menu')
+    await press('#archive-open')
+    const samples = []
+    for (const width of widths) samples.push(await inspectReader(page, width))
+    const pages = samples.reduce((n, r) => n + r.pages, 0)
+    const directories = samples.reduce((n, r) => n + r.directories, 0)
+    expect(directories).toEqual(widths.length * 2)
+    expect(pages).toEqual(directories * packet.entries.length)
+    if (full) console.log({ pages, directories, minWidth: Math.min(...samples.map(r => r.minWidth)),
+      minHeight: Math.min(...samples.map(r => r.minHeight)) })
+  })
+})
+
+test('Alle Texte und Motive unabhängig vom aktiven Fraktionspaar', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {
     await press('#menu')
@@ -41,7 +61,7 @@ test('38 vollständige Texte und alle Motive unabhängig vom aktiven Fraktionspa
     const sprites = { ship: 'frigate', troop: 'infantry', elite: 'elite', walker: 'walker',
       cruiser: 'cruiser', battleship: 'battleship' }
     for (const [i, entry] of codex.entries()) {
-      if (entry.category !== 'Einheit' && entry.category !== 'Planet') continue
+      if (entry.category !== 'Einheit' && !(entry.category === 'Planet' && entry.planet)) continue
       const file = entry.category === 'Planet' ? entry.planet : packs[entry.army].art + '-' + sprites[entry.unit]
       const bytes = await readFile('src/assets/sprites/' + file + '.webp', 'base64')
       expect(records[i]!.src === 'data:image/webp;base64,' + bytes, entry.id + ' · ' + file).toBe(true)
@@ -70,9 +90,9 @@ test('Filtern, blättern und Querverweise halten Zeit und Spielstand unveränder
     const count = page.locator('#codex-count')
     const faction = page.getByRole('combobox', { name: 'Fraktion', exact: true })
     const category = page.getByRole('combobox', { name: 'Kategorie', exact: true })
-    await expect(count).toHaveText('1 von 38')
+    await expect(count).toHaveText('1 von ' + packet.entries.length)
     await press('#codex-previous')
-    await expect(title).toHaveText('Sturm auf Varkos')
+    await expect(title).toHaveText(packet.entries.at(-1)!.title)
     await press('#codex-next')
     await expect(title).toHaveText('Die Stille von Vespera')
     await faction.selectOption('Nietklans')
@@ -93,7 +113,7 @@ test('Filtern, blättern und Querverweise halten Zeit und Spielstand unveränder
     await press('.codex-empty button')
     await expect(faction).toHaveValue('Alle')
     await expect(category).toHaveValue('Alle')
-    await expect(page.locator('#archive-index button')).toHaveCount(38)
+    await expect(page.locator('#archive-index button')).toHaveCount(packet.entries.length)
     await faction.selectOption('Nietklans')
     await category.selectOption('Planet')
     await expect(count).toHaveText('1 von 1')

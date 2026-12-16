@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "game": "Imperium 2D",
   "subsector": "Vespera",
   "entries": [
@@ -496,6 +496,214 @@
       ],
       "quote": "Bis das Banner von Varkos fällt, ruht kein Schwert im Vespera-Subsektor.",
       "source": "Kampagnenbefehl – Operation Varkos"
+    },
+    {
+      "id": "KODEX-39",
+      "faction": "Subsektor",
+      "category": "Chronik",
+      "title": "Ätherböen und Funkschatten",
+      "subtitle": "Wenn der Sturm Befehle und Sensoren zerreißt",
+      "paragraphs": [
+        "Schwarze Ätherböen legen im Vespera-Subsektor immer wieder Fernmeldeketten lahm und stören die Peilung. Flotten und Bodentruppen müssen dann auf engem Raum und nach klaren Sichtlinien agieren.",
+        "Für Kommandanten bedeutet jeder Sturm eine Bewährungsprobe für Disziplin und Vorbereitung. Wer zu spät reagiert, verliert den Kontakt zu seinen Verbänden."
+      ],
+      "quote": "Wenn der Äther brüllt, zählt nur die Stimme, die der eigene Trupp noch hört.",
+      "source": "Wetter- und Wachbuch von Vespera"
+    },
+    {
+      "id": "KODEX-40",
+      "faction": "Nietklans",
+      "category": "Chronik",
+      "title": "Die große Wrackdrift",
+      "subtitle": "Treibgut, verlorene Rümpfe und Beute im Sturm",
+      "paragraphs": [
+        "Nach schweren Gefechten und Ätherstürmen treiben zerschossene Rümpfe und Trümmer durch den Raum. Für die Nietklans ist jedes Wrack ein Schatz aus Eisen, Teilen und Rohstoffen.",
+        "Mit Greifkiefern, Kranarmen und Bergungstrupps sichern die Klans, was andere zurücklassen. Im Chaos der Drift wird fremder Verlust zu ihrem Gewinn."
+      ],
+      "quote": "Ein Wrack ist kein Grab – es ist ein Lager voller Eisen.",
+      "source": "Bergungsakte des Eisenkiefer-Klans"
+    },
+    {
+      "id": "KODEX-41",
+      "faction": "Subsektor",
+      "category": "Chronik",
+      "title": "Druckspitzen und Glutwetter",
+      "subtitle": "Belastung für Maschinen, Läufer und Schmieden",
+      "paragraphs": [
+        "Ätherentladungen und raue Umweltbedingungen setzen Reaktoren, Kühlern und Panzern stark zu. Läufer und schwere Kriegsmaschinen verlangen in solchen Phasen doppelte Aufmerksamkeit.",
+        "Wer Wartung und Nachschub vernachlässigt, zahlt mit Ausfällen im entscheidenden Moment. Nur zähe Technik und harte Hände halten dem Druck stand."
+      ],
+      "quote": "Wenn das Eisen kocht, zeigt sich, wer sein Handwerk versteht.",
+      "source": "Prüfbericht der Hämmerer von Silex"
+    },
+    {
+      "id": "KODEX-42",
+      "faction": "Subsektor",
+      "category": "Chronik",
+      "title": "Kalte Abkommen im Sturm",
+      "subtitle": "Kurzlebige Pausen und Zweckbündnisse",
+      "paragraphs": [
+        "Selbst bittere Feinde im Vespera-Subsektor meiden manchmal dieselbe Gefahr oder greifen denselben Engpass an. Aus nackter Not entstehen brüchige Pausen ohne Vertrauen.",
+        "Sobald der Sturm abflaut oder das Ziel winkt, bricht jede Rücksicht wieder zusammen. In Vespera gilt kein Wort länger als der gemeinsame Vorteil."
+      ],
+      "quote": "Kein Eid überlebt den Tag, an dem der Feind schwach wird.",
+      "source": "Chronik des Vespera-Kommandos"
+    },
+    {
+      "id": "KODEX-43",
+      "faction": "Imperium",
+      "category": "Chronik",
+      "title": "Operation Schwarzes Herz",
+      "subtitle": "Imperialer Feldzug gegen die Zitadelle Varkos",
+      "paragraphs": [
+        "Ausgehend von Asterion und Karth bündelt das Vespera-Kommando Flotten, Läufer und Truppen für den Vorstoß auf Varkos. Jede Etappe verlangt saubere Abstimmung zwischen Ausbau, Schlüsselwelten und Zehnt.",
+        "Ätherstürme und Gegenangriffe aus Moros bedrohen die Nachschublinien. Nur ein disziplinierter Gesamtplan zwingt die Zitadelle in die Knie."
+      ],
+      "quote": "Ein einziger ungesicherter Flankenweg kostet den ganzen Feldzug.",
+      "source": "Operationsakte – Schwarzes Herz"
+    },
+    {
+      "id": "KODEX-44",
+      "faction": "Chaos",
+      "category": "Chronik",
+      "title": "Das Feuer von Moros",
+      "subtitle": "Sturmangriff des Aschenbundes aus der Asche",
+      "paragraphs": [
+        "Aus den Vulkanhallen von Moros und den Bastionen von Varkos trägt der Aschenbund seinen vernichtenden Eifer in den Subsektor. Schlachtschiffe, Läufer und Sturmtruppen zermürben jeden Widerstand.",
+        "Doch selbst der rasendste Sturm braucht Nachschub und harte Entscheidungen zwischen Zehnt und Aufbau. Wer die Nerven verliert, verbrennt im eigenen Feuer."
+      ],
+      "quote": "Wenn Moros glüht, zittert jeder Horizont in Vespera.",
+      "source": "Kriegsruf aus Moros"
+    },
+    {
+      "id": "KODEX-45",
+      "faction": "Nietklans",
+      "category": "Chronik",
+      "title": "Die Große Bergung",
+      "subtitle": "Wenn die Klans den Krieg als Ernte begreifen",
+      "paragraphs": [
+        "Zwischen den Fronten von Imperium und Aschenbund sichern die Nietklans Wracks, Erze und Schlüsselwelten wie Nivis, Silex oder Helion. Kaltguss, Kräne und Hämmer machen fremde Verluste zum eigenen Gewinn.",
+        "Ob Spezialisierung oder Zehnt: Die Klans wählen stets den Weg, der am meisten Eisen und Schlagkraft bringt. Wo andere bluten, schmieden sie weiter."
+      ],
+      "quote": "Der Krieg zerschlägt die Schiffe – und wir sammeln das Eisen ein.",
+      "source": "Chronik der Großen Bergung"
+    },
+    {
+      "id": "KODEX-46",
+      "faction": "Subsektor",
+      "category": "Fraktion",
+      "title": "Schalenläufer von Kor-Vael",
+      "subtitle": "Gepanzertes Brut- und Raubvolk aus dem äußeren Nebel",
+      "paragraphs": [
+        "Aus den kalten Trümmern von Kor-Vael brechen die Schalenläufer als zähes, gepanzertes Fremdvolk in den Grenzraum vor. Sie kämpfen ohne Banner oder Eid und verwandeln Beute in neue Brut und Panzerung.",
+        "Für die Mächte von Vespera sind sie eine unberechenbare Gefahr an den Flanken. Wer sie unterschätzt, verliert ganze Außenposten im Sturm."
+      ],
+      "quote": "Sie fragen nicht nach dem Namen der Welt – sie fressen, was hält.",
+      "source": "Grenzbericht der Ringwache"
+    },
+    {
+      "id": "KODEX-47",
+      "faction": "Subsektor",
+      "category": "Fraktion",
+      "title": "Resonanz-Hüter von Thalass",
+      "subtitle": "Schweigende Wesen in Sturm- und Kristallnebeln",
+      "paragraphs": [
+        "In den Äthernebeln um Thalass wirken die Resonanz-Hüter wie geisterhafte Wächter alter Schwingungen. Ihre Präsenz verzerrt Sensoren, stört Funkketten und lässt Maschinen ins Stocken geraten.",
+        "Niemand versteht ihre wahren Ziele vollständig, doch ihre Nähe verändert jedes Gefecht. Sie erinnern daran, dass Vespera älter ist als der Krieg."
+      ],
+      "quote": "Wo die Nebel singen, schweigen selbst die schwersten Geschütze.",
+      "source": "Aufzeichnung aus dem Äthersturm"
+    },
+    {
+      "id": "KODEX-48",
+      "faction": "Subsektor",
+      "category": "Fraktion",
+      "title": "Freie Schrottflotte",
+      "subtitle": "Kaperer, Schmuggler und Nomaden der Drift",
+      "paragraphs": [
+        "Die Freie Schrottflotte treibt zwischen den Fronten und lebt von Beute, Schmuggel und schnellen Überfällen. Weder das „V“ noch der gespaltene Ring binden ihre Kapitäne auf Dauer.",
+        "Wenn Großkampfschiffe nahen, tauchen sie ab; wenn Schwäche entsteht, schlagen sie zu. Ihr Wort gilt nur so lange, wie der Gewinn stimmt."
+      ],
+      "quote": "Im Sturm gehört dir nur das, was du festhalten kannst.",
+      "source": "Hafenrolle der Äther-Schmuggler"
+    },
+    {
+      "id": "KODEX-49",
+      "faction": "Subsektor",
+      "category": "Fraktion",
+      "title": "Grauer Konvent",
+      "subtitle": "Sucher nach verlorenen Bauplänen und Relikten",
+      "paragraphs": [
+        "Der Graue Konvent durchkämmt vergessene Schmieden und Wracks nach altem Wissen und seltenen Kernen. Seine Mitglieder meiden offene Schlachten, handeln aber entschlossen im Schatten.",
+        "Für ihn ist ein vergessener Bauplan wertvoller als ein eroberter Außenposten. Wo er auftaucht, bleibt selten ein Geheimnis unberührt."
+      ],
+      "quote": "Das Wissen der Alten überlebt den Rost, wenn jemand es zu lesen weiß.",
+      "source": "Fragment aus den Archiven von Ferrum-IX"
+    },
+    {
+      "id": "KODEX-50",
+      "faction": "Subsektor",
+      "category": "Planet",
+      "title": "Ferrum-IX",
+      "subtitle": "Ausgebrannte Schmiedewelt voller Ruinen und Kerne",
+      "paragraphs": [
+        "Ferrum-IX ist eine alte, halb verfallene Industriewelt voller stillgelegter Hallen, Kräne und tiefer Schächte. Schrottjäger, Klans und Reliktsucher streiten um die verbliebenen Anlagen.",
+        "Zwar fehlt die geordnete Macht der acht Kernwelten, doch seltene Funde locken hohes Risiko an. Wer hier sucht, findet entweder Reichtum oder den Tod."
+      ],
+      "quote": "Selbst in erkalteten Öfen glimmt manchmal noch ein Funke.",
+      "source": "Bergungsakte Ferrum-IX"
+    },
+    {
+      "id": "KODEX-51",
+      "faction": "Imperium",
+      "category": "Chronik",
+      "title": "Die Bresche von Helion",
+      "subtitle": "Ringen um die Ringwache und den hohen Zehnt",
+      "paragraphs": [
+        "Um Helion und seine „Ringwache“ entbrannten harte Gefechte zwischen wendigen Fregatten, Blockadekräften und Störfeuern im Äthernebel. Wer das System hält, gewinnt Fregatten oder den hohen Zehnt (+6).",
+        "Selbst nach dem Ende einzelner Scharmützel bleibt Helion ein Pulverfass. Jede Flottenbewegung im Subsektor spürt die Folgen dieses Engpasses."
+      ],
+      "quote": "Wer an Helion vorbeizieht, ohne den Ring zu sichern, zahlt im Rücken den Preis.",
+      "source": "Flottenchronik von Helion"
+    },
+    {
+      "id": "KODEX-52",
+      "faction": "Subsektor",
+      "category": "Chronik",
+      "title": "Das Echo von Ferrum-IX",
+      "subtitle": "Wettlauf um alte Kerne und vergessene Hallen",
+      "paragraphs": [
+        "In den verfallenen Gießereien von Ferrum-IX ringen Klans, Reliktsucher und Schmuggler um seltene Reste alter Technik. Jeder Fund verspricht Macht, lockt aber zugleich Neider und Sturmgefahren an.",
+        "In den stillgelegten Schächten entscheidet Kaltblütigkeit über den Rückweg. Was dort geborgen wird, verändert oft ganze Einsatzpläne."
+      ],
+      "quote": "In den dunklen Hallen von Ferrum-IX hört der Rost jedes unvorsichtige Wort.",
+      "source": "Tagebuch einer Bergungsexpedition"
+    },
+    {
+      "id": "KODEX-53",
+      "faction": "Nietklans",
+      "category": "Chronik",
+      "title": "Gesetz des Kaltgusses und der Zange",
+      "subtitle": "Warum die Klans nichts verkommen lassen",
+      "paragraphs": [
+        "Für die Nietklans ist jedes Stück Stahl ein Versprechen, solange es sich biegen, schweißen oder festkrallen lässt. Kaltguss, Kräne und Hämmer machen selbst zerschossenes Gerät wieder brauchbar.",
+        "Während andere über Ehre und Prophezeiungen streiten, sichern die Klans Material und Nachschub. Im Vespera-Subsektor zählt am Ende das, was hält."
+      ],
+      "quote": "Wirf nichts weg, was noch einen Haken trägt oder einen Hammer aushält.",
+      "source": "Spruchbuch von Nivis"
+    },
+    {
+      "id": "KODEX-54",
+      "faction": "Chaos",
+      "category": "Chronik",
+      "title": "Die Litanei der schwarzen Glut",
+      "subtitle": "Wie der Aschenbund Zerstörung als Weihe deutet",
+      "paragraphs": [
+        "Für den Aschenbund ist der Krieg kein bloßer Konflikt um Welten, sondern ein reinigendes Feuer im Äthersturm. Klingen, Stacheln und glühende Schlachtschiffe künden von unaufhaltsamem Druck.",
+        "Selbst wenn Verluste steigen, treibt die Doktrin von Moros und Varkos die Verbände weiter nach vorn. Gnade gilt hier als Schwäche im Angesicht des Sturms."
+      ],
+      "quote": "Erst wenn das alte Eisen glüht, zeigt sich, wie viel Feuer darin steckt.",
+      "source": "Kodex der Schwarzen Glut"
     }
   ]
 }

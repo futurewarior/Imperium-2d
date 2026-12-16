@@ -6,6 +6,35 @@
 
 Der Test hat einen eigenen automatischen Spielstand. Die Kampagne der Hauptversion bleibt erhalten.
 
+## Kodex-Archiv Vespera · v2.9.0
+
+Öffne **Spielmenü → Kodex · Vespera → Archiv**. Die sieben Kapitel enthalten 54 Einträge mit 17 Chroniken, neun Planeten, 18 Einheiten und zehn Fraktionstexten. Die ursprünglichen 38 Einträge bleiben unverändert. Die 16 neuen Texte stehen mit ihnen in [vespera.json](src/data/vespera.json). Untertitel, Absätze, Zitate und Quellen gehören zum jeweiligen Original.
+
+Mit **Fraktion** und **Kategorie** grenzt du die Auswahl ein. Die Pfeile blättern durch die Treffer. Auf dem Handy wechselt **Verzeichnis** zur Liste und **Zum Text** zurück. Am Ende jeder Karte führt **Weiterlesen** zu verwandten Einträgen. Liegt ein Ziel außerhalb der Auswahl, öffnet sich die Gesamtliste. **Zurück** stellt die vorherigen Filter und die Lesestelle wieder her.
+
+| Auswahl | Einträge |
+|---|---|
+| Anomalie | 39–41 · Ätherböen, Wrackdrift und Druckspitzen |
+| Szenario | 43–45 · Die drei Feldzüge mit ihren Siegbedingungen |
+| Kriegstechnik | 15, 21, 27, 32, 35, 36, 53 · Läufer, Festungsbau und Fertigung |
+| Schlacht | 38 und 51 · Varkos und Helion |
+| Grenzraum | 46–50 und 52 · Fremdvölker, Flotte, Konvent und Ferrum-IX |
+| Xenos im Fraktionsfilter | 46 und 47 · Schalenläufer und Resonanz-Hüter, beide auch unter Subsektor |
+
+Die fünf Themen im Kategoriefilter ergänzen die Originalkategorien. Unter **Sektor** verlinken die laufende Mission und der Abschnitt **Ätherstürme und Bergung** direkt ins Archiv. Lesen und Blättern lassen die Partie pausiert. Das Kodexpaket hat die Version 1.1.0. Der Spielstand bleibt im Format v4 und enthält weder Filter noch Leseposition.
+
+### Überlieferung und Spielregeln
+
+Im **Archiv** findest du die Überlieferungen der Fraktionen. Unter **Welten** und **Einheiten** siehst du die Werte deiner Partie. Eine Zuordnung im Archiv sagt etwas über die Geschichte einer Welt aus. Wer sie heute hält, zeigt die Sternenkarte.
+
+| Einträge | Einordnung für die Partie |
+|---|---|
+| 05 · Asterion | Die Archivkarte gehört zum Imperium. In einem Gefecht gegen Chaos können die Nietklans dort starten. |
+| 08, 35 und 53 · Nivis und Kaltguss | Nivis startet neutral. Gegen das Imperium beginnen die Klans auf Varkos und Moros. Ihr Kaltguss beschleunigt Kreuzer und Schlachtschiffe. Auf Nivis fördern das imperiale Eisrelais und der Frostchor des Chaos Kreuzer und Elite. |
+| 16, 22 und 28 · Fregatten | Für Lichtfalke, Dorn und Beißkiel gelten die Konter der Fregatten. Sie sind stark gegen Schlachtschiffe und schwach gegen Kreuzer. |
+| 38 und 43 · Varkos | Die Chronik beschreibt den Sturm auf die Zitadelle. Im Szenario „Operation Schwarzes Herz“ musst du zusätzlich den Nachschub sichern. |
+| 42 und 46–50 · Abkommen und Grenzraum | Die Berichte erweitern die Geschichte. Die drei spielbaren Fraktionen, acht Welten und dreizehn Routen bleiben erhalten. Ferrum-IX besitzt keinen Wirtschaftsbildschirm. |
+
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 38 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium, Chaos und Nietklans. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
 ## Ätherstürme von Vespera · v2.8.0
@@ -92,9 +121,9 @@ Die folgenden Abschnitte dokumentieren die jeweilige ältere Spielversion und ih
 
 ## Das Vespera-Archiv · v2.6.0
 
-Öffne **Spielmenü → Kodex · Vespera → Archiv**. Die 38 Einträge umfassen sechs Chroniken, acht Planeten, 18 Einheiten und sechs Fraktionstexte. Du kannst **Fraktion** und **Kategorie** kombinieren. Die Pfeile blättern nur durch die Treffer. Auf dem Handy öffnet **Verzeichnis** die Liste, **Zum Text** bringt dich zur aktuellen Seite zurück.
+Mit v2.6.0 kamen die ersten 38 Einträge ins Spiel. Sie umfassten sechs Chroniken, acht Planeten, 18 Einheiten und sechs Fraktionstexte.
 
-**Zum Ausprobieren** wähle **Nietklans → Einheit**. Auch in einer Partie Imperium gegen Chaos findest du alle sechs Karten vom Klauber bis zum Hochofen. Wechsle bei gleicher Kategorie auf **Subsektor** und tippe auf **Filter zurücksetzen**, um wieder alle 38 Beiträge zu sehen.
+**Zum Ausprobieren** wähle **Nietklans → Einheit**. Auch in einer Partie Imperium gegen Chaos findest du alle sechs Karten vom Klauber bis zum Hochofen. Wechsle bei gleicher Kategorie auf **Subsektor** und tippe auf **Filter zurücksetzen**, um wieder alle Beiträge zu sehen.
 
 Die [Archivtexte](src/data/vespera.json) beschreiben die Überlieferung der Fraktionen. Besitz, Startwelten und Boni hängen von der Partie ab. So erzählt der Kodex vom Kaltguss auf Nivis, während **Welten** den tatsächlich verfügbaren Bonus zeigt. Bei den Nietklans beschleunigt Kaltguss Kreuzer und Schlachtschiffe. Unter jeder Einheitenkarte stehen die Grundwerte und Konter aus den Spielregeln. **Einheiten** zeigt die aktuellen Bauzeiten der beiden aktiven Seiten.
 
@@ -291,3 +320,16 @@ npm run package:artifacts
 ```
 
 Playwright testet die einzelne HTML-Datei über `file://` ohne Netzwerk. Das Packaging vergleicht den SHA-256-Wert von `dist-pages/index.html` und `dist-offline/imperium-2d.html` mit dem geprüften Build. Für die manuelle Abnahme reicht die Offline-Datei in einem leeren Ordner.
+
+### Archiv abnehmen
+
+1. Öffne das Archiv und blättere von 01 zurück zu 54. Prüfe im Verzeichnis die sieben Kapitel und die fünf Grenzraumwappen.
+2. Wähle **Nietklans** und **Szenario**. Öffne unter **Weiterlesen** den Eintrag **Nivis** und gehe zurück. Die Auswahl steht wieder bei **Die Große Bergung** und **1 von 1**.
+3. Wähle **Subsektor** und **Planet**. Ferrum-IX zeigt die Archivkarte ohne Wirtschaftsaktion. Unter **Xenos** und **Fraktion** erscheinen genau zwei Karten.
+4. Importiere [Wrackwelle-Nivis.json](tests/fixtures/Wrackwelle-Nivis.json) in einer Testpartie. Starte die Bergung und lies KODEX-40. Die Requisition bleibt bei 50. Nach **Fortsetzen** steigt sie nach drei Ticks auf 59.
+
+Der Standardlauf prüft das Archiv bei 320, 360, 390 und 430 CSS-Pixeln mit 100 und 130 % Schrift. Für alle 111 ganzzahligen Breiten nach dem Build in einer POSIX-Shell ausführen.
+
+```sh
+KODEX_MOBIL=voll npm run test:smoke -- tests/codex.spec.ts --grep Archivbreiten --project=Mobil
+```

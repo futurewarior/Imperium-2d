@@ -17,7 +17,7 @@ import { el, globe, link } from './folio'
 import { factionTag } from './forces'
 import { icon } from './icons'
 
-export function sectorPage(state: GameState, browse: Browse) {
+export function sectorPage(state: GameState, browse: Browse, read: (entry: CodexEntry) => void) {
   const page = el('article', 'folio-sector')
   const player = playerOf(state)
   const home = capitalOf(state), target = objectiveOf(state)
@@ -38,6 +38,8 @@ export function sectorPage(state: GameState, browse: Browse) {
     el('p', 'folio-note', (mode === 'free' ? 'Halte ' + worlds[home].name + ' und lande auf ' + worlds[target].name + '.' : scenarios[mode].objective)
       + ' Öffne eine Welt, um ihren Zehnt oder ihre Spezialisierung zu wählen.'))
   if (faster.length) page.append(benefits)
+  const mission = codex.find(e => e.subject?.kind === 'Szenario' && e.subject.scenario === mode)
+  if (mission) page.append(readingLink(mission, read, mission.title))
   const grid = el('div', 'sector-index')
   for (const id of planetIds) {
     const owner = state.owners[id]
@@ -57,6 +59,8 @@ export function sectorPage(state: GameState, browse: Browse) {
     el('p', '', 'Vor dem Start wählbar. Zehn Ticks Vorwarnzeit, dann 20 Ticks Wirkung. Bestätige Sturmwarnungen und setze das Spiel selbst fort. Laufende Flüge und Aufträge behalten ihre Dauer.'))
   for (const data of Object.values(phenomena)) {
     guide.append(el('p', '', data.symbol + ' ' + data.name + ' · ' + data.effect))
+    const story = codex.find(e => e.subject?.kind === 'Anomalie' && phenomena[e.subject.phenomenon] === data)
+    if (story) guide.append(readingLink(story, read, story.title))
   }
   guide.append(el('p', '', 'Fünf Ticks nach einem Orbitgefecht mit Schiffsverlusten öffnet sich ein Wrackfeld für 20 Ticks. Tippe auf das Missionsziel und dann auf „Wracks bergen“.'),
     el('p', '', 'Halte den Orbit drei Ticks mit einem Schiff. Die erste erfolgreiche Bergung bringt 6 Requisition, den Nietklans 9. Danach gilt je Fraktion eine Sperre von 40 Ticks. Der Erlös erhöht das Tageseinkommen nicht.'))

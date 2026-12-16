@@ -77,7 +77,7 @@ export function archivePanel(initial: GameState, pause: () => void, enact: Enact
       case 'sector':
         list.replaceChildren()
         selector.replaceChildren()
-        body.replaceChildren(sectorPage(state, browse))
+        body.replaceChildren(sectorPage(state, browse, read))
         break
       case 'worlds': {
         index(planetIds, world, id => worlds[id].name, browse)
