@@ -12,6 +12,7 @@
 }
 .design.chaos { background: linear-gradient(120deg, #452532, #1d1925 70%); border-color: #70414a }
 .design .unit-art { height: 82px }
+.design strong, .design p, .unit-role { text-wrap: balance }
 .design strong { font: 20px/1.2 var(--serif); display: block; color: var(--ink) }
 .design span, .design small { color: #cedcea; font-size: 12px }
 .design p { grid-column: 1 / -1; margin: 0; color: #8fe6e2; font-size: 13px }

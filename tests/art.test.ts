@@ -60,6 +60,8 @@ describe('Sternenkarte und Spielgrafiken', () => {
   it('sperrt Produktionsordner, Quelldateien und Videos auch mit Vite-Suffix', () => {
     for (const file of [
       'media/blender/exports/planet.png?inline', 'media/trailers/preview.webp',
+      'media/blender/integration-250/ship.webp', 'assets/preview/lastkran.png?inline',
+      'assets/references/concept.jpeg', 'assets\\preview\\dorn.png?url',
       'src/assets/ship.blend1', 'src/assets/light.EXR?url', 'src/clip.MP4?raw',
       'src/intro.webm#t=4', 'src/movie.mov', 'media\\blender\\export.png',
     ]) {

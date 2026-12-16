@@ -84,7 +84,7 @@ function units(kind: Theatre, side: Faction, force: Formation, points: Points, r
     const risk = label('span', 'Schwach gegen ' + classNames[weak])
     risk.className = 'vulnerable'
     card.append(unitArt(side, id), label('strong', n + ' × ' + classNames[id]),
-      label('small', weapon + ' · ' + power + ' Pkt.'), advantage, risk)
+      label('small', weapon + ' · ' + power + '\u00a0Pkt.'), advantage, risk)
     if (remaining) {
       const after = quantity(remaining, id)
       card.append(label('p', after + ' übrig · ' + (n - after) + ' verloren'))

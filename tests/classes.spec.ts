@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { packs } from '../src/data/addons/registry'
 import { classIds } from '../src/data/archetypes'
 import { checkLayout, openOffline, timedControls } from './browser'
+import { checkLabels } from './readability'
 
 async function loadScenario(page: Page, press: Awaited<ReturnType<typeof timedControls>>) {
   await press('#menu')
@@ -43,6 +44,7 @@ test('Kreuzer und Läufer werden sofort bezahlt und in der Pause auch nach dem L
 test('Alle 18 freigegebenen PNGs stimmen mit Produktion und Kodex überein', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 568 })
     for (const side of ['imperium', 'chaos', 'pack-klans'] as const) {
       await press('#faction-open')
       await press('[data-faction=' + side + ']')
@@ -60,6 +62,10 @@ test('Alle 18 freigegebenen PNGs stimmen mit Produktion und Kodex überein', asy
         const png = await readFile('assets/preview/' + file + '.png', 'base64')
         const card = page.locator('.regiment.' + side)
         await expect(card.locator('h4')).toHaveText(name)
+        if (isMobile) {
+          await checkLabels(page, '.regiment h4, .regiment > div p, .folio-brief span, .folio-title')
+          await checkLayout(page)
+        }
         // Compare decoded pixels in the actual offline build, including the alpha channel.
         const match = await card.locator('img').evaluate(async (img: HTMLImageElement, { id, png }) => {
           const order = document.querySelector<HTMLImageElement>('#order-' + id + ' img')
@@ -142,7 +148,10 @@ test('Paket A · Moros von der Einschiffung über zwei Kräftevergleiche bis zum
       await page.setViewportSize({ width, height })
       await page.clock.runFor(64)
       await checkLayout(page)
-      if (await panel.isVisible()) await expect(page.locator('#compare-close')).toBeInViewport({ ratio: 1 })
+      if (await panel.isVisible()) {
+        await expect(page.locator('#compare-close')).toBeInViewport({ ratio: 1 })
+        if (isMobile && width <= 430) await checkLabels(page, '.counter-unit strong, .counter-unit small, .counter-unit span')
+      }
     }
   }
   await openOffline(page, async () => {

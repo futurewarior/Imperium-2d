@@ -12,6 +12,8 @@ Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal
 
 Im **Kodex → Einheiten** stehen sich die beiden aktiven Fraktionen je Klasse gegenüber. Bauaufträge, Einheitenübersicht und Rundengefechte verwenden dieselben 18 [freigegebenen Motive](assets/preview/). Die [Anleitung zum lokalen Blender-Export](media/blender/README.md) beschreibt auch die sechs Varianten für Orbit und Landung.
 
+**Abnahme auf dem Handy.** Tippe auf das Wappen und wähle die Nietklans gegen Chaos. Öffne auf der Sternenkarte den Ausbau und dann **Kodex → Einheiten**. Beim Wechsel der Klasse bleiben Name und Konter lesbar. Mit [paket-b.json](tests/fixtures/paket-b.json) kannst du direkt über Moros **Konter** und **Selbst führen** öffnen. Im Gefecht stehen die Lebenspunkte auch bei vergrößerter Schrift zusammen.
+
 ## Erstes Fraktionspaket · Nietklans von Vespera · v2.4.0
 
 Tippe links oben auf das Wappen oder öffne **Spielmenü → Neue Partie · Fraktion**. Wähle erst deine Seite, dann den Gegner. Imperium, Chaos und Nietklans können jeweils gegen eine der anderen beiden Seiten antreten. Jede Partie hat genau einen KI-Gegner. Die Vorschau pausiert das Spiel. Erst **Neu beginnen** ersetzt den bisherigen Spielstand. Exportiere ihn vorher, wenn du ihn behalten möchtest.
@@ -185,7 +187,7 @@ Bei mehreren gleichzeitigen Kontakten zeigt „Weiter“ das nächste Gefecht. �
 | [media/blender](media/blender/) | Lokale Szenen und ungekürzte Renderausgaben | Ausgeschlossen |
 | [media/trailers](media/trailers/) | Externe Clips, Schnittprojekte und Trailer | Ausgeschlossen |
 
-Die Produktionsordner enthalten im Repository nur ihre Anleitungen. Der Build weist Imports aus `media/` und typische Video- und Quelldateien zurück. `check:bundle` prüft, dass jede Spielgrafik genau einmal vollständig enthalten ist, und erkennt ausgelagerte Ressourcen sowie eingebettete Audio- oder Videomedien.
+Die Produktionsordner enthalten im Repository nur ihre Anleitungen. Der Build weist Imports aus `media/`, `assets/preview/` und `assets/references/` sowie typische Video- und Quelldateien zurück. `check:bundle` prüft, dass jede Spielgrafik genau einmal vollständig enthalten ist, und erkennt ausgelagerte Ressourcen sowie eingebettete Audio- oder Videomedien.
 
 ## Offline-Ausgabe prüfen
 

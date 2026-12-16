@@ -46,9 +46,9 @@
 .squad > div {
   display: flex; align-items: center; justify-content: space-between; gap: 2px; position: absolute;
   padding: 4px 6px 6px; bottom: 1px; left: 0; right: 0; color: var(--ink); line-height: 1.15;
-  background: #050b16ed; font-size: 14px; text-shadow: 0 1px #000; overflow-wrap: anywhere;
+  background: #050b16ed; font-size: 14px; text-shadow: 0 1px #000; flex-wrap: wrap; row-gap: 0;
 }
-.squad span { color: #f3f4f4; font-weight: 500; font-size: .94em }
+.squad span { color: #f3f4f4; font-weight: 500; font-size: .94em; white-space: nowrap; margin-left: auto }
 .squad > div::after {
   content: ''; position: absolute; bottom: 0; height: 4px; left: 0; width: 100%;
   background: linear-gradient(90deg, var(--ink) var(--health), #3b485b var(--health));
@@ -83,9 +83,9 @@
   line-height: 1.18; padding: 13px 10px; border-left: 2px solid var(--ink); background: #292527;
 }
 .strike.chaos { background: #2c1e28 }
-.strike strong, .strike b { color: var(--ink); font-size: 14px; overflow-wrap: anywhere }
+.strike strong, .strike b { color: var(--ink); font-size: 14px; text-wrap: balance }
 .strike svg { width: 17px; height: 17px }
-.strike span, .strike small { font-size: 12px; color: #c6d3e2 }
+.strike span, .strike small { font-size: 12px; color: #c6d3e2; text-wrap: balance }
 .strike b, .strike small { text-align: right }
 .strike small { color: #ffcab6 }
 #reserve-note { font-size: 13px; text-align: center; color: #bad1dc; margin-bottom: 7px }

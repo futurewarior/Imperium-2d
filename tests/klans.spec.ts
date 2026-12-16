@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { checkLayout, openOffline, timedControls } from './browser'
+import { checkLabels } from './readability'
 
 const names = { imperium: 'Imperium', chaos: 'Chaos', 'pack-klans': 'Nietklans' }
 const matches = [
@@ -11,21 +12,28 @@ const matches = [
 test('Alle sechs Paarungen starten pausiert mit genau zwei Seiten und überstehen den Neustart', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {
-    for (const [own, foe, home] of matches) {
+    const widths = [320, 360, 375, 381, 390, 430]
+    for (const [i, [own, foe, home]] of matches.entries()) {
+      if (isMobile) await page.setViewportSize({ width: widths[i]!, height: i === 0 ? 568 : 844 })
       await press('#faction-open')
       await press('[data-faction=' + own + ']')
       await expect(page.locator('#faction-choices button')).toHaveCount(3)
       await expect(page.locator('#rival-choices button:visible')).toHaveCount(2)
       await expect(page.locator('[data-rival=' + own + ']')).toBeHidden()
       await press('[data-rival=' + foe + ']')
+      if (isMobile) await checkLabels(page, '#faction-choices strong, #rival-choices button')
       await expect(page.locator('#briefing')).toContainText('Halte ' + home)
       await checkLayout(page)
       await press('#confirm-load')
       await expect(page.locator('#name')).toHaveText(home)
       await expect(page.locator('body')).toHaveAttribute('data-opponent', foe)
       await page.reload()
+      // The load event can precede sprite decoding and activation of the restored map.
+      await page.locator('body:not([inert])').waitFor({ state: 'attached' })
       await expect(page.locator('body')).toHaveAttribute('data-player', own)
       await expect(page.locator('body')).toHaveAttribute('data-opponent', foe)
+      await page.clock.runFor(64)
+      await expect(page.locator('.planet-target')).toHaveCount(8)
       await expect(page.locator('#legend-own')).toHaveText(names[own])
       await expect(page.locator('#legend-enemy')).toHaveText(names[foe])
       await expect(page.locator('#status')).toHaveText('Pausiert')

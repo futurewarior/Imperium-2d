@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { checkLayout, openOffline, timedControls } from './browser'
+import { checkLabels } from './readability'
 
 test('Bau und Rekrutierung reservieren sofort und laufen in Reihenfolge bei 1× und 2×', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
@@ -97,6 +98,7 @@ test('Rekrutieren und Konter bleiben bei vergrößerter Schrift getrennt lesbar'
     for (const width of isMobile ? [320, 360, 380, 381, 390, 430] : [1024, 1440]) {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 844 })
       await page.clock.runFor(64)
+      if (isMobile) await checkLabels(page, '#units .unit-role, #units .order-action')
       const overflow = await page.locator('#units').evaluate(list => {
         const nodes = [...list.querySelectorAll<HTMLElement>('.product, .product span')]
         const sizes = nodes.map(node => parseFloat(getComputedStyle(node).fontSize))

@@ -64,15 +64,16 @@
 #briefing .briefing-text { margin: 12px 14px; line-height: 1.45 }
 @media (max-width: 555px), (max-height: 610px) {
   #dialog[data-picking] #save-review { padding-top: 6px }
-  #faction-choices { gap: 6px; margin: 9px 0 }
+  #faction-choices { grid-template-columns: repeat(3, minmax(min-content, 1fr)); gap: 6px; margin: 9px 0 }
   #faction-choices button[data-faction] { position: relative; flex-direction: column; justify-content: center; gap: 4px }
   #faction-choices button svg:last-child { position: absolute; top: 6px; right: 4px }
   #faction-choices button { min-height: 48px; gap: 5px; padding: 6px }
-  #faction-choices strong { font-size: 17px }
+  #faction-choices strong { font-size: 17px; overflow-wrap: normal }
   .rivals, #rival-choices { gap: 6px }
   .rivals { margin-bottom: 9px }
   #opponent-label { letter-spacing: 1px; margin: 0; font-size: 10px }
-  #rival-choices button { font-size: 13px; padding: 3px 6px; gap: 4px }
+  #rival-choices button { flex-basis: auto; min-width: min-content; font-size: 13px; padding: 3px 6px; gap: 4px }
+  #rival-choices button[aria-pressed=false] svg:last-child { display: none }
   #rival-choices button svg { width: 17px; height: 17px }
   #faction-choices button svg:first-child { width: 20px; height: 20px }
   .briefing-art { min-height: 114px; padding: 11px }
@@ -87,6 +88,7 @@
 @media (max-width: 370px) {
   #menu-faction .faction-tag { font-size: 12px }
   #new-game { font-size: 12px; padding: 4px 6px }
+  #faction-choices button { padding-inline: 3px }
   #faction-choices strong { font-size: 15px }
   #rival-choices button { font-size: 12px; padding: 3px 4px }
   #rival-choices button svg:last-child { width: 13px }

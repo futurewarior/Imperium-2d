@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { isSaveFile } from '../src/persistence/schema'
 import { saveKey } from '../src/persistence/storage'
 import { checkLayout, openOffline, timedControls } from './browser'
+import { checkLabels } from './readability'
 
 type Press = Awaited<ReturnType<typeof timedControls>>
 const pick = (side: string, id: string) => '#arena-picks [data-side=' + side + '][data-unit=' + id + ']'
@@ -29,12 +30,13 @@ async function saved(page: Page) {
 }
 
 async function layout(page: Page, mobile: boolean) {
-  for (const [width, height] of (mobile ? [[320, 568], [568, 320], [390, 844]] : [[1024, 640], [1440, 900]]) as [number, number][]) {
+  for (const [width, height] of (mobile ? [[320, 568], [360, 640], [375, 667], [430, 932], [568, 320], [390, 844]] : [[1024, 640], [1440, 900]]) as [number, number][]) {
     await page.setViewportSize({ width, height })
     await expect.poll(() => page.locator('#arena-art').evaluate((node: HTMLCanvasElement) =>
       Math.abs(node.width - node.clientWidth * Math.min(devicePixelRatio, 2)) <= 1
       && Math.abs(node.height - node.clientHeight * Math.min(devicePixelRatio, 2)) <= 1)).toBe(true)
     await checkLayout(page)
+    if (mobile && width <= 430) await checkLabels(page, '.squad > div, #forecasts .strike > :is(strong, span, small)')
     const buttons = page.locator('#arena button')
     expect(await buttons.count()).toBe(12)
     expect(await buttons.evaluateAll(nodes => nodes.filter(button => {

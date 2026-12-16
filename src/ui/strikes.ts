@@ -16,7 +16,10 @@ export function strike(node: HTMLElement, side: Army, hit: Hit) {
   const result = document.createElement('b')
   result.textContent = blocked ? 'Geblockt' : '−' + damage + ' LP'
   const detail = document.createElement('span')
-  detail.textContent = weapon + ' ' + base + (extra ? ' + ' + extra + ' Konter' : '') + (boost ? ' + ' + boost + ' Impuls' : '')
+  // Each bonus can move to the next line as a single readable amount.
+  detail.textContent = weapon + ' ' + base
+    + (extra ? ' +\u00a0' + extra + '\u00a0Konter' : '')
+    + (boost ? ' +\u00a0' + boost + '\u00a0Impuls' : '')
   const down = document.createElement('small')
   down.textContent = losses ? '−' + losses + (losses === 1 ? ' Einheit' : ' Einh.') : ''
   node.className = 'strike ' + side
