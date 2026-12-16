@@ -1,0 +1,60 @@
+#modes { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:6px; margin:8px 0 12px }
+#modes button, #storms {
+  border:1px solid var(--line); background:#101a27; color:var(--ink,var(--gold)); text-align:left;
+  justify-content:flex-start; padding:8px 10px; line-height:1.25; font-size:14px
+}
+#modes button[aria-pressed=true], #storms[aria-checked=true] {
+  border-color:currentColor; background:linear-gradient(110deg,#243245,#141d28); box-shadow:inset 3px 0 currentColor
+}
+#storms { width:100%; justify-content:space-between; margin-bottom:10px; color:#d5c6fd }
+#storms strong { font-variant:small-caps; color:var(--paper) }
+#briefing .briefing-text strong { margin:12px 0 6px; display:block }
+#briefing .briefing-text p { margin:4px 0 }
+.expedition #focus-target .mission-copy, .expedition #mission-side { display:none }
+#orders-summary { line-height:1.25 }
+#orders-summary small { color:#bcd3ec; display:block; font-size:12px }
+.dispatch-box { width:min(94vw,480px); overscroll-behavior:contain; scrollbar-width:thin }
+.dispatch-top { display:flex; align-items:center; justify-content:space-between; padding-inline:16px 5px;
+  position:sticky; top:0; z-index:1; background:#142030; border-bottom:1px solid var(--trim) }
+.dispatch-inner { padding:clamp(12px,4vw,22px); line-height:1.45; font-size:15px }
+.dispatch-box h2 { font-size:26px; line-height:1.1; color:#ffe7bd }
+.dispatch-box h3 { margin:18px 0 9px }
+.dispatch-box p { margin:8px 0 }
+.dispatch-box .brass { width:100%; margin-top:10px }
+.secured { color:#8ee9c3 }
+.pending, .order-note { color:#bdcbdc }
+.order-note { font-size:14px; padding-top:10px; border-top:1px solid var(--line) }
+#result-medals:not(:empty) { padding:8px var(--pad) 14px; text-align:left; font-size:14px }
+#result-medals p { margin:6px 0 }
+@media (max-width: 470px) {
+  #modes { grid-template-columns: minmax(0,1fr); gap:4px }
+  #modes button { font-size:15px }
+  #briefing .briefing-art > div { max-width:76% }
+  #briefing .briefing-art h4 { max-width:100%; font-size:21px }
+  .expedition #focus-target { gap:5px }
+  #orders-summary { font-size:13px }
+  #orders-summary small { font-size:12px }
+}
+.bulletin { border:1px solid var(--line); border-left:3px solid var(--tone); margin:14px 0 0;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 12%,#0d1620),#111c2a); padding:12px }
+.bulletin strong { font:600 19px/1.2 var(--serif); color:var(--tone) }
+.bulletin span, .signals { font-size:14px; color:#d5e0ed }
+.bulletin.wreck { --tone:#60e1d9 }
+.show-wreck { display:flex; width:100%; min-height:44px; border:1px solid var(--line); color:#aee6ee; margin-top:10px }
+#signals-open[hidden] { display:none }
+.signals { margin-top:16px; border-block:1px solid var(--line) }
+.signals summary { min-height:44px; line-height:44px; cursor:pointer; color:var(--gold) }
+.signals p { margin:0; padding:9px 0; border-top:1px solid var(--line) }
+#warning-title { margin-top:5px }
+
+.expedition #focus-target { white-space:normal; line-height:1.15; min-width:0 }
+.expedition #focus-target > span { min-width:0 }
+.expedition #orders-summary { display:block; line-height:1.15 }
+.dispatch-box, .dispatch-inner, .bulletin, .signals, #modes button, #storms { min-width:0; overflow-wrap:break-word }
+#storms strong { flex:none }
+@media (max-width: 430px) {
+  #faction-choices { grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr)) }
+  .dispatch-box h2 { font-size:24px }
+  .bulletin { padding:10px }
+  .signals summary { padding-block:11px; line-height:1.5 }
+}

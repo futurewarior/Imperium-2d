@@ -1,3 +1,4 @@
+import { valueOfWreck } from './salvage'
 import { fortProducts, isFort, nextFort } from '../data/defenses'
 import { fortAt, intact, setFort } from './defenses'
 import { opposing, packs, playerOf, rivalOf, seatOf } from '../data/addons/registry'
@@ -5,7 +6,7 @@ import { DAILY_INCOME, START_REQUISITION } from '../data/economy'
 import { dayOf } from './clock'
 import { productFor, allProductIds, products, reserve, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
 import { theatreOf, type Army } from '../data/classes'
-import { buildTicks } from './charters'
+import { jobDuration } from './charters'
 import { batch, join, ranks } from './formations'
 import { fleetAt, groundAt, shipsAt } from './orbit'
 import { perPlanet, planetIds, type PlanetId } from '../data/sector'
@@ -13,6 +14,7 @@ import type { GameState } from './state'
 import { outcome } from './campaign'
 
 export interface Job {
+  readonly booked?: { readonly at: number, readonly ticks: number }
   readonly id: number
   readonly product: ProductId
   readonly elapsedTicks: number
@@ -54,7 +56,9 @@ export function aiBalance(state: GameState) {
   const d = state.defenses
   if (!d) return reserve(state.chaosOrders, state)
   const opening = d.since || d.prior ? reserve(d.prior, state) : START_REQUISITION
-  return opening + DAILY_INCOME * (dayOf(state.ticks) - dayOf(d.since)) - d.spent
+  const income = state.expedition?.receipts.reduce((sum, r) =>
+    sum + (r.side === rivalOf(state) ? valueOfWreck(r.side) : 0), 0) ?? 0
+  return opening + income + DAILY_INCOME * (dayOf(state.ticks) - dayOf(d.since)) - d.spent
 }
 
 export function orderBlocker(state: GameState, planet: PlanetId, product: ProductId, side: Army = playerOf(state)): string | null {
@@ -88,7 +92,7 @@ function progress(state: GameState, site: Site, budget: number, side: Army): Sit
   const units = { ...site.units }
   let completed = 0
   for (const job of site.queue) {
-    const remaining = buildTicks(state, side, job.product, job.id) - job.elapsedTicks
+    const remaining = jobDuration(state, side, job) - job.elapsedTicks
     if (budget < remaining) break
     budget -= remaining
     if (isBuilding(job.product)) buildings.push(job.product)

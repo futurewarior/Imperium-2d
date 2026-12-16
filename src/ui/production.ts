@@ -1,3 +1,4 @@
+import { shadow } from '../sim/intel'
 import { playerOf } from '../data/addons/registry'
 import { productFor, productIds, products, starting, type StandardProduct, type ProductId } from '../data/production'
 import { classNames, theatreOf, unitStats } from '../data/classes'
@@ -9,7 +10,7 @@ import { groundIcon, groundPortrait } from '../render/ground'
 import { stationed } from '../render/groundForces'
 import { outcome } from '../sim/campaign'
 import { controlBlocker, isBuilding, occupiedSlots, orderBlocker, type Site } from '../sim/production'
-import { buildTicks } from '../sim/charters'
+import { jobDuration, quote } from '../sim/charters'
 import type { GameState } from '../sim/state'
 import { showForts } from './forts'
 import { byId } from './dom'
@@ -61,7 +62,7 @@ function orderRow(id: StandardProduct, order: (id: ProductId) => void) {
     const owner = state.owners[state.selected]
     const side = owner === 'neutral' ? playerOf(state) : owner
     const design = productFor(side, id)
-    const duration = owner === playerOf(state) ? buildTicks(state, side, id) : design.ticks
+    const duration = owner === playerOf(state) ? quote(state, side, id, state.selected) : design.ticks
     price.classList.toggle('accelerated', duration < design.ticks)
     price.replaceChildren(icon('requisition'), design.cost + ' Req.', icon('timer'), duration + ' Ticks')
     // A neutral garrison uses the generic icon, neutral unit previews show the player's designs.
@@ -81,7 +82,7 @@ function orderRow(id: StandardProduct, order: (id: ProductId) => void) {
     button.disabled = blocker !== null
     if (!building) {
       const force = theatreOf(id) === 'orbit' ? fleetAt(state, state.selected, side) : groundAt(state, state.selected)
-      stock.textContent = '× ' + (owner === 'neutral' ? 0 : quantity(force, id))
+      stock.textContent = shadow(state, state.selected) ? '?' : '× ' + (owner === 'neutral' ? 0 : quantity(force, id))
     }
     if (building && site.buildings.includes(id)) {
       action.replaceChildren(icon('check'), 'Gebaut')
@@ -96,7 +97,7 @@ function orderRow(id: StandardProduct, order: (id: ProductId) => void) {
 }
 
 function showGround(state: GameState) {
-  const force = stationed(state, state.selected)
+  const force = shadow(state, state.selected) ? null : stationed(state, state.selected)
   byId('ground-panel').hidden = !force
   if (!force) return
   groundPortrait(byId('ground-art'), force)
@@ -109,7 +110,7 @@ function showQueue(site: Site, state: GameState) {
   byId('work').hidden = !job || state.owners[state.selected] !== playerOf(state)
   if (!job || state.owners[state.selected] !== playerOf(state)) return
   const product = products[job.product]
-  const duration = buildTicks(state, playerOf(state), job.product, job.id)
+  const duration = jobDuration(state, playerOf(state), job)
   byId('active-job').textContent = product.name
   byId('work-status').textContent = outcome(state) ? 'Kampagne beendet' : state.paused ? 'Wartet auf Fortsetzen' : 'In Arbeit'
   byId('work-ticks').textContent = job.elapsedTicks + '/' + duration
@@ -118,7 +119,7 @@ function showQueue(site: Site, state: GameState) {
   bar.value = job.elapsedTicks
   bar.setAttribute('aria-valuetext', job.elapsedTicks + ' von ' + duration + ' Ticks')
   byId('waiting').textContent = waiting.length
-    ? 'Danach · ' + waiting.map(entry => products[entry.product].name + ' (' + buildTicks(state, playerOf(state), entry.product, entry.id) + ' T.)').join(' → ')
+    ? 'Danach · ' + waiting.map(entry => products[entry.product].name + ' (' + jobDuration(state, playerOf(state), entry) + ' T.)').join(' → ')
     : ''
 }
 
@@ -156,18 +157,19 @@ export function productionPanel(order: (id: ProductId) => void) {
     if (previous && state.production !== previous.production) reportOrders(state, previous)
     const control = controlBlocker(state, id)
     const lastSite = previous?.selected === id ? previous.production[id] : undefined
-    if (site.buildings !== lastSite?.buildings || site.units.troop !== lastSite.units.troop || state.rosters[id].ground !== previous?.rosters[id].ground
+    const weatherChange = !!state.expedition?.storms && state.ticks !== previous?.ticks
+    if (weatherChange || site.buildings !== lastSite?.buildings || site.units.troop !== lastSite.units.troop || state.rosters[id].ground !== previous?.rosters[id].ground
       || state.owners[id] !== previous?.owners[id]) showGround(state)
     if (site !== lastSite || previous?.paused !== state.paused || previous.owners !== state.owners) {
       showQueue(site, state)
       const job = site.queue[0]
       byId('fold-action').textContent = job && !control
-        ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + buildTicks(state, playerOf(state), job.product, job.id)
+        ? products[job.product].name + ' · ' + job.elapsedTicks + '/' + jobDuration(state, playerOf(state), job)
         : control ? 'Details' : 'Ausbau'
     }
 
     // Tick progress alone does not affect the action buttons or inventory.
-    if (state.charters === previous?.charters && site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
+    if (!weatherChange && state.charters === previous?.charters && site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
       && site.units.ship === lastSite.units.ship && site.units.troop === lastSite.units.troop
       && state.rosters[id] === previous.rosters[id] && state.owners === previous.owners
       && state.defenses === previous.defenses && state.battle === previous.battle) return

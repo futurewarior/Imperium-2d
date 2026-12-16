@@ -1,3 +1,4 @@
+import { modes, modeName, scenarios, type Mode } from '../data/scenarios'
 import { activeArmies, armyIds, campaignFor, canPair, frontOf, packs, type Army } from '../data/addons/registry'
 import { worlds } from '../data/sector'
 import type { GameState } from '../sim/state'
@@ -33,8 +34,12 @@ export function showAllegiance(state: GameState) {
   byId('home-name').textContent = home
   byId('target-name').textContent = objective
   byId('focus-target').title = objective + ' auf der Karte hervorheben'
-  byId('campaign-help').textContent = 'Halte ' + home + ' und erobere ' + objective + ' durch eine Landung. Fällt '
-    + home + ', ist die Kampagne verloren. Beide Hauptwelten tragen eine Krone.'
+  const mode = state.expedition?.mode ?? 'free'
+  const orders = mode === 'free' ? 'Halte ' + home + ' und erobere ' + objective + ' durch eine Landung.' : scenarios[mode].objective
+  byId('campaign-help').textContent = orders + ' Fällt ' + home + ', ist die Kampagne verloren. Beide Hauptwelten tragen eine Krone.'
+  byId('focus-help').textContent = state.expedition
+    ? 'Tippe auf das Missionsziel für die Einsatzakte. Dort prüfst du Ziele, Ereignisse und Bergungsaufträge. Die Uhr stoppt.'
+    : 'Tippe auf das Missionsziel, um die feindliche Hauptwelt hervorzuheben. Erneutes Tippen zeigt wieder den ganzen Sektor. Das Listensymbol öffnet die letzten Meldungen.'
   for (const [position, side] of [['own', player], ['enemy', rival]] as const) {
     const label = packs[side].identity.short
     const legend = byId('legend-' + position)
@@ -48,18 +53,37 @@ export function showAllegiance(state: GameState) {
 }
 
 // The player can browse all registered factions without modifying the running campaign.
-export function factionPicker(select: (id: Army, rival: Army) => void) {
+export function factionPicker(select: (id: Army, rival: Army, mode: Mode, storms: boolean) => void) {
   const list = byId('faction-choices')
   const opponents = byId('rival-choices')
   const sheet = byId('briefing')
+  const toggle = byId('storms')
+  let mode: Mode = 'free'
+  let storms = false
   let current: Army
   let enemy: Army
 
   function pick(side: Army, rival: Army) {
     show(side, rival)
-    select(side, rival)
+    select(side, rival, mode, storms)
   }
 
+  const cards = modes.map(id => {
+    const button = link('', () => {
+      if (mode === id) return
+      mode = id
+      storms = id !== 'free'
+      if (id === 'free') pick(current, enemy)
+      else pick(scenarios[id].player, scenarios[id].rival)
+    })
+    button.dataset.mode = id
+    const army = id === 'free' ? null : scenarios[id].player
+    if (army) button.className = army
+    button.append(icon(army ?? 'target'), el('span', '', modeName(id)))
+    return button
+  })
+  byId('modes').replaceChildren(...cards)
+  toggle.onclick = () => { storms = !storms; pick(current, enemy) }
   const choices = armyIds.map(id => {
     const button = link('', () => pick(id, id === current ? enemy : packs[id].rival), id)
     button.dataset.faction = id
@@ -78,6 +102,11 @@ export function factionPicker(select: (id: Army, rival: Army) => void) {
   function show(side: Army, rival: Army) {
     current = side
     enemy = rival
+    const mission = mode === 'free' ? undefined : scenarios[mode]
+    byId('free-pair').hidden = !!mission
+    for (const card of cards) card.ariaPressed = String(card.dataset.mode === mode)
+    toggle.setAttribute('aria-checked', String(storms))
+    toggle.replaceChildren(el('span', '', 'Ätherstürme und Ereignisse'), el('strong', '', storms ? 'Ein' : 'Aus'))
     const session = { player: side, rival }
     const campaign = campaignFor(side, session)
     const { capital, base } = frontOf(side, session)
@@ -90,16 +119,22 @@ export function factionPicker(select: (id: Army, rival: Army) => void) {
     const header = el('div', 'briefing-art')
     const label = el('div')
     label.append(el('span', 'kicker', 'Vespera · ' + packs[side].identity.short),
-      el('h4', '', campaign.banner), el('span', '', worlds[capital].name + ' und ' + worlds[base].name))
+      el('h4', '', mission?.name ?? campaign.banner), el('span', '', worlds[capital].name + ' und ' + worlds[base].name))
     header.append(globe(capital), unitArt(side, 'cruiser'), label)
     const goal = el('div', 'briefing-goal')
     const hold = el('span', '', 'Halte ' + worlds[capital].name)
-    const take = el('span', rival, 'Erobere ' + worlds[objective].name)
+    const take = el('span', rival, mission ? 'Gegen ' + packs[rival].identity.short : 'Erobere ' + worlds[objective].name)
     hold.prepend(icon(side))
     take.prepend(icon(rival))
     goal.append(hold, take)
     sheet.className = side
-    sheet.replaceChildren(header, goal, el('p', 'briefing-text', campaign.briefing))
+    sheet.replaceChildren(header, goal, el('p', 'briefing-text', mission?.orders ?? campaign.briefing))
+    if (mission) {
+      const tasks = el('div', 'briefing-text')
+      tasks.append(el('strong', 'kicker', 'Schwierigkeit · ' + mission.difficulty + '/5'), el('p', '', mission.objective),
+        el('strong', 'kicker', 'Nebenziele'), ...mission.medals.map(t => el('p', '', t)))
+      sheet.append(tasks)
+    }
   }
-  return show
+  return (side: Army, rival: Army) => { mode = 'free'; storms = false; show(side, rival) }
 }

@@ -1,3 +1,4 @@
+import { economicVictory } from './objectives'
 import { productIds } from '../data/production'
 import { capitalOf, objectiveOf, playerOf } from '../data/addons/registry'
 import { type PlanetId } from '../data/sector'
@@ -9,6 +10,7 @@ export type Outcome = 'victory' | 'defeat'
 // Ownership changes only when a landing resolves. Never trust a second, saved win flag.
 export function outcome(state: GameState): Outcome | null {
   if (state.owners[capitalOf(state)] !== playerOf(state)) return 'defeat'
+  if (economicVictory(state)) return 'victory'
   return state.owners[objectiveOf(state)] === playerOf(state) ? 'victory' : null
 }
 

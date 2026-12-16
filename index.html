@@ -19,7 +19,7 @@
       <button id="focus-target" type="button" aria-pressed="false" aria-describedby="focus-help">
         <span data-icon="target"></span>
         <span><span class="kicker" id="mission-side"></span>
-          <span class="mission-copy"><span id="home-goal">Halte</span> <b id="home-name"></b><i>◆</i><span id="target-goal">Erobere</span> <b id="target-name"></b></span>
+          <span id="orders-summary" hidden></span><span class="mission-copy"><span id="home-goal">Halte</span> <b id="home-name"></b><i>◆</i><span id="target-goal">Erobere</span> <b id="target-name"></b></span>
         </span>
       </button>
       <button type="button" id="log-open" aria-label="Meldungen öffnen" aria-haspopup="dialog" title="Meldungen">
@@ -254,6 +254,26 @@
     </aside>
     <div id="order-notice" role="status" aria-atomic="true"></div>
   </main>
+  <dialog id="orders-dialog" class="dispatch-box" aria-labelledby="orders-name">
+    <div class="dispatch-top"><span class="kicker">Einsatzakte · Vespera</span><button id="orders-close" class="square" type="button" aria-label="Schließen" data-icon="close"></button></div>
+    <div class="dispatch-inner">
+      <h2 id="orders-name"></h2>
+      <div id="live-events"></div>
+      <div id="objectives"></div>
+      <button id="orders-locate" class="brass" type="button">Ziel zeigen</button>
+      <div id="event-history"></div>
+    </div>
+  </dialog>
+  <dialog id="warning-dialog" class="dispatch-box" aria-labelledby="warning-title" closedby="none">
+    <div class="dispatch-inner">
+      <span class="kicker">Subsektor · Uhr angehalten</span>
+      <h2 id="warning-title">Sturmwarnung</h2>
+      <div id="warning-effect"></div>
+      <button id="warning-show" class="show-wreck" type="button">Auf Karte zeigen</button>
+      <button id="warning-accept" class="brass" type="button">Verstanden</button>
+      <p class="order-note">Die Partie bleibt pausiert.</p>
+    </div>
+  </dialog>
   <dialog id="log-dialog" aria-labelledby="log-title">
     <div class="panel-top">
       <h2 id="log-title">Meldungen</h2>
@@ -261,6 +281,7 @@
       <button class="square" type="button" data-icon="close" id="log-close" aria-label="Meldungen schließen"></button>
     </div>
     <div id="log-filters" class="views" role="group" aria-label="Meldungen filtern"></div>
+    <button id="signals-open" class="show-wreck" type="button" hidden>Stürme und Bergungen</button>
     <p id="log-hint" hidden></p>
     <ol id="log-list"></ol>
     <p id="log-empty"></p>
@@ -273,6 +294,7 @@
     </div>
     <p id="result-text"></p>
     <p id="result-stats"></p>
+    <div id="result-medals"></div>
     <div class="result-actions">
       <button id="result-map" type="button">Karte ansehen</button>
       <button id="result-new" class="brass" type="button">Neue Partie</button>
@@ -460,7 +482,7 @@
     <section class="save-panel" aria-labelledby="save-heading">
       <div class="save-heading">
         <h3 id="save-heading" class="kicker"><i data-icon="save"></i>Spielstand</h3>
-        <button id="new-game" type="button">Neue Partie · Fraktion</button>
+        <button id="new-game" type="button">Neue Partie · Szenarien</button>
       </div>
       <p id="save-hint"></p>
       <div class="save-actions">
@@ -472,11 +494,15 @@
       <section id="save-review" aria-labelledby="review-title" hidden>
         <h3 id="review-title" tabindex="-1"></h3>
         <div id="recruit" hidden>
+          <div id="modes" role="group" aria-label="Spielmodus"></div>
+          <div id="free-pair">
           <div id="faction-choices" role="group" aria-label="Fraktion wählen"></div>
           <div class="rivals">
             <span id="opponent-label" class="kicker">Gegner</span>
             <div id="rival-choices" role="group" aria-labelledby="opponent-label"></div>
           </div>
+          </div>
+          <button type="button" id="storms" role="switch" aria-checked="false"></button>
           <div id="briefing" aria-live="polite"></div>
         </div>
         <p id="review-summary"></p>

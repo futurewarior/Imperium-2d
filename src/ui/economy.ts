@@ -1,3 +1,5 @@
+import { scenarios } from '../data/scenarios'
+import { travelTicks } from '../sim/intel'
 import { campaignFor, capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
 import { charterCost, invasionTick, minBuildTicks, type Choice } from '../data/charters'
 import { DAILY_INCOME } from '../data/economy'
@@ -101,8 +103,9 @@ export function worldPage(state: GameState, id: PlanetId, enact: Enact, browse: 
     page.append(brief, economy(state, id, enact))
   } else {
     brief.append(el('span', '', 'Hauptwelt · ' + packs[rivalOf(state)].identity.short))
+    const mode = state.expedition?.mode ?? 'free'
     page.append(brief, el('h3', 'kicker', campaignFor(playerOf(state), state).citadel + ' · Kampagnenziel'),
-      el('p', 'folio-note', 'Ab Tick ' + invasionTick + ' kann die Flotte über ' + (state.defenses ? 'Helion' : 'Nivis') + ' vorstoßen. '
+      el('p', 'folio-note', mode !== 'free' ? scenarios[mode].objective : 'Ab Tick ' + invasionTick + ' kann die Flotte über ' + (state.defenses ? 'Helion' : 'Nivis') + ' vorstoßen. '
         + 'Eine erfolgreiche Landung auf ' + data.name + ' beendet die Kampagne. Hier gibt es keine Wirtschaftswahl.'))
   }
   page.append(el('blockquote', '', planetLore[id]))
@@ -110,7 +113,7 @@ export function worldPage(state: GameState, id: PlanetId, enact: Enact, browse: 
   for (const other of neighbours(id)) {
     const button = link(worlds[other].name, () => browse(other), state.owners[other])
     button.prepend(icon(state.owners[other]))
-    button.append(el('small', '', routeBetween(id, other)!.ticks + ' T.'))
+    button.append(el('small', '', travelTicks(state, routeBetween(id, other)!) + ' T.'))
     routes.append(button)
   }
   page.append(el('h3', 'kicker', 'Verbundene Welten'), routes)

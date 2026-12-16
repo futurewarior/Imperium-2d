@@ -1,3 +1,5 @@
+import { phenomena } from '../data/anomalies'
+import { scenarios } from '../data/scenarios'
 import { activeArmies, campaignFor, capitalOf, objectiveOf, playerOf } from '../data/addons/registry'
 import { classNames, theatreOf, unitStats, type Army, type ClassId } from '../data/classes'
 import { codex, type CodexEntry } from '../data/codex'
@@ -31,9 +33,10 @@ export function sectorPage(state: GameState, browse: Browse) {
   for (const id of faster) {
     benefits.append(el('span', '', products[id].name + ' ' + productFor(player, id).ticks + ' → ' + buildTicks(state, player, id) + ' T.'))
   }
+  const mode = state.expedition?.mode ?? 'free'
   page.append(el('h3', 'kicker', 'Wirtschaft der Welten'),
-    el('p', 'folio-note', 'Halte ' + worlds[home].name + ' und lande auf ' + worlds[target].name
-      + '. Öffne eine Welt, um ihren Zehnt oder ihre Spezialisierung zu wählen.'))
+    el('p', 'folio-note', (mode === 'free' ? 'Halte ' + worlds[home].name + ' und lande auf ' + worlds[target].name + '.' : scenarios[mode].objective)
+      + ' Öffne eine Welt, um ihren Zehnt oder ihre Spezialisierung zu wählen.'))
   if (faster.length) page.append(benefits)
   const grid = el('div', 'sector-index')
   for (const id of planetIds) {
@@ -49,6 +52,15 @@ export function sectorPage(state: GameState, browse: Browse) {
     grid.append(button)
   }
   page.append(grid)
+  const guide = el('details', 'signals')
+  guide.append(el('summary', '', 'Ätherstürme und Bergung'),
+    el('p', '', 'Vor dem Start wählbar. Zehn Ticks Vorwarnzeit, dann 20 Ticks Wirkung. Bestätige Sturmwarnungen und setze das Spiel selbst fort. Laufende Flüge und Aufträge behalten ihre Dauer.'))
+  for (const data of Object.values(phenomena)) {
+    guide.append(el('p', '', data.symbol + ' ' + data.name + ' · ' + data.effect))
+  }
+  guide.append(el('p', '', 'Fünf Ticks nach einem Orbitgefecht mit Schiffsverlusten öffnet sich ein Wrackfeld für 20 Ticks. Tippe auf das Missionsziel und dann auf „Wracks bergen“.'),
+    el('p', '', 'Halte den Orbit drei Ticks mit einem Schiff. Die erste erfolgreiche Bergung bringt 6 Requisition, den Nietklans 9. Danach gilt je Fraktion eine Sperre von 40 Ticks. Der Erlös erhöht das Tageseinkommen nicht.'))
+  page.append(guide)
   return page
 }
 
@@ -56,7 +68,8 @@ export function factionPage(state: GameState, side: Faction, browse: Browse) {
   const page = el('article', 'folio-faction ' + side)
   const text = factionLore[side]
   const rules = side === 'neutral' ? null : campaignFor(side, state).codex
-  const note = !rules ? text.rule : side === playerOf(state) ? rules.rule : rules.rivalRule
+  const mode = state.expedition?.mode ?? 'free'
+  const note = mode !== 'free' && side === playerOf(state) ? scenarios[mode].objective : !rules ? text.rule : side === playerOf(state) ? rules.rule : rules.rivalRule
   const header = el('div', 'folio-hero ' + side)
   const title = el('div')
   title.append(factionTag(side), el('h3', 'folio-title', text.title))

@@ -1,3 +1,4 @@
+import { replaySave } from './expedition'
 import type { BuildInfo, GameState } from '../sim/state'
 import { outcome } from '../sim/campaign'
 import { migrate } from './legacy'
@@ -26,6 +27,10 @@ export function deserialize(text: string, build: BuildInfo): LoadResult {
   if (!record(value) || value.format !== format) return invalid('Kein Spielstand von Imperium 2D.')
   if (value.version !== version && value.version !== 1 && value.version !== 2 && value.version !== 3) {
     return invalid('Unbekannte Speicherversion. Erwartet wird Version ' + version + '.')
+  }
+  if (value.version === version && record(value.state) && Object.hasOwn(value.state, 'expedition')) {
+    const state = Object.keys(value).length === 3 ? replaySave(value.state, build) : null
+    return state ? { ok: true, state } : invalid('Szenario, Befehle oder Ereignisverlauf sind widersprüchlich.')
   }
   const candidate = value.version === version ? value : migrate(value, build)
   if (!isSaveFile(candidate)) return invalid('Der Spielstand enthält fehlende, unbekannte oder ungültige Daten.')

@@ -1,6 +1,9 @@
+import { nextRecovery, settleFields } from './salvage'
+import { calendarBoundary } from './events'
+import { economicVictory, industryRemaining, track } from './objectives'
 import { fortProducts, isFort } from '../data/defenses'
 import { playerOf } from '../data/addons/registry'
-import { buildTicks, dailyIncome } from './charters'
+import { jobDuration, dailyIncome } from './charters'
 import { planetIds } from '../data/sector'
 import { chooseAction, nextDecisionMs, type AiAction } from './ai'
 import { dayOf, TICK_MS } from './clock'
@@ -14,13 +17,14 @@ import type { GameState } from './state'
 // Jump only to an event that can change control of an orbit or the AI's decision.
 // An idle sector costs one step even for very long wall-clock intervals.
 function nextEventMs(state: GameState, limit: number): number {
-  let ms = limit
+  let ms = Math.min(limit, industryRemaining(state))
+  if (state.expedition?.storms) ms = Math.min(ms, TICK_MS - state.remainderMs, nextRecovery(state))
   for (const flight of state.flights) ms = Math.min(ms, flight.remainingMs)
   for (const planet of planetIds) {
     const job = state.production[planet].queue[0]
     const side = state.owners[planet]
     if (job && side !== 'neutral') {
-      const remainingTicks = buildTicks(state, side, job.product, job.id) - job.elapsedTicks
+      const remainingTicks = jobDuration(state, side, job) - job.elapsedTicks
       ms = Math.min(ms, remainingTicks * TICK_MS - state.remainderMs)
     }
   }
@@ -41,7 +45,8 @@ export function advance(
   }
 
   let current = state
-  while (remaining > 0 && !current.battle) {
+  while (remaining > 0 && !current.paused) {
+    const previousTick = current.ticks
     const decisionMs = nextDecisionMs(current)
     const step = nextEventMs(current, Math.min(remaining, decisionMs))
     remaining -= step
@@ -81,14 +86,20 @@ export function advance(
       }
     }
     if (!Number.isSafeInteger(current.lastBattleId)) return blocked('Keine weitere Gefechtsnummer verfügbar.')
+    current = track(settleFields(current, previousTick))
+    if (economicVictory(current)) {
+      current = record({ ...current, paused: true, plan: null }, 'victory', 'nivis', playerOf(current))
+      break
+    }
     if (!current.battle && step === decisionMs) {
       const action = chooseAction(current)
       if (action) {
         const response = submit(current, action)
         if (!response.ok) return blocked(response.reason)
-        current = response.state
+        current = track(response.state)
       }
     }
+    current = calendarBoundary(current, previousTick)
   }
   return { ok: true, state: current }
 }

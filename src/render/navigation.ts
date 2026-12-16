@@ -84,7 +84,7 @@ export function orbitBadge(spot: Spot) {
   return { x: spot.x - Math.max(15, spot.radius * .85), y: spot.y - spot.radius * .94 }
 }
 
-export function paintStation(ctx: Context, spot: Spot, ships: number, side: Side) {
+export function paintStation(ctx: Context, spot: Spot, ships: number | string, side: Side) {
   const { x, y } = orbitBadge(spot)
   ctx.save()
   ctx.translate(x, y)

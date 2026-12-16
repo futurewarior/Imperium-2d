@@ -1,3 +1,4 @@
+import { travelTicks } from '../sim/intel'
 import { forces } from './combat'
 import { siegeResult } from './siege'
 import { hostileFort } from './defenses'
@@ -66,6 +67,6 @@ export function supportRoutes(state: GameState, to: PlanetId) {
     const local = availableTroops(state, from)
     if (!aboard && !local) return []
     const load = Math.min(local, Math.max(0, requested - aboard))
-    return [{ from, ticks: route.ticks, ships: shipsAt(state, from), aboard, load }]
+    return [{ from, ticks: travelTicks(state, route), ships: shipsAt(state, from), aboard, load }]
   }).sort((a, b) => a.ticks - b.ticks)
 }

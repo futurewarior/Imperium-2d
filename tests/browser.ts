@@ -14,7 +14,8 @@ export async function checkLayout(page: Page) {
       return width > 0 && height > 0 && (width < 44 || height < 44)
     })
     const overflow = [...document.querySelectorAll(
-      '#siege-panel, .siege-controls, .fort-card, .fort-order, #fort-panel, #fort-intel, body, html, #details, #production, .product, #dock, #transfer, .destination, .journey, '
+      '#modes, #storms, #orders-dialog, #warning-dialog, #objectives, #live-events, #event-history, .bulletin, .signals, '
+      + '#siege-panel, .siege-controls, .fort-card, .fort-order, #fort-panel, #fort-intel, body, html, #details, #production, .product, #dock, #transfer, .destination, .journey, '
       + '#landing, #battle, #forces, #cargo-picker, .cargo-controls, #cargo-summary, #cargo-empty, #load-troops, '
       + '.command, .mission, .plan-top, #cancel-move, #destinations, #campaign-result, #log-dialog, '
       + '#ground-panel, .product-art, #attack, #defense, #flight-board, #journeys, .views, #target-control, '

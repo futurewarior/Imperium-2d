@@ -3,7 +3,7 @@ import type { Theatre } from '../data/classes'
 import { fortStats, fortProducts, layers, nextFort, numerals, type FortProduct, type Installation } from '../data/defenses'
 import { factions, type Faction } from '../data/sector'
 import { fortArt } from '../render/fort'
-import { buildTicks } from '../sim/charters'
+import { quote } from '../sim/charters'
 import { fortAt, fortName } from '../sim/defenses'
 import { orderBlocker } from '../sim/production'
 import type { GameState } from '../sim/state'
@@ -63,7 +63,7 @@ export function showForts(state: GameState, order: (id: FortProduct) => void) {
     const label = job.repair ? 'Reparieren' : (fort ? 'Ausbauen auf ' : 'Errichten · ') + numerals[job.tier]
     const button = link(label, () => order(key), 'fort-order')
     button.id = 'order-defense-' + layer
-    const ticks = buildTicks(state, side, key)
+    const ticks = quote(state, side, key, id)
     const stats = fortStats[layer][job.tier]
     if (!job.repair) {
       const bonus = stats.protection ? ' · ' + stats.protection + ' % Schutz' : ''

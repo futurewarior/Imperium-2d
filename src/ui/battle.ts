@@ -1,3 +1,4 @@
+import { finalBlocker } from '../sim/objectives'
 import { capitalOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
 import { factions, worlds, type PlanetId } from '../data/sector'
 import { outcome } from '../sim/campaign'
@@ -121,6 +122,12 @@ function summary(state: GameState, battle: Battle) {
 }
 
 function showLandingAdvice(element: HTMLElement, state: GameState, id: Battle['planet'], inReport = false) {
+  const barrier = id === objectiveOf(state) && finalBlocker(state)
+  if (barrier) {
+    element.classList.add('risk')
+    element.replaceChildren(icon('warning'), barrier)
+    return true
+  }
   const balance = landingBalance(state, id)
   element.classList.toggle('risk', balance.missing > 0)
   const prefix = balance.aboard && balance.defenders && inReport ? 'Landung ' : ''
@@ -175,7 +182,7 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
 
   function refresh(state: GameState, previous?: GameState) {
     const { battle, selected } = state
-    if (state.owners !== previous?.owners || state.production !== previous.production || !!state.plan !== !!previous.plan
+    if (state.expedition || state.owners !== previous?.owners || state.production !== previous.production || !!state.plan !== !!previous.plan
       || state.visitingShips !== previous.visitingShips || state.chaosVisitors !== previous.chaosVisitors
       || state.cargo !== previous.cargo || selected !== previous.selected || battle !== previous.battle) {
       land.onclick = () => issue({ type: 'land', planet: selected })

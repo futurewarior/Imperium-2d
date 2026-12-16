@@ -1,3 +1,4 @@
+import { modeName } from '../data/scenarios'
 import { playerOf, rivalOf, type Session } from '../data/addons/registry'
 import { factionTag } from './forces'
 import { factionPicker } from './factions'
@@ -5,7 +6,7 @@ import { worlds } from '../data/sector'
 import { downloadSave, readSave } from '../persistence/files'
 import type { SaveStatus } from '../persistence/storage'
 import { dayOf } from '../sim/clock'
-import { initialState, type BuildInfo, type GameState } from '../sim/state'
+import { startGame, initialState, type BuildInfo, type GameState } from '../sim/state'
 import { byId } from './dom'
 import { icon } from './icons'
 
@@ -28,9 +29,9 @@ export function savePanel(build: BuildInfo, prepareRestart: () => Session | null
   const confirm = byId<HTMLButtonElement>('confirm-load')
   let pending: { state: GameState, restart: boolean } | null = null
   let request = 0
-  const choose = factionPicker((id, rival) => {
+  const choose = factionPicker((id, rival, mode, storms) => {
     if (!pending?.restart) return
-    pending.state = initialState(build, id, rival)
+    pending.state = startGame(build, mode, storms, id, rival)
     describe(pending.state)
   })
 
@@ -64,7 +65,7 @@ export function savePanel(build: BuildInfo, prepareRestart: () => Session | null
   function describe(candidate: GameState) {
     const { ticks, selected, requisition } = candidate
     byId('review-summary').replaceChildren(factionTag(playerOf(candidate)), ' gegen ', factionTag(rivalOf(candidate)),
-      ' · Tag ' + dayOf(ticks) + ' · ' + worlds[selected].name
+      ' · ' + modeName(candidate.expedition?.mode ?? 'free') + (candidate.expedition?.storms ? ' · Stürme ein' : ' · Stürme aus') + ' · Tag ' + dayOf(ticks) + ' · ' + worlds[selected].name
       + ' · ' + requisition.toLocaleString('de-AT') + ' Requisition')
   }
 

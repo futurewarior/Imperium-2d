@@ -1,4 +1,6 @@
-import { playerOf, rivalOf } from '../data/addons/registry'
+import { finalBlocker } from '../sim/objectives'
+import { shadow } from '../sim/intel'
+import { objectiveOf, playerOf, rivalOf } from '../data/addons/registry'
 import { planetIds, worlds, type PlanetId } from '../data/sector'
 import { hostileFort } from '../sim/defenses'
 import { outcome } from '../sim/campaign'
@@ -54,6 +56,7 @@ export function reportSupport(state: GameState) {
   if (!battle?.report || state.pendingBattles.length || outcome(state)) return null
   const to = battle.planet
   if (!holdsOrbit(state, to)) return null
+  if (to === objectiveOf(state) && finalBlocker(state)) return null
   const preview = landingPreview(state, to)
   if (preview?.winner === playerOf(state)) {
     return 'Nach Landung · ' + preview.survivors + (preview.survivors === 1 ? ' Trupp' : ' Trupps') + ' am Boden'
@@ -68,7 +71,7 @@ export function reportSupport(state: GameState) {
     const balance = landingBalance(state, to)
     return balance.points ? 'Benötigt · +' + balance.missing + ' Infanterie' : shortage(balance.missing) + ' zum Vorteil'
   }
-  return 'Verstärkung ab ' + worlds[option.from].name + ' möglich · ' + travelTime(option.from, to, state.speed).time
+  return 'Verstärkung ab ' + worlds[option.from].name + ' möglich · ' + travelTime(option.from, to, state.speed, state).time
 }
 
 export function landingAdvice(balance: ReturnType<typeof landingBalance>) {
@@ -96,6 +99,7 @@ export function routeAdvice(state: GameState) {
   const plan = state.plan
   if (!plan?.to) return null
   const { to } = plan
+  if (shadow(state, to)) return { orbit: '', risk: true, text: 'Funkschatten · Prognose erst vor Ort möglich' }
   const opponent = fleetAt(state, to, rivalOf(state))
   const enemy = opponent.total
   const fleet = join(planFleet(plan), fleetAt(state, to))
@@ -121,6 +125,8 @@ export function routeAdvice(state: GameState) {
   if (!landing.aboard) {
     return { orbit, risk: true, text: enemy ? 'Keine Landung möglich' : landingAdvice(landing) }
   }
+  const barrier = to === objectiveOf(state) && finalBlocker(state)
+  if (barrier) return { orbit, risk: true, text: 'Landung gesperrt · ' + barrier }
   if (landing.defenders) {
     return { orbit, risk: landing.missing > 0, text: 'Boden ' + landingAdvice(landing) }
   }

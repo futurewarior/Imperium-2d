@@ -1,3 +1,5 @@
+import { stormPanel } from './storms'
+import { objectivePanel } from './objectives'
 import { capitalOf, objectiveOf, playerOf } from '../data/addons/registry'
 import { installColors, showAllegiance } from './factions'
 import { factions, neighbours, planetIds, worlds, type Faction, type PlanetId } from '../data/sector'
@@ -34,6 +36,7 @@ interface Controls {
   order: (product: ProductId) => void
   move: (command: MovementCommand | SupportPreview) => void
   battle: (command: BattleCommand) => void
+  storm: Parameters<typeof stormPanel>[0]
   speed: (speed: Speed) => void
   reset: () => void
   highlight: () => void
@@ -55,6 +58,14 @@ export function hud(initial: GameState, controls: Controls) {
   const battle = battlePanel(controls.battle, support.open)
   const comparison = comparisonPanel()
   const campaign = campaignPanel(controls.restart, controls.locate)
+  const storms = stormPanel(controls.storm, controls.locate)
+  const mission = objectivePanel(controls.pause, controls.locate, storms.details)
+  byId('signals-open').onclick = () => {
+    byId<HTMLDialogElement>('log-dialog').close()
+    mission.open()
+    byId('event-history').querySelector('details')?.setAttribute('open', '')
+    byId('event-history').scrollIntoView({ block: 'nearest' })
+  }
   const focus = byId('focus-target')
   const heading = byId('sector-heading')
   let selected = initial.selected
@@ -83,7 +94,8 @@ export function hud(initial: GameState, controls: Controls) {
   byId('next').onclick = () => browse(1)
   focus.onclick = () => {
     expand(false)
-    controls.highlight()
+    if (document.body.classList.contains('expedition')) mission.open()
+    else controls.highlight()
   }
   byId('normal').onclick = () => controls.speed(1)
   byId('fast').onclick = () => controls.speed(2)
@@ -220,6 +232,8 @@ export function hud(initial: GameState, controls: Controls) {
     comparison.refresh(state, previous)
     support.refresh(state, previous)
     battle.refresh(state, previous)
+    mission.refresh(state)
+    storms.refresh(state)
     campaign.refresh(state, previous)
   }
 

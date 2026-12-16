@@ -1,3 +1,4 @@
+import { shadow } from '../sim/intel'
 import { activeArmies, playerOf, rivalOf, seatOf } from '../data/addons/registry'
 import { bonus, classes, classNames, unitStats, type Army, type Theatre } from '../data/classes'
 import { worlds, type Faction } from '../data/sector'
@@ -198,7 +199,7 @@ export function comparisonPanel() {
   function refresh(state: GameState, previous?: GameState) {
     current = state
     if (!dialog.open) return
-    if (state.battle !== previous?.battle || (mode === 'route' && !state.plan?.to)
+    if (state.battle !== previous?.battle || (mode === 'route' && (!state.plan?.to || shadow(state, state.plan.to)))
       || (mode === 'support' && !holdsOrbit(state, state.selected))) {
       dialog.close()
     } else if (state.production !== previous?.production || state.rosters !== previous.rosters

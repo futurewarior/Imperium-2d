@@ -1,3 +1,4 @@
+import { travelTicks } from '../sim/intel'
 import { hostileFort } from './defenses'
 import { packs, playerOf, rivalOf } from '../data/addons/registry'
 import { land, type LandId } from '../data/classes'
@@ -144,7 +145,7 @@ export function handleMovement(state: GameState, command: MovementCommand, aiPla
   if (!contains(stock, planLoad(plan))) return blocked('Die gewählte Klasse ist nicht mehr verfügbar.')
   const id = state.lastFlightId + 1
   if (!Number.isSafeInteger(id)) return blocked('Keine weitere Flugnummer verfügbar.')
-  const durationMs = route.ticks * TICK_MS
+  const durationMs = travelTicks(state, route) * TICK_MS
   const payload = embarked(state, plan, side)
   const flight: Flight = { id, faction: side, from, to, ships, troops: payload.total, durationMs, remainingMs: durationMs,
     ...withManifest(fleet, payload) }

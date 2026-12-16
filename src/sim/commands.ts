@@ -1,3 +1,5 @@
+import { recover, settleFields, type Recover } from './salvage'
+import { simTime, track } from './objectives'
 import { isFort } from '../data/defenses'
 import { defensesForStart } from './defenses'
 import { DEBIT_COST } from '../data/economy'
@@ -13,14 +15,16 @@ import { orderBlocker } from './production'
 import { supportRoutes, type SupportPreview } from './support'
 import type { GameState, Speed } from './state'
 
-import { enact, type CharterCommand } from './charters'
+import { quote, enact, type CharterCommand } from './charters'
 export { dailyIncome } from './charters'
 
 export type Command =
+  | Recover
   | CharterCommand
   | BattleCommand
   | MovementCommand
   | SupportPreview
+  | { type: 'acknowledge', start: number }
   | { type: 'advance', elapsedMs: number }
   | { type: 'select', id: PlanetId }
   | { type: 'pause', paused: boolean }
@@ -43,8 +47,29 @@ export function debitBlocker(state: GameState): string | null {
     : null
 }
 
+export interface JournalEntry {
+  readonly at: number
+  readonly command: Exclude<Command, { type: 'advance' | 'speed' | 'pause' }>
+}
+
+// Record successful player actions in simulation milliseconds. Time controls
+// do not change game rules. The deterministic AI is re-run during import.
 export function dispatch(state: GameState, command: Command): Result {
-  return applyCommand(state, { ai: false, command })
+  const result = runPlayerCommand(state, command)
+  if (!result.ok || !result.state.expedition || command.type === 'advance'
+    || command.type === 'pause' || command.type === 'speed') return result
+  const e = result.state.expedition
+  const journal = [...e.journal, { at: simTime(state), command }]
+  return { ok: true, state: { ...result.state, expedition: { ...e, journal } } }
+}
+
+export function runPlayerCommand(state: GameState, command: Command): Result {
+  const result = applyCommand(state, { ai: false, command })
+  if (!result.ok) return result
+  const next = track(result.state)
+  return next.expedition?.warning && outcome(next)
+    ? { ok: true, state: { ...next, expedition: { ...next.expedition, warning: null } } }
+    : { ok: true, state: next }
 }
 
 // Actor context is private: a player command cannot impersonate the AI.
@@ -70,6 +95,8 @@ function applyCommand(state: GameState, { command, ai }: Request): Result {
     return reject(state, 'Zuerst das laufende Gefecht abschließen.')
   }
   switch (command.type) {
+    case 'recover':
+      return recover(state, command.id, side)
     case 'advance':
       return advance(state, command.elapsedMs, submitAi)
     case 'land':
@@ -89,7 +116,7 @@ function applyCommand(state: GameState, { command, ai }: Request): Result {
       ]
       let next = state
       for (const step of steps) {
-        const result = dispatch(next, step)
+        const result = runPlayerCommand(next, step)
         if (!result.ok) return reject(state, result.reason)
         next = result.state
       }
@@ -102,12 +129,19 @@ function applyCommand(state: GameState, { command, ai }: Request): Result {
     case 'changeDestination':
     case 'cancelMove':
     case 'sendFleet':
-      return handleMovement(state, command, ai ? command.plan : undefined)
+      {
+        const moved = handleMovement(state, command, ai ? command.plan : undefined)
+        return moved.ok && command.type === 'sendFleet' ? { ok: true, state: settleFields(moved.state) } : moved
+      }
     case 'select':
       if (state.plan) return reject(state, 'Zuerst die Verlegung bestätigen oder abbrechen.')
       if (!planetIds.includes(command.id)) return reject(state, 'Unbekannter Planet.')
       return { ok: true, state: { ...state, selected: command.id } }
+    case 'acknowledge':
+      if (!state.expedition?.warning || state.expedition.warning !== command.start) return reject(state, 'Warnung abgelaufen.')
+      return { ok: true, state: { ...state, paused: true, expedition: { ...state.expedition, warning: null } } }
     case 'pause':
+      if (!command.paused && state.expedition?.warning) return reject(state, 'Bitte zuerst die Sturmwarnung bestätigen.')
       if (typeof command.paused !== 'boolean') return reject(state, 'Ungültiger Pausenstatus.')
       return { ok: true, state: { ...state, paused: command.paused } }
     case 'speed':
@@ -130,7 +164,8 @@ function applyCommand(state: GameState, { command, ai }: Request): Result {
         const reason = orderBlocker(state, planet, product, side)
         if (reason) return reject(state, reason)
         const site = state.production[planet]
-        const queue = [...site.queue, { id, product, elapsedTicks: 0 }]
+        const snapshot = state.expedition ? { booked: { at: state.ticks, ticks: quote(state, side, product, planet) } } : {}
+        const queue = [...site.queue, { id, product, elapsedTicks: 0, ...snapshot }]
         return {
           ok: true,
           state: {

@@ -143,7 +143,7 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
         rows.set(from, row)
         options.insertBefore(row.button, options.children[index] ?? null)
       }
-      row.eta.textContent = travelTime(from, to, state.speed).time
+      row.eta.textContent = travelTime(from, to, state.speed, state).time
       const amount = aboard + load
       row.force.textContent = route.ships + (route.ships === 1 ? ' Schiff' : ' Schiffe') + ' · '
         + amount + (amount === 1 ? ' Trupp' : ' Trupps') + (aboard ? ' an Bord' : ' einladen')
@@ -162,7 +162,7 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
       clock.replaceChildren(icon(paused ? 'play' : 'pause'), (paused ? 'Pausiert' : 'Läuft') + ' · ' + speed + '×')
       clock.setAttribute('aria-label', paused ? 'Partie fortsetzen' : 'Partie pausieren')
     }
-    const forcesChanged = !before || state.production !== before.production || state.owners !== before.owners
+    const forcesChanged = !before || (!!state.expedition && state.ticks !== before.ticks) || state.production !== before.production || state.owners !== before.owners
       || state.cargo !== before.cargo || state.visitingShips !== before.visitingShips || state.chaosVisitors !== before.chaosVisitors
     if (forcesChanged) {
       showNavigation(state)

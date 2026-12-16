@@ -8,6 +8,51 @@ Der Test hat einen eigenen automatischen Spielstand. Die Kampagne der Hauptversi
 
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 38 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium, Chaos und Nietklans. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
+## Ätherstürme von Vespera · v2.8.0
+
+Tippe oben links auf das Wappen oder öffne **Spielmenü → Neue Partie · Szenarien**. Wähle eine Mission und schalte die Ätherstürme bei Bedarf aus. Im freien Gefecht sind alle sechs Fraktionspaarungen verfügbar und die Ereignisse anfangs ausgeschaltet. Erst **Neu beginnen** ersetzt die Partie. Sichere sie vorher über **JSON exportieren**.
+
+Tippe in einer Mission oder einem Gefecht mit Stürmen auf das Missionsziel. Die **Einsatzakte** pausiert die Partie und zeigt Fortschritt, offene Bedingungen, Nebenziele, Ereignisse und Bergungsaufträge. Über die Meldungen erreichst du das Ereignisprotokoll. Schließen und Bestätigen lassen das Spiel pausiert.
+
+| Einsatz | Startwelten | Siegbedingung |
+|---|---|---|
+| Operation Schwarzes Herz · Imperium gegen Aschenbund | Asterion und Karth | Sichere beide und einen Korridor über Helion oder Nivis für zehn Ticks am Stück. Erobere Varkos bei intaktem Nachschub. Beide Korridore zählen getrennt. |
+| Das Feuer von Moros · Aschenbund gegen Imperium | Varkos und Moros | Sichere Karth oder gleichzeitig Helion und Silex. Lande erfolgreich auf Asterion. |
+| Die Große Bergung · Nietklans gegen Imperium | Varkos und Moros | Sichere Nivis, Silex und Helion sowie zwei fertige Werften, mindestens eine davon in den drei Zonen. Erziele mindestens 19 Requisition regulär pro Tag. Halte alles 20 Ticks lang oder erobere währenddessen Asterion. |
+
+Eine Welt ist gesichert, wenn du den Boden hältst und kein gegnerisches Schiff im Orbit steht. Eine Unterbrechung setzt die betroffene Haltezeit zurück. Die eigene Hauptwelt zu verlieren beendet die Partie. Ein Orbitgewinn ersetzt keine Landung. Für Nebenziele zählen die Verhältnisse beim Sieg. Sie bringen Auszeichnungen und verändern die Kampfstärke nicht.
+
+### Vorhersage und Bergung
+
+Ein Tick dauert bei 1× eine Sekunde. Die Zeit der Simulation bestimmt auch bei 2× und nach dem Laden alle Fristen. Die erste Warnung hält die Uhr bei Tick 20 an. Zehn Ticks später beginnt die Böe bei Helion. Stürme und Drift wechseln nach je 20 Ticks. Nur Sturmwarnungen benötigen eine Bestätigung. Bei gleichzeitigem Gefecht kommt zuerst der Gefechtsbericht.
+
+| Ereignis | Wirkung und Gegenmaßnahme |
+|---|---|
+| Schwarze Ätherböe und Funkschatten | Helion und Nivis wechseln sich ab. Neue Flüge über eine angrenzende Route kosten einen Tick mehr. Eigener Boden oder ein eigenes Schiff vor Ort stellen die Sicht auf Truppenstärken wieder her. Bereits gestartete Flüge behalten ihre Dauer. |
+| Wrackwelle und Treibgut-Drift | Fünf Ticks nach einem Orbitgefecht mit Schiffsverlusten öffnet sich ein Feld für 20 Ticks. Nach Stürmen treibt zusätzlich Schrott bei Helion, Nivis oder Silex. Pro Welt gibt es höchstens ein Feld. Wähle **Wracks bergen** und halte den Orbit drei Ticks lang mit einem eigenen Schiff. Bei Kontrollverlust bricht die Bergung ab. |
+| Bergungserlös | Einmalig 6 Requisition je Feld, für die Nietklans 9. Danach muss die jeweilige Fraktion 40 Ticks bis zur nächsten Bergung warten. Erlöse zählen nicht zum täglichen Einkommen. |
+| Schmelzsturm und Druckspitzen | Moros, Nivis und Silex wechseln sich ab. Neue Läufer sowie neue Ausbauten auf Stufe II und III brauchen dort zwei Ticks länger. Reparaturen ab Stufe II dauern einen Tick länger. Die gebuchte Dauer bleibt auch in der Warteschlange erhalten. |
+
+In diesen Partien prüft die KI ab Tick 30 alle zehn Ticks die Lage. Sie wägt Verstärkung, Flanken, Bergung und lokale Bauzeiten ab. Ab Tick 80 darf sie die gegnerische Hauptwelt angreifen. Die Befehlsprüfung, Reiseregeln und Bergungsfristen gelten für beide Seiten. Kein Ereignis zieht direkt Einheiten, Welten oder Requisition ab.
+
+### Sieben Abnahmespielstände
+
+Öffne **Spielmenü → JSON importieren → Laden**. Alle Dateien starten pausiert. In den ersten beiden Beispielen die Landung sofort in Pause starten, automatisch auswerten und den Bericht schließen.
+
+| Datei | Prüfschritt und Ergebnis |
+|---|---|
+| [Schwarzes-Herz.json](tests/fixtures/Schwarzes-Herz.json) | Tick 155. Der Orbit über Varkos ist frei und die Achse über Helion gesichert. Die Landung bringt den Sieg. |
+| [Feuer-von-Moros.json](tests/fixtures/Feuer-von-Moros.json) | Tick 211. Die Zange hält. Die Landung auf Asterion gelingt vor dem Eintreffen der Verstärkung aus Karth. |
+| [Grosse-Bergung.json](tests/fixtures/Grosse-Bergung.json) | Tick 70. Bei 16/20 fortsetzen. Der Wirtschaftssieg folgt bei Tick 74, während Asterion imperial bleibt. |
+| [Aetherboee-Helion.json](tests/fixtures/Aetherboee-Helion.json) | Tick 30. Asterion nach Helion dauert neun statt acht Ticks. Die Vorschau zeigt Funkschatten. |
+| [Wrackwelle-Nivis.json](tests/fixtures/Wrackwelle-Nivis.json) | Tick 24. Über das Missionsziel die Bergung starten. In Pause bleiben 50 Requisition, bei Tick 27 sind es 59. |
+| [Schmelzsturm-Moros.json](tests/fixtures/Schmelzsturm-Moros.json) | Tick 70. Auf Moros einen Läufer bestellen. Der Auftrag bleibt in Pause bei 0/13. Auf Varkos beträgt die Bauzeit elf Ticks. |
+| [Unterbrochener-Nachschub.json](tests/fixtures/Unterbrochener-Nachschub.json) | Tick 62. Helion gehört am Boden noch dem Imperium. Die feindliche Flotte hat den Zähler auf 0/10 zurückgesetzt. |
+
+**Speicherformat v4** bleibt erhalten. Alte v1–v3-Dateien werden migriert. Bestehende v4-Partien behalten die ursprünglichen Regeln ohne nachträgliche Ereignisse. Neue Missionen und freie Gefechte mit Ereignissen benötigen zum Laden v2.8.0 oder neuer. Der Import prüft ihre gespeicherten Befehle durch erneute Simulation einschließlich KI, Aufträgen, Haltezeiten und Auszahlungen. Er übernimmt nur konsistente Daten.
+
+**Nachweis der Spielbarkeit** durch zwei Befehlsfolgen je Szenario, jeweils mit und ohne Ereignisse. Die getesteten Siege liegen bei Tick 155 und 175 für das Imperium, 150 und 211 für den Aschenbund sowie 74 für beide Wirtschaftsvarianten der Nietklans. Das sind reproduzierbare Testverläufe. Durchschnittliche Spieldauer oder Siegquoten von Spielern lassen sich daraus nicht ableiten.
+
 ## Festungen von Vespera · v2.7.0
 
 Öffne das **Schildsymbol** neben „Wirtschaft“ oder scrolle im Ausbau nach unten. Jeder Planet hat einen eigenen Platz für eine Orbitalanlage und einen Bunker. Die kleinen Striche links am Planeten zeigen deren Stufen. Oben steht Blau für den Orbit, unten Gold für den Boden. In „Info & Routen“ stehen Namen, Stufen und Lebenspunkte.

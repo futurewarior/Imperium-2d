@@ -1,4 +1,6 @@
-import { defaultPlayer, opposing, playerOf, rivalOf } from '../data/addons/registry'
+import { wreckAfterBattle } from './salvage'
+import { economicVictory, finalBlocker } from './objectives'
+import { objectiveOf, defaultPlayer, opposing, playerOf, rivalOf } from '../data/addons/registry'
 import { planetIds, type Faction, type PlanetId } from '../data/sector'
 import type { Result } from './commands'
 import { aboardAt, cargoAt, fleetAt, groundAt, setGround, setOrbit, shipsAt, station, unload, type Side } from './orbit'
@@ -53,7 +55,7 @@ export function landingBlocker(state: GameState, planet: PlanetId, side: Side = 
     : 'Orbit nicht gesichert – Orbitalverteidigung ausschalten.'
   if (ships) return 'Feindliche Schiffe im Orbit.'
   if (!cargoAt(state, planet, side)) return 'Keine Bodentruppen an Bord.'
-  return null
+  return side === playerOf(state) && planet === objectiveOf(state) ? finalBlocker(state) : null
 }
 
 function openBattle(state: GameState, battle: Battle): GameState {
@@ -229,8 +231,11 @@ export function handleBattle(state: GameState, command: BattleCommand, side: Sid
     } else if (battle.orders) {
       final = { ...battle, orders: finishRounds(battle, playerOf(state)) }
     }
-    const resolved = resolve(state, final)
+    const resolved = wreckAfterBattle(resolve(state, final))
     const result = outcome(resolved)
+    if (result === 'victory' && economicVictory(resolved) && resolved.owners[objectiveOf(state)] !== playerOf(state)) {
+      return { ok: true, state: record(resolved, result, 'nivis', playerOf(state)) }
+    }
     return { ok: true, state: result && !outcome(state)
       ? record(resolved, result, battle.planet, battle.attacker) : resolved }
   }

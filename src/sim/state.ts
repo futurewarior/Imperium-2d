@@ -1,3 +1,8 @@
+import type { JournalEntry } from './commands'
+import { type Field, type Receipt } from './salvage'
+import type { Signal } from './events'
+import { emptyHolds, type Holds } from './objectives'
+import { scenarios, type Mode } from '../data/scenarios'
 import type { DefenseState } from '../data/defenses'
 import { defensesForStart } from './defenses'
 import { START_REQUISITION } from '../data/economy'
@@ -30,6 +35,7 @@ export function emptyRosters() {
 
 // Missing campaign keys describe the original v4 start.
 export interface GameState extends Session {
+  readonly expedition?: Expedition
   readonly selected: PlanetId
   readonly paused: boolean
   readonly build: BuildInfo
@@ -85,4 +91,22 @@ export function classicState(build: BuildInfo, player: Army = defaultPlayer, opp
     battle: null, pendingBattles: [], lastBattleId: 0,
     ticks: 0, remainderMs: 0, requisition: START_REQUISITION, lastDebitId: 0,
   }
+}
+
+// No extension on a standard skirmish. Its v4 representation stays identical.
+export function startGame(build: BuildInfo, mode: Mode, storms = mode !== 'free', side?: Army, opponent?: Army): GameState {
+  const match = mode === 'free' ? initialState(build, side, opponent)
+    : initialState(build, scenarios[mode].player, scenarios[mode].rival)
+  return mode === 'free' && !storms ? match : { ...match, expedition: { mode, storms, holds: emptyHolds, signals: [], warning: null, fields: [], receipts: [], journal: [] } }
+}
+
+export interface Expedition {
+  readonly journal: readonly JournalEntry[]
+  readonly holds: Holds
+  readonly signals: readonly Signal[]
+  readonly fields: readonly Field[]
+  readonly receipts: readonly Receipt[]
+  readonly warning: number | null
+  readonly mode: Mode
+  readonly storms: boolean
 }

@@ -1,3 +1,5 @@
+import { stormLane, anomalyRing } from './anomalies'
+import { shadow } from '../sim/intel'
 import { objectiveOf, playerOf, rivalOf } from '../data/addons/registry'
 import { type Choice } from '../data/charters'
 import { currentCharter, siteRule } from '../sim/charters'
@@ -192,14 +194,16 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       } else {
         paintRoute(ctx, a, b, from === selected || to === selected, !!plan)
       }
+      stormLane(ctx, a, b, model)
     }
     for (const s of spots) {
       paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny, highlighted && s.id === objective, s.id === objective, model.defenses?.sites[s.id])
+      anomalyRing(ctx, s, model)
       if (s.charter && !plan && !s.small) paintCharter(ctx, s, s.charter)
       if (plan && routeBetween(plan.from, s.id)) paintDestination(ctx, s, plan.to === s.id)
       const side = shipsAt(model, s.id) > 0 ? playerOf(model) : rivalOf(model)
       const count = shipsAt(model, s.id, side)
-      if (count > 0 && (!plan || plan.from === s.id || side === rivalOf(model))) paintStation(ctx, s, count, side)
+      if (count > 0 && (!plan || plan.from === s.id || side === rivalOf(model))) paintStation(ctx, s, shadow(model, s.id) ? '?' : count, side)
     }
     flights.position(spots, dpr, canvas.width, canvas.height)
     events.scale(camera.zoom)
@@ -235,7 +239,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
         if (point.x < inset || point.x > canvas.clientWidth - inset
           || point.y < inset || point.y > canvas.clientHeight - inset) camera.focus(x, y)
       }
-      if (state.selected !== previous.selected || state.plan?.from !== previous.plan?.from
+      if ((state.expedition?.storms && (state.ticks !== previous.ticks || state.expedition.fields !== previous.expedition?.fields)) || state.selected !== previous.selected || state.plan?.from !== previous.plan?.from
         || state.plan?.to !== previous.plan?.to || state.owners !== previous.owners || state.charters !== previous.charters || state.defenses !== previous.defenses
         || planetIds.some(id => shipsAt(state, id) !== shipsAt(previous, id)
           || shipsAt(state, id, rivalOf(state)) !== shipsAt(previous, id, rivalOf(previous)))) invalidate()

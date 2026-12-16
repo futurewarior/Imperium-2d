@@ -2,6 +2,8 @@ import type { PlanetId } from './data/sector'
 import { autosave } from './persistence/storage'
 import { mapCanvas } from './render/mapCanvas'
 import { outcome } from './sim/campaign'
+import { industryRemaining } from './sim/objectives'
+import { nextRecovery } from './sim/salvage'
 import { TICK_MS } from './sim/clock'
 import { allowedInBattle, dispatch, type Command } from './sim/commands'
 import { initialState, type GameState } from './sim/state'
@@ -25,6 +27,7 @@ import './ui/comparison.css'
 import './ui/arena.css'
 import './ui/archive.css'
 import './ui/factions.css'
+import './ui/expedition.css'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
 const storage = autosave(initialState(build))
@@ -75,12 +78,12 @@ function update(command?: Exclude<Command, { type: 'advance' }>) {
   sampledAt = now
   if (!state.paused && elapsedMs > 0) apply({ type: 'advance', elapsedMs })
   // Contact during catch-up takes precedence over the tap that triggered this update.
-  if (command && (!state.battle || allowedInBattle(command))) apply(command)
+  if (command && (!state.expedition?.warning || before.expedition?.warning) && (!state.battle || allowedInBattle(command))) apply(command)
   // Save the completed transition, including any contact, only once per update.
   if (state !== before) saves.status(storage.write(state))
   if (!state.paused) {
     // Ships launched between ticks have their own countdown boundaries.
-    let remaining = TICK_MS - state.remainderMs
+    let remaining = Math.min(TICK_MS - state.remainderMs, nextRecovery(state), industryRemaining(state))
     for (const flight of state.flights) {
       remaining = Math.min(remaining, flight.remainingMs % TICK_MS || TICK_MS)
     }
@@ -107,6 +110,7 @@ const ui = hud(state, {
   order: product => update({ type: 'order', id: state.lastDebitId + 1, planet: state.selected, product }),
   move: update,
   battle: update,
+  storm: update,
   reset: () => map.reset(),
   highlight: () => map.highlight(),
   restart: () => saves.requestRestart(),
@@ -145,7 +149,7 @@ function restore(next: GameState, restart: boolean) {
 const saves = savePanel(build, () => {
   // Keep the campaign still during faction selection. A contact at this instant wins.
   if (!state.paused) update({ type: 'pause', paused: true })
-  return state.battle ? null : state
+  return state.battle || state.expedition?.warning ? null : state
 }, () => {
   // Export at the instant of the tap, including fractions between timer callbacks.
   update()

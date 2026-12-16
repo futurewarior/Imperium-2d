@@ -69,7 +69,7 @@ const planet = choice(...planetIds)
 const side = choice(...armyIds)
 const faction = choice(...armyIds, 'neutral')
 const building: Check<BuildingId> = choice('shipyard', 'garrison')
-const job = object<Job>({ id: positive, product: choice(...allProductIds), elapsedTicks: count })
+const job = object<Omit<Job, 'booked'>>({ id: positive, product: choice(...allProductIds), elapsedTicks: count })
 const site = object<Site>({
   buildings: list(building), queue: list(job), units: object<Site['units']>({ ship: count, troop: count }),
 })
@@ -129,7 +129,7 @@ const v4 = { ...common, plan: nullable(plan), rosters: byPlanet(roster),
 const charter = object<Charter>({ planet, id: positive, choice: choice(...choices), tick: count })
 // Keep the exact key sets of every prior v4 variant. An explicit opponent
 // requires a declared player, so a save cannot change sides by omitting one.
-type OldState = Omit<Snapshot, 'defenses'>
+type OldState = Omit<Snapshot, 'defenses' | 'expedition'>
 type Classic = Omit<OldState, 'player' | 'rival' | 'charters'>
 const original = object<Classic>(v4)
 const extended = object<Required<Omit<OldState, 'player' | 'rival'>>>({ ...v4, charters: list(charter) })

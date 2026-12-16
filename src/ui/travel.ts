@@ -1,3 +1,4 @@
+import { travelTicks } from '../sim/intel'
 import { routeBetween, worlds, type PlanetId } from '../data/sector'
 import { outcome } from '../sim/campaign'
 import { TICK_MS, travelSeconds } from '../sim/clock'
@@ -8,12 +9,13 @@ export function course(from: PlanetId, to: PlanetId) {
   return worlds[from].name + ' → ' + worlds[to].name
 }
 
-export function travelTime(from: PlanetId, to: PlanetId, speed: Speed) {
+export function travelTime(from: PlanetId, to: PlanetId, speed: Speed, state?: GameState) {
   const route = routeBetween(from, to)
   if (!route) throw new Error('Warp-Route fehlt für ' + course(from, to))
-  const seconds = route.ticks * TICK_MS / (1000 * speed)
+  const ticks = state ? travelTicks(state, route) : route.ticks
+  const seconds = ticks * TICK_MS / (1000 * speed)
   const time = String(seconds).replace('.', ',') + ' s'
-  return { time, ticks: route.ticks, atSpeed: time + ' bei ' + speed + '×' }
+  return { time, ticks, atSpeed: time + ' bei ' + speed + '×' }
 }
 
 export function flightsByArrival(flights: readonly Flight[]) {

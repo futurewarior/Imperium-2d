@@ -1,3 +1,5 @@
+import { weather } from '../sim/events'
+import { shadow } from '../sim/intel'
 import { playerOf, rivalOf } from '../data/addons/registry'
 import { neighbours, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
@@ -18,7 +20,7 @@ type Issue = (command: MovementCommand) => void
 
 function destination(from: PlanetId, to: PlanetId, state: GameState, issue: Issue) {
   const owner = state.owners[to]
-  const duration = travelTime(from, to, state.speed)
+  const duration = travelTime(from, to, state.speed, state)
   const world = worlds[to]
   const button = document.createElement('button')
   button.type = 'button'
@@ -74,6 +76,12 @@ function showForces(state: GameState, to: PlanetId) {
       feedback.prepend(orbit)
     }
   }
+  const hidden = shadow(state, to)
+  byId<HTMLButtonElement>('route-tactics').disabled = hidden
+  if (hidden) {
+    byId('opposition').textContent = 'Funkschatten · Stärke unbekannt'
+    return
+  }
   const { ship, troop } = knownEnemies(state, to)
   const forces = byId('opposition')
   const fortified = hostileFort(state, to, 'orbit', playerOf(state)) || hostileFort(state, to, 'ground', playerOf(state))
@@ -101,7 +109,8 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
   function refresh(state: GameState, previous?: GameState) {
     const { selected, plan, speed } = state
     // Keep focus and the sheet's scroll position when only the load changes.
-    const routeChanged = !previous || plan?.from !== previous.plan?.from || plan?.to !== previous.plan?.to
+    const newWeather = previous && weather(state)?.start !== weather(previous)?.start
+    const routeChanged = newWeather || !previous || plan?.from !== previous.plan?.from || plan?.to !== previous.plan?.to
       || plan?.ships !== previous.plan?.ships
     if (routeChanged || (plan && !plan.to && (speed !== previous?.speed || state.owners !== previous?.owners))) {
       showPlan(state, issue)
@@ -113,7 +122,7 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
         drawOrbitShip(ctx, playerOf(state), vessel.width / 2, vessel.height / 2, fleet?.heavy || fleet?.medium ? 186 : vessel.width, false, fleet)
       }
     }
-    if (plan?.to && (plan !== previous?.plan || state.production !== previous.production || state.cargo !== previous.cargo
+    if (plan?.to && (newWeather || (state.expedition && state.ticks !== previous?.ticks) || plan !== previous?.plan || state.production !== previous.production || state.cargo !== previous.cargo
       || state.owners !== previous.owners || state.visitingShips !== previous.visitingShips
       || state.chaosVisitors !== previous.chaosVisitors)) {
       showForces(state, plan.to)
@@ -123,7 +132,7 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       showCargo(state, issue)
     }
     if (plan?.to && (routeChanged || speed !== previous.speed)) {
-      const duration = travelTime(plan.from, plan.to, speed)
+      const duration = travelTime(plan.from, plan.to, speed, state)
       const ticks = document.createElement('span')
       ticks.textContent = duration.ticks + ' Ticks · '
       byId('travel-time').replaceChildren(ticks, duration.atSpeed)

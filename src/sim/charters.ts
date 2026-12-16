@@ -1,3 +1,5 @@
+import { weather } from './events'
+import type { Job } from './production'
 import { fortProducts, isFort } from '../data/defenses'
 import { campaignFor, capitalOf, playerOf } from '../data/addons/registry'
 import { charterCost, choices, minBuildTicks, type Choice } from '../data/charters'
@@ -78,4 +80,19 @@ export function enact(state: GameState, { id, choice, planet }: CharterCommand):
   const charters = [...(state.charters ?? []), { id, planet, choice, tick: state.ticks }]
   const next = { ...state, charters, lastDebitId: id, requisition: state.requisition - charterCost }
   return { ok: true, state: record(next, choice, planet, playerOf(state)) }
+}
+
+// For a new purchase, apply the local surcharge after all faction discounts.
+// The normal pre-expedition queue has no snapshot and uses its charter journal.
+export function quote(s: GameState, side: Army, key: ProductId, planet: PlanetId) {
+  const ticks = buildTicks(s, side, key)
+  const w = weather(s)
+  if (w?.kind !== 'pressure' || w.planet !== planet) return ticks
+  if (key === 'walker') return ticks + 2
+  if (!isFort(key) || fortProducts[key].tier < 2) return ticks
+  return ticks + (fortProducts[key].repair ? 1 : 2)
+}
+
+export function jobDuration(s: GameState, side: Army, job: Job) {
+  return job.booked?.ticks ?? buildTicks(s, side, job.product, job.id)
 }

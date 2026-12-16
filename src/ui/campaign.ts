@@ -1,3 +1,5 @@
+import { economicVictory } from '../sim/objectives'
+import { distinctions } from './objectives'
 import { capitalOf, objectiveOf, packs, playerOf, rivalOf, type Army } from '../data/addons/registry'
 import { planetIds, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
@@ -146,7 +148,8 @@ export function campaignPanel(restart: () => void, locate: Locate) {
     if (previous && !previous.battle && outcome(previous) === end) return
     const won = end === 'victory'
     const home = capitalOf(state), target = objectiveOf(state)
-    const planet = won ? target : home
+    const economic = economicVictory(state) && state.owners[target] !== playerOf(state)
+    const planet = economic ? 'nivis' : won ? target : home
     portrait(byId('result-art'), planet, false, state.owners[planet])
     result.dataset.outcome = end
     byId('result-title').textContent = won ? 'Sieg' : 'Niederlage'
@@ -154,6 +157,8 @@ export function campaignPanel(restart: () => void, locate: Locate) {
       ? 'Deine Truppen haben ' + worlds[target].name + ' erobert. ' + worlds[home].name + ' bleibt in deiner Hand.'
       : packs[rivalOf(state)].article + ' hat ' + worlds[home].name + ' erobert. Deine Hauptwelt ist gefallen.'
     const held = planetIds.filter(id => state.owners[id] === playerOf(state)).length
+    if (economic) byId('result-text').textContent = 'Wirtschaftssieg · Die Nietklans haben die drei Bergungszonen 20 Ticks lang gesichert.'
+    byId('result-medals').replaceChildren(...(won ? distinctions(state) : []))
     byId('result-stats').textContent = 'Tag ' + dayOf(state.ticks) + ' · ' + held + ' von ' + planetIds.length + ' Welten gehalten'
     result.showModal()
     result.scrollTop = 0
