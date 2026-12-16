@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { saveKey } from '../src/persistence/storage'
 import { planetIds, worlds } from '../src/data/sector'
-import { checkLayout, chooseWorld, openOffline, timedControls } from './browser'
+import { checkLayout, chooseWorld, openClassicOffline, openOffline, timedControls } from './browser'
 
 interface SpriteUse {
   src: string
@@ -94,7 +94,7 @@ test('Alle 16 Blender-Grafiken sind offline lesbar, transparent und richtig zuge
   const press = await timedControls(page, isMobile)
   const snapshot = await traceSprites(page)
 
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await page.clock.runFor(64)
     const portrait = page.locator('#portrait')
     const signature = () => portrait.evaluate((c: HTMLCanvasElement) => c.toDataURL())

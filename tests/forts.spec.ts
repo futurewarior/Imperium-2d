@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test'
+import { checkLayout, openOffline, timedControls } from './browser'
+
+test('Festungen · Bau in Pause, Anflug auf Nivis und manuelle Abwehr ohne Netzwerk', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  await openOffline(page, async () => {
+    await page.clock.runFor(64)
+    if (isMobile) await press('#fold')
+    await expect(page.locator('#fort-panel')).toContainText('Äther-Bastion')
+    await expect(page.locator('#fort-panel')).toContainText('Kathedral-Bunker')
+    await press('#fort-jump')
+    await expect(page.locator('#order-defense-orbit')).toBeInViewport()
+    await press('#order-defense-orbit')
+    await page.clock.fastForward(14000)
+    await expect(page.locator('#work-ticks')).toHaveText('0/12')
+    await expect(page.locator('#order-defense-orbit')).toBeDisabled()
+    await checkLayout(page)
+    if (isMobile) await press('#fold')
+    await press('#move')
+    await press('[data-planet=nivis]')
+    await expect(page.locator('#route-advice')).toContainText('Orbit nicht gesichert')
+    await press('#load-troops')
+    await press('#send-fleet')
+    await press('#pause')
+    await page.clock.fastForward(10000)
+    await expect(page.locator('#siege-panel')).toContainText('Verlassene Ringwacht')
+    await press('#direct-siege')
+    await checkLayout(page)
+    await page.locator('#siege-panel select').last().selectOption('guard')
+    await press('#play-siege')
+    await expect(page.locator('#siege-panel')).toContainText('12/14 LP')
+    await expect(page.locator('#status')).toHaveText('Pausiert')
+    await press('#resolve-battle')
+    await expect(page.locator('#report-cargo-loss')).toContainText('1 Bodentrupp an Bord verloren')
+    await expect(page.locator('#siege-panel')).toContainText('8/14 LP')
+    await checkLayout(page)
+    await press('#close-battle')
+    await expect(page.locator('#land')).toBeHidden()
+  })
+})
+
+for (const name of ['Early-Rush', 'Belagerung-von-Varkos', 'Verteidigung-von-Asterion']) {
+  test('Abnahme · ' + name + ' · JSON über das Menü', async ({ page, isMobile }) => {
+    const press = await timedControls(page, isMobile)
+    await openOffline(page, async () => {
+      if (isMobile) {
+        await page.setViewportSize({ width: 320, height: 568 })
+        await page.evaluate(() => { document.documentElement.style.fontSize = '19.5px' })
+      }
+      await press('#menu')
+      await page.locator('#save-file').setInputFiles('tests/fixtures/' + name + '.json')
+      await press('#confirm-load')
+      await expect(page.locator('#battle')).toHaveAttribute('data-phase', 'contact')
+      await expect(page.locator('#resolve-battle')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('#direct-siege')).toBeInViewport({ ratio: 1 })
+      await checkLayout(page)
+      await press('#resolve-battle')
+      await expect(page.locator('#battle')).toHaveAttribute('data-phase', 'report')
+      await checkLayout(page)
+      if (name === 'Early-Rush') await expect(page.locator('#report-cargo-loss')).toContainText('1 Bodentrupp')
+      if (name === 'Verteidigung-von-Asterion') await expect(page.locator('#siege-panel')).toContainText('14/20 LP')
+      await press('#close-battle')
+      await expect(page.locator('#status')).toHaveText('Pausiert')
+      if (name === 'Belagerung-von-Varkos') {
+        await press('#land')
+        await expect(page.locator('#siege-panel')).toContainText('Blutaltar-Bastion')
+        await press('#direct-siege')
+        await checkLayout(page)
+        await press('#resolve-battle')
+        await expect(page.locator('#battle-title')).toContainText('Varkos erobert')
+        await checkLayout(page)
+      }
+    })
+  })
+}

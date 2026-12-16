@@ -6,7 +6,7 @@ import type { GameState } from '../sim/state'
 // Ship losses and the troops lost with those ships are separate in a v3 report.
 export function transportLoss(battle: Battle) {
   const { kind, report, attacker } = battle
-  if (kind !== 'orbit' || !report?.cargoLost || battle.defender === 'neutral') return null
+  if (kind !== 'orbit' || !report?.cargoLost) return null
   return { side: report.winner === attacker ? battle.defender : attacker, troops: report.cargoLost }
 }
 

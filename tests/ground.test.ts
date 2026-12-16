@@ -4,7 +4,7 @@ import { deserialize, serialize } from '../src/persistence/format'
 import { landingForces, stationed } from '../src/render/groundForces'
 import { dispatch, type Command } from '../src/sim/commands'
 import { setGround, setOrbit } from '../src/sim/orbit'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState, initialState, type GameState } from '../src/sim/state'
 
 const build = { version: '1.4.0', commit: 'a77e1f2' }
 
@@ -34,7 +34,7 @@ describe('Bodentrupps und Garnisonen', () => {
   })
 
   it('trennt Truppen im Orbit von einer unverteidigten Landung auf neutralem Boden', () => {
-    const arrival = setOrbit(initialState(build), 'nivis', 'imperium', 1, 2)
+    const arrival = setOrbit(classicState(build), 'nivis', 'imperium', 1, 2)
     expect(stationed(arrival, 'nivis')).toBeNull()
     const landing = apply(arrival, { type: 'land', planet: 'nivis' })
     expect(positions(landing)).toEqual({ attack: { side: 'imperium', troops: 2, garrison: false }, defense: null })

@@ -39,6 +39,7 @@ function option(state: GameState, id: PlanetId, choice: Choice, enact: Enact) {
     if (state.owners[id] === playerOf(state)) card.append(el('span', '', 'Gesamt ' + dailyIncome(proposal) + ' / Tag'))
   } else {
     card.append(el('strong', '', '−' + rule.reduction + ' Ticks'))
+    if (rule.forts) card.append(el('span', '', rule.forts.map(k => k === 'orbit' ? 'Orbitalanlage' : 'Bunker').join(' und ')))
     for (const product of rule.products) {
       const row = el('span', '', products[product].name)
       if (state.owners[id] === playerOf(state)) {
@@ -101,7 +102,7 @@ export function worldPage(state: GameState, id: PlanetId, enact: Enact, browse: 
   } else {
     brief.append(el('span', '', 'Hauptwelt · ' + packs[rivalOf(state)].identity.short))
     page.append(brief, el('h3', 'kicker', campaignFor(playerOf(state), state).citadel + ' · Kampagnenziel'),
-      el('p', 'folio-note', 'Ab Tick ' + invasionTick + ' kann die Flotte über Nivis vorstoßen. '
+      el('p', 'folio-note', 'Ab Tick ' + invasionTick + ' kann die Flotte über ' + (state.defenses ? 'Helion' : 'Nivis') + ' vorstoßen. '
         + 'Eine erfolgreiche Landung auf ' + data.name + ' beendet die Kampagne. Hier gibt es keine Wirtschaftswahl.'))
   }
   page.append(el('blockquote', '', planetLore[id]))

@@ -6,7 +6,7 @@ import { assessment } from '../src/sim/combat'
 import { dispatch } from '../src/sim/commands'
 import { compare, group, join, standardNeeded } from '../src/sim/formations'
 import { aboardAt, fleetAt, groundAt } from '../src/sim/orbit'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState, type GameState } from '../src/sim/state'
 import { landingBalance } from '../src/sim/support'
 import { landingPreview, routeAdvice } from '../src/ui/tactics'
 import { act, play, stop, trainingState, wait } from './scenario'
@@ -40,7 +40,7 @@ describe('Paket A · gemischte Verbände', () => {
     expect(reserve(ready.chaosOrders)).toBe(0)
     expect(fleetAt(ready, 'moros', 'chaos')).toEqual(group(3, { medium: 1, heavy: 1 }))
     expect(groundAt(ready, 'moros')).toEqual(group(3, { medium: 1, heavy: 1 }))
-    const start = initialState(ready.build)
+    const start = classicState(ready.build)
     const coarse = act(start, play, wait(70500))
     const fine = act(start, play, ...Array.from({ length: 141 }, () => wait(500)))
     expect(coarse).toEqual(fine)

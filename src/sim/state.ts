@@ -1,3 +1,5 @@
+import type { DefenseState } from '../data/defenses'
+import { defensesForStart } from './defenses'
 import { START_REQUISITION } from '../data/economy'
 import { canPair, defaultPlayer, frontOf, isArmy, packs, seatOf, type Army, type Session } from '../data/addons/registry'
 import { perPlanet, worlds, type Faction, type PlanetId, type Seat } from '../data/sector'
@@ -37,6 +39,7 @@ export interface GameState extends Session {
   readonly requisition: number
   readonly lastDebitId: number
   readonly charters?: readonly Charter[]
+  readonly defenses?: DefenseState
   readonly production: Production
   readonly rosters: Readonly<Record<PlanetId, Roster>>
   // Legacy v4 key for the computer-controlled side’s independent order counter.
@@ -57,6 +60,11 @@ export interface GameState extends Session {
 const emptyOrbit = () => perPlanet(() => 0)
 
 export function initialState(build: BuildInfo, player: Army = defaultPlayer, opponent?: Army): GameState {
+  return { ...classicState(build, player, opponent), defenses: defensesForStart() }
+}
+
+// Also used by migration tests to replay the original, unfortified starts.
+export function classicState(build: BuildInfo, player: Army = defaultPlayer, opponent?: Army): GameState {
   if (!isArmy(player)) throw new Error('Unbekannte Fraktion.')
   const rival = opponent ?? packs[player].rival
   if (!isArmy(rival) || !canPair(player, rival)) throw new Error('Unzulässige Gegnerwahl.')

@@ -1,3 +1,4 @@
+import { fortProducts, isFort } from '../data/defenses'
 import { playerOf } from '../data/addons/registry'
 import { buildTicks, dailyIncome } from './charters'
 import { planetIds } from '../data/sector'
@@ -52,8 +53,8 @@ export function advance(
     if (!Number.isSafeInteger(requisition)) return blocked('Requisition überschreitet den sicheren Zahlenbereich.')
 
     // Equal timestamps: income, production, arrivals by ID, contacts by planet, then AI.
-    const { production, rosters } = advanceProduction(current, ticks - current.ticks)
-    let produced: GameState = { ...current, ticks, remainderMs: time % TICK_MS, requisition, production, rosters }
+    const { production, rosters, defenses } = advanceProduction(current, ticks - current.ticks)
+    let produced: GameState = { ...current, ticks, remainderMs: time % TICK_MS, requisition, production, rosters, ...(defenses && { defenses }) }
     // At most the head of each queue can finish at this boundary. Recording here
     // preserves timestamps even when several events happen in a throttled tab.
     if (production !== current.production) {
@@ -62,7 +63,9 @@ export function advance(
         const owner = current.owners[id]
         // The build log reports the player's orders, never a hidden enemy queue.
         if (owner === playerOf(state) && before.length > production[id].queue.length) {
-          produced = record(produced, before[0]!.product, id, owner)
+          const key = before[0]!.product
+          const kind = isFort(key) ? fortProducts[key].layer === 'orbit' ? 'battery' : 'bunker' : key
+          produced = record(produced, kind, id, owner)
         }
       }
     }

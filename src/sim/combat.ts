@@ -6,6 +6,9 @@ import { compare, group, ranks, specialists, type Formation, type Lineup } from 
 import type { GameState } from './state'
 import { outcome, record } from './campaign'
 import { finishRounds, replay, type Decision } from './rounds'
+import { hostileFort, setFort } from './defenses'
+import { fortProducts, isFort } from '../data/defenses'
+import { siegeResult, siegeRounds, type Siege, type SiegeOrder } from './siege'
 import type { Order } from './volley'
 
 interface Report {
@@ -17,6 +20,7 @@ interface Report {
 }
 
 export interface Battle {
+  readonly siege?: Siege
   readonly orders?: readonly Decision[]
   readonly lineup?: Lineup
   readonly id: number
@@ -31,6 +35,7 @@ export interface Battle {
 
 export type BattleCommand =
   | { type: 'land', planet: PlanetId }
+  | { type: 'playSiege', id: number, turn: number, order: SiegeOrder }
   | { type: 'playRound', id: number, turn: number, order: Order }
   | { type: 'resolveBattle', id: number }
   | { type: 'closeBattle', id: number }
@@ -42,7 +47,11 @@ export function landingBlocker(state: GameState, planet: PlanetId, side: Side = 
   if (state.plan && side === playerOf(state)) return 'Zuerst die Verlegung abschließen.'
   if (state.owners[planet] === side) return 'Planet bereits unter eigener Kontrolle.'
   if (!shipsAt(state, planet, side)) return 'Keine eigenen Schiffe im Orbit.'
-  if (shipsAt(state, planet, opposing(state, side))) return 'Feindliche Schiffe im Orbit.'
+  const ships = shipsAt(state, planet, opposing(state, side))
+  if (hostileFort(state, planet, 'orbit', side)) return ships
+    ? 'Orbit nicht gesichert – Schiffe und Orbitalverteidigung ausschalten.'
+    : 'Orbit nicht gesichert – Orbitalverteidigung ausschalten.'
+  if (ships) return 'Feindliche Schiffe im Orbit.'
   if (!cargoAt(state, planet, side)) return 'Keine Bodentruppen an Bord.'
   return null
 }
@@ -60,7 +69,14 @@ export function detectContacts(before: GameState, produced: GameState, after: Ga
   for (const planet of planetIds) {
     const owner = after.owners[planet]
     let attacker: Side | undefined
-    if (shipsAt(after, planet) && shipsAt(after, planet, rival)) {
+    const battery = after.defenses?.sites[planet].orbit
+    const both = shipsAt(after, planet) && shipsAt(after, planet, rival)
+    // On Nivis the fleets meet first, then the survivor faces the neutral station.
+    const fortified = battery && !(both && owner === 'neutral')
+    if (fortified) {
+      if (owner !== player && shipsAt(after, planet)) attacker = player
+      if (owner !== rival && shipsAt(after, planet, rival)) attacker = rival
+    } else if (both) {
       if (shipsAt(before, planet)) attacker = rival
       else if (shipsAt(before, planet, rival)) attacker = player
       else if (owner !== 'neutral' && produced.production[planet].units.ship > before.production[planet].units.ship) {
@@ -77,10 +93,11 @@ export function detectContacts(before: GameState, produced: GameState, after: Ga
       settled = unload(settled, planet)
       continue
     }
-    const defender = opposing(after, attacker)
+    const defender = fortified ? owner : opposing(after, attacker)
     contacts.push({
       id: after.lastBattleId + contacts.length + 1, planet, kind: 'orbit', attacker, defender,
-      ...forces(fleetAt(after, planet, attacker), fleetAt(after, planet, defender)), report: null,
+      ...(fortified ? { siege: { fort: battery, moves: [] } } : {}),
+      ...forces(fleetAt(after, planet, attacker), defender === 'neutral' ? group(0) : fleetAt(after, planet, defender)), report: null,
     })
   }
   const [first, ...pendingBattles] = contacts
@@ -106,12 +123,16 @@ export function forces(a: Formation, b: Formation) {
   return { attack: a.total, defense: b.total, ...(specialists(a) || specialists(b) ? { lineup } : {}) }
 }
 
-type Forces = Pick<Battle, 'kind' | 'attack' | 'defense' | 'attacker' | 'defender' | 'lineup' | 'orders'>
-export function assessment({ kind, attack, defense, lineup }: Forces) {
-  return compare(kind, group(attack, lineup?.offense), group(defense, lineup?.defense))
+type Forces = Pick<Battle, 'kind' | 'attack' | 'defense' | 'attacker' | 'defender' | 'lineup' | 'orders' | 'siege'>
+export function assessment(b: Forces, player: Side = b.attacker) {
+  const { kind, attack, defense, lineup } = b
+  const normal = compare(kind, group(attack, lineup?.offense), group(defense, lineup?.defense))
+  return b.siege ? { ...normal, ...siegeResult(b, player) } : normal
 }
 
-export function settlement(battle: Forces, player: Side = defaultPlayer) {
+interface Settlement { won: boolean, remaining: Formation, fortHp?: number }
+export function settlement(battle: Forces, player: Side = defaultPlayer): Settlement {
+  if (battle.siege) return siegeResult(battle, player)
   if (!battle.orders) return assessment(battle)
   const result = replay(battle, player)?.verdict
   if (!result) throw new Error('Das Rundengefecht ist noch offen.')
@@ -133,6 +154,14 @@ function resolve(state: GameState, battle: Battle): GameState {
   const { planet, kind, attacker } = battle
   const result = settlement(battle, playerOf(state))
   const outcome = battleOutcome(battle, result)
+  if (battle.siege && state.defenses && result.fortHp !== undefined && result.fortHp !== battle.siege.fort.hp) {
+    const fort = result.fortHp ? { ...battle.siege.fort, hp: result.fortHp } : null
+    const site = state.production[planet]
+    const queue = site.queue.filter(({ product }) => !isFort(product) || fortProducts[product].layer !== kind
+      || (fort && fortProducts[product].repair))
+    state = { ...state, defenses: setFort(state.defenses, planet, kind, fort),
+      production: { ...state.production, [planet]: { ...site, queue } } }
+  }
   const { remaining } = result
   const won = outcome.winner === attacker
   let next: GameState
@@ -142,7 +171,7 @@ function resolve(state: GameState, battle: Battle): GameState {
     const loser = opposing(state, victor)
     cargoLost = cargoAt(state, planet, loser)
     next = setOrbit(state, planet, loser, 0, 0)
-    next = station(next, planet, victor, remaining, aboardAt(next, planet, victor))
+    if (outcome.winner !== 'neutral') next = station(next, planet, victor, remaining, aboardAt(next, planet, victor))
     next = unload(next, planet)
   } else if (won) {
     next = conquer(state, planet, attacker, remaining)
@@ -152,6 +181,7 @@ function resolve(state: GameState, battle: Battle): GameState {
   }
   const resolved = { ...next, battle: { ...battle, report: { ...outcome, cargoLost } } }
   const victor = won ? attacker : opposing(state, attacker)
+  if (outcome.winner === 'neutral') return resolved
   return record(resolved, kind === 'orbit' ? 'orbit' : won ? 'capture' : 'repelled', planet, victor)
 }
 
@@ -163,7 +193,9 @@ export function handleBattle(state: GameState, command: BattleCommand, side: Sid
     if (reason) return blocked(reason)
     const id = state.lastBattleId + 1
     if (!Number.isSafeInteger(id)) return blocked('Keine weitere Gefechtsnummer verfügbar.')
+    const fort = hostileFort(state, planet, 'ground', side)
     const battle: Battle = {
+      ...(fort ? { siege: { fort, moves: [] } } : {}),
       id, planet, kind: 'ground', attacker: side, defender: state.owners[planet],
       ...forces(aboardAt(state, planet, side), groundAt(state, planet)), report: null,
     }
@@ -172,10 +204,20 @@ export function handleBattle(state: GameState, command: BattleCommand, side: Sid
   }
   const { battle } = state
   if (!battle || command.id !== battle.id) return blocked('Keine passende Gefechtsnummer.')
-  if (command.type === 'resolveBattle' || command.type === 'playRound') {
+  if (command.type === 'resolveBattle' || command.type === 'playRound' || command.type === 'playSiege') {
     if (battle.report) return blocked('Gefecht bereits ausgewertet.')
     let final = battle
-    if (command.type === 'playRound') {
+    if (command.type === 'playSiege') {
+      const { order, turn } = command
+      const { siege } = battle
+      if (!siege || turn !== siege.moves.length + 1) return blocked('Diese Belagerungsrunde ist nicht mehr aktuell.')
+      if (!order || typeof order !== 'object') return blocked('Ungültiger Einsatzbefehl.')
+      const { source, target, skill } = order
+      final = { ...battle, siege: { ...siege, moves: [...siege.moves, { source, target, skill }] } }
+      const match = siegeRounds(final, playerOf(state), false)
+      if (!match) return blocked('Klasse, Ziel oder Reserve nicht verfügbar.')
+      if (!match.done) return { ok: true, state: { ...state, battle: final } }
+    } else if (command.type === 'playRound') {
       const { order, turn } = command
       if (turn !== (battle.orders?.length ?? 0) + 1) return blocked('Diese Runde ist nicht mehr aktuell.')
       if (!order || typeof order !== 'object') return blocked('Ungültiger Einsatzbefehl.')
@@ -195,5 +237,5 @@ export function handleBattle(state: GameState, command: BattleCommand, side: Sid
   if (!battle.report) return blocked('Zuerst das Gefecht auswerten.')
   const [next, ...pendingBattles] = state.pendingBattles
   const closed = { ...state, battle: null, pendingBattles, paused: true }
-  return { ok: true, state: next ? openBattle(closed, next) : closed }
+  return { ok: true, state: next ? openBattle(closed, next) : closed.defenses ? detectContacts(closed, closed, closed, 0) : closed }
 }

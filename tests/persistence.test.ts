@@ -4,11 +4,11 @@ import { readSave } from '../src/persistence/files'
 import { format, version } from '../src/persistence/schema'
 import { autosave, type StoragePort } from '../src/persistence/storage'
 import { dispatch, type Command } from '../src/sim/commands'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState, type GameState } from '../src/sim/state'
 import legacy from './fixtures/v1.0.0.json' with { type: 'json' }
 
 const build = { version: '0.6.0', commit: 'a77e1f2' }
-const first = initialState(build)
+const first = classicState(build)
 const run = { type: 'pause', paused: false } as const
 const wait = (elapsedMs: number) => ({ type: 'advance', elapsedMs } as const)
 const resolve = (id: number) => ({ type: 'resolveBattle', id } as const)
@@ -72,7 +72,7 @@ describe('Versionierte Spielstände', () => {
     const text = serialize(first)
     expect(text).not.toContain(build.commit)
     expect(JSON.parse(text)).toMatchObject({ format: 'imperium-2d', version: 4 })
-    expect(deserialize(text, other)).toEqual({ ok: true, state: initialState(other) })
+    expect(deserialize(text, other)).toEqual({ ok: true, state: classicState(other) })
   })
 
   it('erhält angebrochene Ticks, zwei Bauaufträge und eine zwischen Ticks gestartete Reise bei 2×', () => {

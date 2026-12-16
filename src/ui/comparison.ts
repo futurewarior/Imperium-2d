@@ -1,6 +1,8 @@
 import { activeArmies, playerOf, rivalOf, seatOf } from '../data/addons/registry'
 import { bonus, classes, classNames, unitStats, type Army, type Theatre } from '../data/classes'
 import { worlds, type Faction } from '../data/sector'
+import { assessment, forces } from '../sim/combat'
+import { hostileFort } from '../sim/defenses'
 import { compare, group, join, matchup, quantity, type Formation } from '../sim/formations'
 import { embarked, planFleet } from '../sim/movement'
 import { aboardAt, fleetAt, groundAt } from '../sim/orbit'
@@ -23,6 +25,7 @@ interface Contest {
   attack: Formation
   defense: Formation
   notice?: string | undefined
+  siege?: { won: boolean, remaining: Formation, hp: number }
 }
 
 // Reports must keep using the pre-battle lineup, including defeated units.
@@ -98,11 +101,12 @@ function display(contest: Contest, report: boolean) {
   const { kind, attacker, defender, attack, defense, notice } = contest
   const friendly = defender === attacker
   const resultPoints = compare(kind, attack, friendly ? group(0) : defense)
-  const { left, won, remaining } = resultPoints
+  const { left } = resultPoints
+  const { won, remaining } = contest.siege ?? resultPoints
   const right = friendly ? matchup(kind, defense, group(0)) : resultPoints.right
   const result = document.createElement('div')
   result.className = 'counter-result'
-  const text = notice ?? (!defense.total ? 'Unverteidigt' : (left.score === right.score ? 'Gleichstand · ' : '')
+  const text = notice ?? (contest.siege ? 'Anlage · ' + contest.siege.hp + ' LP · ' + (won ? 'Angriff gewinnt' : 'Verteidigung hält') : !defense.total ? 'Unverteidigt' : (left.score === right.score ? 'Gleichstand · ' : '')
     + (won ? 'Angriff gewinnt' : 'Verteidigung hält'))
   result.append(label('strong', text))
   if (!notice) {
@@ -158,8 +162,19 @@ export function comparisonPanel() {
       byId('compare-rule').textContent = 'Beide Seiten handeln gleichzeitig. Treffer sind auf die LP des Ziels begrenzt. ' + rule
       return
     }
-    display(snapshot(current, mode, kind), report)
-    byId('compare-rule').textContent = 'Automatik · +' + bonus + ' pro Konterpaar. Jede Einheit zählt nur einmal. ' + rule
+    const view = snapshot(current, mode, kind)
+    const fort = mode === 'battle' ? current.battle?.siege?.fort : hostileFort(current, target, kind, playerOf(current))
+    if (fort && view.attack.total) {
+      const data = mode === 'battle' && current.battle ? current.battle
+        : { ...view, ...forces(view.attack, view.defense), siege: { fort, moves: [] } }
+      const { won, remaining } = assessment(data, playerOf(current))
+      view.siege = { won, remaining, hp: fort.hp }
+    }
+    if (kind === 'ground' && mode === 'route' && hostileFort(current, target, 'orbit', playerOf(current))) {
+      view.notice = 'Landung erst nach Ausschalten der Orbitalverteidigung'
+    }
+    display(view, report)
+    byId('compare-rule').textContent = fort ? 'Punkte zeigen nur mobile Einheiten. Die Prognose berücksichtigt die Anlage und bis zu acht Runden.' : 'Automatik · +' + bonus + ' pro Konterpaar. Jede Einheit zählt nur einmal. ' + rule
       + (mode === 'route' ? ' Die Vorschau berücksichtigt keine weiteren Ankünfte oder Bauabschlüsse.' : '')
   }
 

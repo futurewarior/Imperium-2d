@@ -9,12 +9,12 @@ import { buildTicks, dailyIncome, siteRule } from '../src/sim/charters'
 import { dispatch, type Command } from '../src/sim/commands'
 import { fleetAt, groundAt, shipsAt } from '../src/sim/orbit'
 import { replay } from '../src/sim/rounds'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState, type GameState } from '../src/sim/state'
 import { act, chaosAtHelion, play, stop, wait } from './scenario'
 import sample from './fixtures/paket-d.json' with { type: 'json' }
 
 const build = { version: '2.3.0', commit: 'fixture' }
-const start = initialState(build, 'chaos')
+const start = classicState(build, 'chaos')
 const ready = chaosAtHelion()
 const move = act(ready, { type: 'beginMove' }, { type: 'previewMove', to: 'asterion' }, { type: 'setCargo', count: 2 })
 const flight = act(move, { type: 'sendFleet' })
@@ -49,7 +49,7 @@ describe('Paket D · Fraktionspakete und Vespera', () => {
   })
 
   it('ordnet alte v4-Partien weiter dem Imperium zu und trennt Spieler von Startposition', () => {
-    const old = initialState(build)
+    const old = classicState(build)
     expect(playerOf(old)).toBe('imperium')
     expect(JSON.parse(serialize(old)).state).not.toHaveProperty('player')
     expect(start.owners).toEqual(old.owners)

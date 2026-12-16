@@ -1,3 +1,4 @@
+import { hostileFort } from './defenses'
 import { packs, playerOf, rivalOf } from '../data/addons/registry'
 import { land, type LandId } from '../data/classes'
 import { planetIds, routeBetween, type PlanetId } from '../data/sector'
@@ -49,6 +50,7 @@ export function knownEnemies(state: GameState, planet: PlanetId): { ship: number
 export function moveBlocker(state: GameState, planet: PlanetId): string | null {
   if (outcome(state)) return 'Die Kampagne ist beendet.'
   if (!planetIds.includes(planet)) return 'Unbekannter Planet.'
+  if (hostileFort(state, planet, 'orbit', playerOf(state)) && shipsAt(state, planet)) return 'Orbitalverteidigung aktiv.'
   if (shipsAt(state, planet) < 1) return packs[playerOf(state)].noFleet
   return null
 }
@@ -134,6 +136,7 @@ export function handleMovement(state: GameState, command: MovementCommand, aiPla
     return { ok: true, state: { ...state, plan: revise(plan, to, strongest(stock, count)) } }
   }
 
+  if (hostileFort(state, from, 'orbit', side)) return blocked('Orbitalverteidigung aktiv.')
   const fleet = planFleet(plan)
   if (!Number.isSafeInteger(ships) || ships < 1 || !contains(fleetAt(state, from, side), fleet)) {
     return blocked('Nicht genügend Schiffe im Orbit.')

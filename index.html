@@ -200,6 +200,9 @@
             <button type="button" id="world-open" aria-haspopup="dialog" aria-controls="archive">
               <i data-icon="book"></i><span>Wirtschaft</span><strong id="site-role"></strong><i data-icon="right"></i>
             </button>
+            <button type="button" id="fort-jump" aria-controls="fort-panel" aria-label="Verteidigungsanlagen anzeigen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4L12 1L21 4V12Q20 18 12 23Q4 18 3 12Z M7 9H17M7 13H17M12 5V18"/></svg>
+            </button>
           </div>
           <section id="production" aria-label="Bau und Rekrutierung">
             <p id="control-reason"></p>
@@ -222,6 +225,7 @@
                 <div id="units" class="orders"></div>
               </div>
             </div>
+            <div id="fort-panel" tabindex="-1"></div>
           </section>
           <section id="planet-info" aria-label="Planeteninformationen" hidden>
             <div class="rule"></div>
@@ -229,6 +233,7 @@
               <div><dt><i data-icon="ship"></i>Orbit</dt><dd id="orbit-owner"></dd></div>
               <div><dt><i data-icon="troop"></i>Boden</dt><dd id="ground-owner"></dd></div>
             </dl>
+            <div id="fort-intel"></div>
             <div id="ground-panel" hidden>
               <canvas id="ground-art" width="424" height="224" aria-hidden="true"></canvas>
               <div>
@@ -390,6 +395,7 @@
         <section id="attack" aria-label="Angriff"></section>
         <section id="defense" aria-label="Verteidigung"></section>
       </div>
+      <section id="siege-panel" aria-label="Festungsgefecht" hidden></section>
       <p id="report-cargo-loss" hidden></p>
       <div class="battle-insight">
         <p id="battle-text" aria-live="polite"></p>
@@ -415,6 +421,7 @@
         <span id="battle-edge">Vorteil <strong id="favored-side"></strong></span>
       </button>
       <button type="button" class="brass" id="direct-battle"><i data-icon="target"></i>Selbst führen</button>
+      <button type="button" class="brass" id="direct-siege" aria-controls="siege-panel" hidden>Selbst führen</button>
       <p id="remain-paused" hidden><i data-icon="pause"></i>Die Partie bleibt nach dem Schließen pausiert.</p>
     </div>
   </dialog>
@@ -501,9 +508,11 @@
       <p>Die Vorschau zeigt, wie viele Trupps am Boden bleiben und wie viele an Bord sein werden. Erst „Flotte senden“ schifft die gewählten Trupps ein. In der Pause wartet die Flotte auf das Fortsetzen.</p>
       <h3 class="kicker">Orbit und Landung</h3>
       <p>Bei Gegenwehr kannst du „Selbst führen“ wählen. Tippe auf deine Einheit und ihr Ziel. Die Vorschau zeigt beide Salven. Über „?“ erreichst du die Regeln und den JSON-Export.</p>
-      <p>Bei Feindkontakt pausiert die Partie. „Automatisch“ entscheidet anhand der angezeigten Stärke und Konterpunkte. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger. Unverteidigte Ziele übernimmst du mit „Gefecht auswerten“.</p>
+      <p>Bei Feindkontakt pausiert die Partie. Ohne Verteidigungsanlage gilt die Punktewertung. „Automatisch“ entscheidet anhand der angezeigten Stärke und Konterpunkte. Bei Gleichstand gewinnt im Orbit der Angreifer, am Boden der Verteidiger. Unverteidigte Ziele übernimmst du mit „Gefecht auswerten“.</p>
       <p>Mit „Selbst führen“ wählst du in jeder Runde deine Klasse, das Ziel und die Einsatzart. Das Ergebnis kann von der Automatik abweichen. „?“ erklärt die Regeln und erlaubt einen Export. Im Bericht zeigt „Verlauf“ alle bestätigten Runden.</p>
       <p>Der Sieger verliert so viele Einheiten, wie es dem Verhältnis der gegnerischen zur eigenen Punktzahl entspricht. Verluste werden abgerundet. Mindestens eine Einheit bleibt erhalten, die schwersten zuerst.</p>
+      <p>Orbitalanlagen sperren die Landung. Erst wenn Schiffe und Anlage besiegt sind, dürfen Trupps an Land. Bunker stellen eine ortsfeste Garnison und schützen mobile Verteidiger. Der Ausbau belegt keine regulären Bauplätze. Eine beschädigte Anlage musst du vor dem Ausbau reparieren.</p>
+      <p>Im Festungsgefecht feuern beide Seiten und die Anlage gleichzeitig. Automatik bekämpft zuerst mobile Einheiten. Mit „Selbst führen“ kannst du die Anlage direkt wählen. Nach acht Runden hält die Verteidigung, falls noch Widerstand besteht. Schäden bleiben bestehen. Treffer brechen einen laufenden Ausbau der betroffenen Anlage ohne Rückzahlung ab.</p>
       <p>Ein Sieg im Orbit ändert den Bodenbesitz nicht. Wähle mit Truppen an Bord „Landung starten“ und werte das Landungsgefecht aus. Bei einem Zwischenstopp bleiben die Truppen an Bord, auf eigenen Welten gehen sie an Land. Geht die Flotte verloren, gehen auch die Truppen an Bord verloren.</p>
       <p>Unter „Flotten“ zeigt der Planetenname die Welt auf der Karte. Mit „Prüfen“ vergleichst du gehaltene Orbits, auch nach einer gescheiterten Landung. Die Pfeile wechseln das Ziel. Die Vorschau zählt nur Trupps vor Ort.</p>
       <p>Auch vom Bericht aus kannst du die Verstärkung prüfen. Wähle eine Route und bestätige mit „Flotte senden“. Erst nach Ankunft zählen die Trupps für die Landung.</p>

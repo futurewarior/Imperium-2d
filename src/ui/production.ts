@@ -1,5 +1,5 @@
 import { playerOf } from '../data/addons/registry'
-import { productFor, productIds, products, starting, type ProductId } from '../data/production'
+import { productFor, productIds, products, starting, type StandardProduct, type ProductId } from '../data/production'
 import { classNames, theatreOf, unitStats } from '../data/classes'
 import { quantity } from '../sim/formations'
 import { fleetAt, groundAt } from '../sim/orbit'
@@ -11,11 +11,12 @@ import { outcome } from '../sim/campaign'
 import { controlBlocker, isBuilding, occupiedSlots, orderBlocker, type Site } from '../sim/production'
 import { buildTicks } from '../sim/charters'
 import type { GameState } from '../sim/state'
+import { showForts } from './forts'
 import { byId } from './dom'
 import { troops } from './forces'
 import { icon } from './icons'
 
-function orderRow(id: ProductId, order: (id: ProductId) => void) {
+function orderRow(id: StandardProduct, order: (id: ProductId) => void) {
   const product = products[id]
   const building = isBuilding(id)
   const verb = !building && theatreOf(id) === 'ground' ? 'Rekrutieren' : 'Bauen'
@@ -137,7 +138,9 @@ export function productionPanel(order: (id: ProductId) => void) {
       const before = previous.production[id].queue
       const after = state.production[id].queue
       const finished = before.length - after.length
-      if (finished > 0) {
+      if (finished > 0 && state.battle?.report && !previous.battle?.report) {
+        notice(worlds[id].name + ' · Verteidigungsauftrag durch Treffer abgebrochen')
+      } else if (finished > 0) {
         const label = finished === 1 ? products[before[0]!.product].name : finished + ' Aufträge'
         notice(worlds[id].name + ' · ' + label + ' fertiggestellt')
       } else if (after.length > before.length) {
@@ -166,7 +169,9 @@ export function productionPanel(order: (id: ProductId) => void) {
     // Tick progress alone does not affect the action buttons or inventory.
     if (state.charters === previous?.charters && site.queue.length === lastSite?.queue.length && state.requisition === previous?.requisition
       && site.units.ship === lastSite.units.ship && site.units.troop === lastSite.units.troop
-      && state.rosters[id] === previous.rosters[id] && state.owners === previous.owners) return
+      && state.rosters[id] === previous.rosters[id] && state.owners === previous.owners
+      && state.defenses === previous.defenses && state.battle === previous.battle) return
+    showForts(state, order)
     byId('control-reason').textContent = control ?? ''
     const used = occupiedSlots(site)
     const slots = starting[id].slots

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { checkLayout, chooseWorld, openOffline, timedControls } from './browser'
+import { saveKey } from '../src/persistence/storage'
+import { checkLayout, chooseWorld, openClassicOffline, timedControls } from './browser'
 
 type Press = Awaited<ReturnType<typeof timedControls>>
 
@@ -40,7 +41,7 @@ async function orbitReport(page: Page, isMobile: boolean, press: Press) {
 
 test('Flotten vergleichen und nach gescheiterter Landung Verstärkung für den leeren Orbit prüfen', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await orbitReport(page, isMobile, press)
     await press('#close-battle')
     if (isMobile) await press('#fold')
@@ -92,7 +93,7 @@ test('Flotten vergleichen und nach gescheiterter Landung Verstärkung für den l
 
 test('Von der Orbitwarnung über Lyra zur verstärkten Landung auf Varkos', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await orbitReport(page, isMobile, press)
     await expect(page.locator('#report-landing')).toContainText('1 Trupp fehlt')
     await expect(page.locator('#report-support')).toContainText('Verstärkung ab Lyra möglich · 7 s')
@@ -110,7 +111,11 @@ test('Von der Orbitwarnung über Lyra zur verstärkten Landung auf Varkos', asyn
     await expect(page.locator('#cargo-info')).toHaveText('1 Bodentrupp an Bord')
     await expect(page.locator('#route-advice')).toContainText('Boden 2:1 · Vorteil')
     await expect(page.locator('.journey')).toHaveCount(0)
+    const snapshot = () => page.evaluate(key => localStorage.getItem(key), saveKey)
+    const saved = await snapshot()
+    expect(JSON.parse(saved ?? 'null')).toMatchObject({ state: { plan: { from: 'lyra', to: 'varkos' } } })
     await page.reload()
+    expect(await snapshot()).toBe(saved)
     await expect(page.locator('#itinerary')).toHaveText('Lyra → Varkos')
     await expect(page.locator('#status')).toHaveText('Pausiert')
     await press('#send-fleet')
@@ -155,7 +160,7 @@ test('Von der Orbitwarnung über Lyra zur verstärkten Landung auf Varkos', asyn
 
 test('Bericht, Verstärkung und Landung bleiben getrennte Entscheidungen am selben Ziel', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await orbitReport(page, isMobile, press)
     await press('#report-support')
     await expect(page.locator('#battle')).toBeHidden()
@@ -211,7 +216,7 @@ test('Bericht, Verstärkung und Landung bleiben getrennte Entscheidungen am selb
 
 test('Feindkontakt schließt die offene Verstärkungsansicht und hält die Zeit an', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await move(press, 'nivis')
     await press('.journey')
     await press('#pause')
@@ -236,7 +241,7 @@ test('Feindkontakt schließt die offene Verstärkungsansicht und hält die Zeit 
 
 test('Ohne eigene Fracht bleibt die vorgeschlagene Beladung aus Karth bis zum Senden änderbar', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await move(press, 'helion')
     await press('.journey')
     await press('#pause')

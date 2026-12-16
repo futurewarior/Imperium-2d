@@ -3,6 +3,7 @@ import type { FactionPack } from './contract'
 export const imperium = {
   id: 'imperium', rival: 'chaos', seat: 'imperium', art: 'imperium',
   identity: { name: 'Imperium der Menschheit', short: 'Imperium', color: '#f2cb82' },
+  forts: { orbit: 'Äther-Bastion', ground: 'Kathedral-Bunker' },
   emblem: 'M12 1 14 6 12 8 10 6ZM0 5 9 7 10 10 3 9ZM24 5 15 7 14 10 21 9ZM3 11 10 12 10 15 6 14ZM21 11 14 12 14 15 18 14ZM12 8 15 12 12 22 9 12Z',
   banner: 'Der letzte Eid',
   briefing: 'Die Werft von Karth ist einsatzbereit. Sichere die Routen von Asterion, bevor die Zitadelle ihre Flotte entsendet.',
@@ -20,7 +21,7 @@ export const imperium = {
   },
   sites: {
     varkos: null,
-    asterion: { name: 'Bauamt', tithe: 3, products: ['shipyard', 'garrison'], reduction: 2 },
+    asterion: { name: 'Bauamt', forts: ['orbit', 'ground'], tithe: 3, products: ['shipyard', 'garrison'], reduction: 2 },
     karth: { name: 'Glutdocks', tithe: 3, products: ['ship', 'cruiser', 'battleship'], reduction: 2 },
     helion: { name: 'Ringwache', tithe: 6, products: ['ship'], reduction: 2 },
     nivis: { name: 'Eisrelais', tithe: 4, products: ['cruiser', 'elite'], reduction: 2 },

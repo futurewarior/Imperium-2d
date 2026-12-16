@@ -268,7 +268,7 @@ test('Neuladen bewahrt den offenen Kontakt und danach den bereits ausgewerteten 
   const press = await timedControls(page, isMobile)
   await openOffline(page, async () => {
     await press('#pause')
-    await page.clock.fastForward(100000)
+    await page.clock.fastForward(300000)
     await expect(page.locator('#battle')).toHaveAttribute('data-phase', 'contact')
     await page.reload()
     await expect(page.locator('#battle')).toBeVisible()

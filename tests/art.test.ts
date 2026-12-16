@@ -9,6 +9,7 @@ import { planetArt } from '../src/assets/sprites/planets'
 import { planetIds } from '../src/data/sector'
 import { fractal, generator } from '../src/render/texture'
 import { setOrbit } from '../src/sim/orbit'
+import { setFort } from '../src/sim/defenses'
 import { initialState } from '../src/sim/state'
 import { orbitStatus } from '../src/ui/forces'
 
@@ -48,7 +49,9 @@ describe('Sternenkarte und Spielgrafiken', () => {
     expect(orbitStatus(clash, 'varkos')).toBe('contested')
     const clear = setOrbit(clash, 'varkos', 'chaos', 0, 0)
     expect(clear.owners.varkos).toBe('chaos')
-    expect(orbitStatus(clear, 'varkos')).toBe('imperium')
+    expect(orbitStatus(clear, 'varkos')).toBe('contested')
+    const won = { ...clear, defenses: setFort(clear.defenses!, 'varkos', 'orbit', null) }
+    expect(orbitStatus(won, 'varkos')).toBe('imperium')
   })
 
   it('lässt Spielgrafiken mit expliziter Einbettung zu', () => {

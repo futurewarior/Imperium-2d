@@ -2,6 +2,7 @@ import { playerOf, rivalOf } from '../data/addons/registry'
 import { neighbours, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
 import { drawOrbitShip } from '../render/ship'
+import { hostileFort } from '../sim/defenses'
 import { knownEnemies, moveBlocker, shipsAt, type MovementCommand } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import { showCargo } from './cargo'
@@ -75,11 +76,12 @@ function showForces(state: GameState, to: PlanetId) {
   }
   const { ship, troop } = knownEnemies(state, to)
   const forces = byId('opposition')
-  forces.classList.toggle('hostile', !!(ship || troop))
+  const fortified = hostileFort(state, to, 'orbit', playerOf(state)) || hostileFort(state, to, 'ground', playerOf(state))
+  forces.classList.toggle('hostile', !!(ship || troop || fortified))
   if (ship || troop) {
     forces.replaceChildren(icon(rivalOf(state)), ships(ship) + ' · ' + troops(troop))
   } else {
-    forces.textContent = 'Keine bekannt'
+    forces.textContent = fortified ? 'Feste Verteidigung' : 'Keine bekannt'
   }
 }
 

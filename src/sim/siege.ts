@@ -1,0 +1,103 @@
+import { fortStats, type Installation } from '../data/defenses'
+import { unitStats, type ClassId, type Army } from '../data/classes'
+import type { Battle } from './combat'
+import { group } from './formations'
+import { roundLimit } from './rounds'
+import { boostPower, chooseShot, deploy, formation, shot, skills, strength, type Skill, type Wing } from './volley'
+
+export interface SiegeOrder {
+  readonly source: ClassId
+  readonly target: ClassId | 'fort'
+  readonly skill: Skill
+}
+export interface Siege {
+  readonly fort: Installation
+  readonly moves: readonly SiegeOrder[]
+}
+export type Engagement = Pick<Battle, 'kind' | 'attacker' | 'defender' | 'lineup' | 'attack' | 'defense' | 'siege'>
+export interface SiegeRound {
+  readonly offense: SiegeOrder
+  readonly defense: SiegeOrder | null
+  readonly dealt: number
+  readonly received: number
+  readonly support: number
+  readonly supportedTarget: ClassId
+  readonly hp: number
+}
+
+// Each mobile side still commands one class and has a single reserve.
+// Strike the escort first. Reserve against a structure is spent only on a finishing blow.
+function automate(army: Army, own: Wing, other: Wing, hp: number): SiegeOrder {
+  if (strength(other)) return chooseShot(army, own, other, true)
+  const power = (id: ClassId, count: number) => count * unitStats(army, id).power
+  const best = own.squads.reduce((a, b) => power(a.id, a.count) >= power(b.id, b.count) ? a : b)
+  const normal = power(best.id, best.count)
+  return { source: best.id, target: 'fort',
+    skill: own.reserve && normal < hp && normal + best.count * boostPower >= hp ? 'boost' : 'salvo' }
+}
+
+function hit(army: Army, own: Wing, other: Wing, action: SiegeOrder, hp: number, blocked: boolean, protection: number) {
+  const { source, target, skill } = action
+  if (target === 'fort') {
+    const squad = own.squads.find(s => s.id === source)
+    if (!hp || !squad?.count || !skills.includes(skill) || (!own.reserve && skill !== 'salvo')) return null
+    return Math.min(hp, squad.count * (unitStats(army, source).power + (skill === 'boost' ? boostPower : 0)))
+  }
+  const strike = shot(army, own, other, { source, target, skill }, blocked)
+  if (!strike) return null
+  const raw = strike.base + strike.extra + strike.boost
+  return blocked ? 0 : Math.min(strike.damage, raw - Math.floor(raw * protection / 100))
+}
+
+function suffer(wing: Wing, skill: Skill, target: SiegeOrder['target'] | undefined, damage: number,
+  extraTarget?: ClassId, extra = 0): Wing {
+  return { reserve: wing.reserve && skill === 'salvo', squads: wing.squads.map(s => {
+    const hp = Math.max(0, s.hp - (s.id === target ? damage : 0) - (s.id === extraTarget ? extra : 0))
+    return { ...s, hp, count: Math.ceil(hp / s.perUnit) }
+  }) }
+}
+
+// Only the opening fort and issued orders are persisted. Preview, AI, import and
+// resolution replay the same simultaneous exchanges, without advancing the clock.
+export function siegeRounds(b: Engagement, player: Army, finish: boolean) {
+  if (!b.siege || !b.attack || (b.defender === 'neutral' && b.defense)) return null
+  const { fort, moves } = b.siege
+  const stats = fortStats[b.kind][fort.tier]
+  if (fort.hp <= 0 || fort.hp > stats.hp || moves.length > roundLimit) return null
+  let offense = deploy(b.kind, b.attacker, group(b.attack, b.lineup?.offense))
+  // A neutral ruin never has mobile defenders. The empty wing contributes no actions.
+  const owner = b.defender === 'neutral' ? b.attacker : b.defender
+  let defense = deploy(b.kind, owner, group(b.defense, b.lineup?.defense))
+  let hp = fort.hp
+  const rounds: SiegeRound[] = []
+  for (let i = 0; i < (finish ? roundLimit : moves.length); i++) {
+    if (!strength(offense) || (!strength(defense) && !hp)) {
+      if (i < moves.length) return null
+      break
+    }
+    const choice = moves[i]
+    if (choice && player !== b.attacker && (player !== b.defender || !strength(defense))) return null
+    const a = choice && b.attacker === player ? choice : automate(b.attacker, offense, defense, hp)
+    const d = !strength(defense) ? null : choice && player === b.defender ? choice : automate(owner, defense, offense, 0)
+    const dealt = hit(b.attacker, offense, defense, a, hp, d?.skill === 'guard', hp ? stats.protection : 0)
+    const received = d ? hit(owner, defense, offense, d, 0, a.skill === 'guard', 0) : 0
+    if (dealt === null || received === null) return null
+    const target = offense.squads.reduce((x, y) => x.hp >= y.hp ? x : y)
+    const free = target.hp - (target.id === d?.target ? received : 0)
+    const support = hp && a.skill !== 'guard' ? Math.min(free, stats.damage) : 0
+    if (a.target === 'fort') hp -= dealt
+    offense = suffer(offense, a.skill, d?.target, received, target.id, support)
+    defense = suffer(defense, d?.skill ?? 'salvo', a.target, dealt)
+    rounds.push({ offense: a, defense: d, dealt, received, support, supportedTarget: target.id, hp })
+  }
+  const won = !!strength(offense) && !hp && !strength(defense)
+  const done = won || !strength(offense) || rounds.length === roundLimit
+  const remaining = formation(won ? offense : defense)
+  return { offense, defense, rounds, hp, done, won, remaining }
+}
+
+export function siegeResult(b: Engagement, player: Army) {
+  const result = siegeRounds(b, player, true)
+  if (!result) throw new Error('Ungültige Belagerung')
+  return { won: result.won, remaining: result.remaining, fortHp: result.hp }
+}

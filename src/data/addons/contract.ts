@@ -24,6 +24,7 @@ export interface FactionPack extends Campaign {
   readonly art: ArtId
   readonly identity: { readonly name: string, readonly short: string, readonly color: string }
   readonly emblem: string
+  readonly forts: { readonly orbit: string, readonly ground: string }
   readonly control: string
   readonly noFleet: string
   readonly article: string

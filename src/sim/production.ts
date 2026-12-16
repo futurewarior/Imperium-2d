@@ -1,9 +1,13 @@
-import { packs, playerOf, rivalOf, seatOf } from '../data/addons/registry'
-import { productFor, productIds, products, reserve, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
+import { fortProducts, isFort, nextFort } from '../data/defenses'
+import { fortAt, intact, setFort } from './defenses'
+import { opposing, packs, playerOf, rivalOf, seatOf } from '../data/addons/registry'
+import { DAILY_INCOME, START_REQUISITION } from '../data/economy'
+import { dayOf } from './clock'
+import { productFor, allProductIds, products, reserve, starting, type BuildingId, type ProductId, type UnitId } from '../data/production'
 import { theatreOf, type Army } from '../data/classes'
 import { buildTicks } from './charters'
 import { batch, join, ranks } from './formations'
-import { fleetAt, groundAt } from './orbit'
+import { fleetAt, groundAt, shipsAt } from './orbit'
 import { perPlanet, planetIds, type PlanetId } from '../data/sector'
 import type { GameState } from './state'
 import { outcome } from './campaign'
@@ -46,21 +50,34 @@ export function controlBlocker(state: GameState, planet: PlanetId): string | nul
   return null
 }
 
+export function aiBalance(state: GameState) {
+  const d = state.defenses
+  if (!d) return reserve(state.chaosOrders, state)
+  const opening = d.since || d.prior ? reserve(d.prior, state) : START_REQUISITION
+  return opening + DAILY_INCOME * (dayOf(state.ticks) - dayOf(d.since)) - d.spent
+}
+
 export function orderBlocker(state: GameState, planet: PlanetId, product: ProductId, side: Army = playerOf(state)): string | null {
   const control = side === playerOf(state) ? controlBlocker(state, planet)
     : side !== rivalOf(state) || state.owners[planet] !== side || outcome(state) ? packs[rivalOf(state)].control : null
   if (control) return control
-  if (!productIds.includes(product)) return 'Unbekannter Auftrag.'
+  if (!allProductIds.includes(product)) return 'Unbekannter Auftrag.'
 
   const site = state.production[planet]
   const { name, requires, cost } = productFor(side, product)
+  if (isFort(product)) {
+    const layer = fortProducts[product].layer
+    if (shipsAt(state, planet, opposing(state, side))) return 'Feindliche Orbitkontrolle.'
+    if (site.queue.some(job => isFort(job.product) && fortProducts[job.product].layer === layer)) return 'Bereits beauftragt.'
+    if (nextFort(layer, fortAt(state, planet, layer)) !== product) return 'Stufe oder Reparatur nicht verfügbar.'
+  }
   if (isBuilding(product)) {
     if (occupiedSlots(site) >= starting[planet].slots) return 'Kein freier Bauplatz.'
     if (site.buildings.includes(product)) return name + ' bereits vorhanden.'
     if (site.queue.some(job => job.product === product)) return name + ' bereits beauftragt.'
   }
   if (requires && !site.buildings.includes(requires)) return products[requires].name + ' erforderlich.'
-  const balance = side === playerOf(state) ? state.requisition : reserve(state.chaosOrders, state)
+  const balance = side === playerOf(state) ? state.requisition : aiBalance(state)
   if (balance < cost) return 'Es fehlen ' + (cost - balance) + ' Requisition.'
   return null
 }
@@ -75,7 +92,7 @@ function progress(state: GameState, site: Site, budget: number, side: Army): Sit
     if (budget < remaining) break
     budget -= remaining
     if (isBuilding(job.product)) buildings.push(job.product)
-    else units[theatreOf(job.product) === 'orbit' ? 'ship' : 'troop']++
+    else if (!isFort(job.product)) units[theatreOf(job.product) === 'orbit' ? 'ship' : 'troop']++
     completed++
   }
   const queue = site.queue.slice(completed)
@@ -85,8 +102,8 @@ function progress(state: GameState, site: Site, budget: number, side: Army): Sit
 }
 
 export function advanceProduction(state: GameState, ticks: number) {
-  let { production, rosters } = state
-  if (!ticks) return { production, rosters }
+  let { production, rosters, defenses } = state
+  if (!ticks) return { production, rosters, defenses }
   for (const planet of planetIds) {
     const original = production[planet]
     const side = state.owners[planet]
@@ -96,6 +113,12 @@ export function advanceProduction(state: GameState, ticks: number) {
     let fleet = fleetAt(state, planet, side)
     let ground = groundAt(state, planet)
     for (const { product } of original.queue.slice(0, original.queue.length - site.queue.length)) {
+      if (isFort(product)) {
+        const { layer, tier } = fortProducts[product]
+        if (!defenses) throw new Error('Verteidigungsdaten fehlen')
+        defenses = setFort(defenses, planet, layer, intact(layer, tier))
+        continue
+      }
       if (isBuilding(product)) continue
       if (theatreOf(product) === 'orbit') fleet = join(fleet, batch(product, 1))
       else ground = join(ground, batch(product, 1))
@@ -104,5 +127,5 @@ export function advanceProduction(state: GameState, ticks: number) {
     const row = rosters[planet]
     rosters = { ...rosters, [planet]: { ...row, ground: ranks(ground), [seatOf(side, state)]: { ...row[seatOf(side, state)], fleet: ranks(fleet) } } }
   }
-  return { production, rosters }
+  return { production, rosters, defenses }
 }

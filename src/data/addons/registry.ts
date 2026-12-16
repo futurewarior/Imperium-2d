@@ -23,7 +23,7 @@ export function register<const T extends readonly FactionPack[]>(entries: T) {
     ids.add(p.id)
     if (!artIds.includes(p.art)) fail('Unbekannter Bildsatz')
     if (![p.identity.name, p.identity.short, p.article, p.control, p.noFleet,
-      p.codex.title, p.codex.story].every(present)) fail('Fehlender Text')
+      p.codex.title, p.codex.story, p.forts?.orbit, p.forts?.ground].every(present)) fail('Fehlender Text')
     if (p.alternate && (p.alternate.rival === p.rival || p.alternate.seat === p.seat)) {
       fail('Doppelte Kampagne')
     }

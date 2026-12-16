@@ -3,6 +3,7 @@ import type { FactionPack } from './contract'
 export const chaos = {
   id: 'chaos', rival: 'imperium', seat: 'chaos', art: 'chaos',
   identity: { name: 'Chaos', short: 'Chaos', color: '#ff8770' },
+  forts: { orbit: 'Höllenschlund-Plattform', ground: 'Blutaltar-Bastion' },
   emblem: 'M12 0 15 8 21 3 18 10 24 12 18 14 21 21 15 16 12 24 9 16 3 21 6 14 0 12 6 10 3 3 9 8ZM12 7 8 12 12 17 16 12Z',
   banner: 'Der gebrochene Ring',
   briefing: 'Varkos und Moros halten mit je einer Garnison die äußeren Routen. Baue eine Werft, bevor Asterions Flotte ausläuft.',
@@ -20,7 +21,7 @@ export const chaos = {
   },
   sites: {
     asterion: null,
-    varkos: { name: 'Rissschmiede', tithe: 3, products: ['shipyard', 'garrison'], reduction: 2 },
+    varkos: { name: 'Rissschmiede', forts: ['orbit', 'ground'], tithe: 3, products: ['shipyard', 'garrison'], reduction: 2 },
     moros: { name: 'Sturmdocks', tithe: 3, products: ['ship', 'cruiser', 'battleship'], reduction: 2 },
     helion: { name: 'Ringjäger', tithe: 6, products: ['ship'], reduction: 2 },
     nivis: { name: 'Frostchor', tithe: 4, products: ['cruiser', 'elite'], reduction: 2 },

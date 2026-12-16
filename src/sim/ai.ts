@@ -1,3 +1,4 @@
+import { strategy } from './strategy'
 import { invasionTick } from '../data/charters'
 import { capitalOf, frontOf, objectiveOf, rivalOf } from '../data/addons/registry'
 import { type PlanetId } from '../data/sector'
@@ -41,12 +42,15 @@ function defense(state: GameState): AiAction | null {
 }
 
 export function chooseAction(state: GameState): AiAction | null {
+  if (state.defenses) return state.ticks >= 30 ? strategy(state) : null
   const action = state.ticks >= invasionTick ? invasion(state) : null
   return action ?? (state.ticks >= 30 ? defense(state) : null)
 }
 
 export function nextDecisionMs(state: GameState): number {
-  const earliest = defense(state) ? 30 : invasion(state) ? invasionTick : Infinity
+  const earliest = state.defenses
+    ? strategy(state, true) ? 30 : Infinity
+    : defense(state) ? 30 : invasion(state) ? invasionTick : Infinity
   const ticks = Math.max(earliest - state.ticks, decisionInterval - state.ticks % decisionInterval)
   return ticks * TICK_MS - state.remainderMs
 }

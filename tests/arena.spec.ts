@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { isSaveFile } from '../src/persistence/schema'
 import { saveKey } from '../src/persistence/storage'
-import { checkLayout, openOffline, timedControls } from './browser'
+import { checkLayout, openClassicOffline, openOffline, timedControls } from './browser'
 import { checkLabels } from './readability'
 
 type Press = Awaited<ReturnType<typeof timedControls>>
@@ -187,7 +187,7 @@ test('Vollständig manuell bis zum Bericht · reduzierte Bewegung und Doppeltipp
 
 test('Asterion verteidigen · gleicher Trefferstand, getrennte Gleichstandsregeln', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await press('#fast')
     await press('#pause')
     await page.clock.fastForward(53000)

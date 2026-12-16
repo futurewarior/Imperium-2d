@@ -1,5 +1,5 @@
 import { dispatch, type Command } from '../src/sim/commands'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState as initialState, type GameState } from '../src/sim/state'
 
 export function act(state: GameState, ...actions: Command[]) {
   return actions.reduce((before, action) => {

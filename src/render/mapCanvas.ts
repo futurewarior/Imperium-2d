@@ -194,7 +194,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
       }
     }
     for (const s of spots) {
-      paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny, highlighted && s.id === objective, s.id === objective)
+      paintWorld(ctx, s, model.owners[s.id], selected === s.id, compact, tiny, highlighted && s.id === objective, s.id === objective, model.defenses?.sites[s.id])
       if (s.charter && !plan && !s.small) paintCharter(ctx, s, s.charter)
       if (plan && routeBetween(plan.from, s.id)) paintDestination(ctx, s, plan.to === s.id)
       const side = shipsAt(model, s.id) > 0 ? playerOf(model) : rivalOf(model)
@@ -236,7 +236,7 @@ export function mapCanvas(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, i
           || point.y < inset || point.y > canvas.clientHeight - inset) camera.focus(x, y)
       }
       if (state.selected !== previous.selected || state.plan?.from !== previous.plan?.from
-        || state.plan?.to !== previous.plan?.to || state.owners !== previous.owners || state.charters !== previous.charters
+        || state.plan?.to !== previous.plan?.to || state.owners !== previous.owners || state.charters !== previous.charters || state.defenses !== previous.defenses
         || planetIds.some(id => shipsAt(state, id) !== shipsAt(previous, id)
           || shipsAt(state, id, rivalOf(state)) !== shipsAt(previous, id, rivalOf(previous)))) invalidate()
     },

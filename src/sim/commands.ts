@@ -1,3 +1,5 @@
+import { isFort } from '../data/defenses'
+import { defensesForStart } from './defenses'
 import { DEBIT_COST } from '../data/economy'
 import { playerOf, rivalOf } from '../data/addons/registry'
 import { productFor, type ProductId } from '../data/production'
@@ -52,6 +54,11 @@ function submitAi(state: GameState, command: AiAction): Result {
   return applyCommand(state, { ai: true, command })
 }
 
+export function allowedInBattle(command: Command) {
+  return command.type === 'advance' || command.type === 'resolveBattle'
+    || command.type === 'playRound' || command.type === 'playSiege' || command.type === 'closeBattle'
+}
+
 function applyCommand(state: GameState, { command, ai }: Request): Result {
   const side = ai ? rivalOf(state) : playerOf(state)
   if (!command || typeof command !== 'object') return reject(state, 'Ungültiger Befehl.')
@@ -59,14 +66,14 @@ function applyCommand(state: GameState, { command, ai }: Request): Result {
     if (command.type === 'advance') return { ok: true, state }
     if (command.type !== 'select') return reject(state, 'Die Kampagne ist beendet.')
   }
-  if (state.battle && command.type !== 'advance' && command.type !== 'resolveBattle'
-    && command.type !== 'playRound' && command.type !== 'closeBattle') {
+  if (state.battle && !allowedInBattle(command)) {
     return reject(state, 'Zuerst das laufende Gefecht abschließen.')
   }
   switch (command.type) {
     case 'advance':
       return advance(state, command.elapsedMs, submitAi)
     case 'land':
+    case 'playSiege':
     case 'playRound':
     case 'resolveBattle':
     case 'closeBattle':
@@ -127,7 +134,10 @@ function applyCommand(state: GameState, { command, ai }: Request): Result {
         return {
           ok: true,
           state: {
-            ...state, ...(ai ? { chaosOrders: id }
+            ...state, ...(isFort(product) && !state.defenses ? { defenses: defensesForStart(state) } : {}),
+            ...(ai ? { chaosOrders: id, ...(state.defenses && {
+              defenses: { ...state.defenses, spent: state.defenses.spent + productFor(side, product).cost },
+            }) }
               : { lastDebitId: id, requisition: state.requisition - productFor(side, product).cost }),
             production: { ...state.production, [planet]: { ...site, queue } },
           },

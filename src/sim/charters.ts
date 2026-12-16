@@ -1,3 +1,4 @@
+import { fortProducts, isFort } from '../data/defenses'
 import { campaignFor, capitalOf, playerOf } from '../data/addons/registry'
 import { charterCost, choices, minBuildTicks, type Choice } from '../data/charters'
 import type { Army } from '../data/classes'
@@ -43,7 +44,10 @@ export function buildTicks(state: GameState, side: Army, product: ProductId, job
   let ticks = base
   for (const id of planetIds) {
     const industry = siteRule(state, id)
-    if (!industry?.products.includes(product)) continue
+    if (!industry) continue
+    const boosted = isFort(product) ? !fortProducts[product].repair && industry.forts?.includes(fortProducts[product].layer)
+      : industry.products.includes(product)
+    if (!boosted) continue
     const rule = jobId === undefined ? currentCharter(state, id)
       : state.charters.findLast(entry => entry.planet === id && entry.id < jobId)
     if (rule?.choice === 'industry') ticks -= industry.reduction

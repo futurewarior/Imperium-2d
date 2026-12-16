@@ -8,6 +8,43 @@ Der Test hat einen eigenen automatischen Spielstand. Die Kampagne der Hauptversi
 
 Die Sternenkarte entsteht in Canvas 2D. Das Spiel erzeugt Nebel und Sterne lokal. 38 eingebettete Blender-Renderings zeigen alle acht Welten sowie Schiffe, Bodentrupps und Garnisonen von Imperium, Chaos und Nietklans. Spielen und Bauen benötigen weder Blender noch einen externen Mediendienst.
 
+## Festungen von Vespera · v2.7.0
+
+Öffne das **Schildsymbol** neben „Wirtschaft“ oder scrolle im Ausbau nach unten. Jeder Planet hat einen eigenen Platz für eine Orbitalanlage und einen Bunker. Die kleinen Striche links am Planeten zeigen deren Stufen. Oben steht Blau für den Orbit, unten Gold für den Boden. In „Info & Routen“ stehen Namen, Stufen und Lebenspunkte.
+
+**Startverteidigung.** Asterion beginnt mit II/II, Varkos mit III/II, Karth und Moros mit I/I. Nivis bleibt in allen sechs Paarungen neutral und hat eine eigenständige Verteidigung I/I. Helion, Lyra und Silex beginnen ohne Anlagen. Die Zuordnung der Startwelten richtet sich weiterhin nach der Kampagne.
+
+| Anlage | Stufe | Requisition | Ticks | LP | Schaden je Runde | Garnison | Schutz für Trupps |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Orbit | I | 40 | 8 | 14 | 5 | – | – |
+| Orbit | II | 50 | 10 | 20 | 6 | – | – |
+| Orbit | III | 60 | 12 | 26 | 7 | – | – |
+| Bunker | I | 30 | 6 | 8 | 3 | 1 | 15 % |
+| Bunker | II | 40 | 8 | 16 | 4 | 2 | 20 % |
+| Bunker | III | 50 | 10 | 24 | 5 | 3 | 25 % |
+
+**Bau und Reparatur.** Die Tabelle nennt die Kosten je Ausbauschritt. Der Auftrag nutzt die örtliche Warteschlange. Die Zahlung erfolgt sofort, der Bau erst bei laufender Uhr. Das imperiale Bauamt auf Asterion und die Rissschmiede des Chaos auf Varkos verkürzen Neubau und Ausbau um zwei Ticks. Bei den Nietklans sparen die Kielbrecher drei Ticks im Orbit und die Schuldhallen drei Ticks am Boden. Beschädigte Anlagen benötigen vor dem Ausbau eine Reparatur. Sie kostet je nach Stufe 10, 15 oder 20 Requisition und dauert 4, 5 oder 6 Ticks ohne Bonus. Ein Treffer beendet einen laufenden Ausbau der betroffenen Anlage ohne Erstattung. Zerstörte Anlagen müssen neu errichtet werden. Bei feindlicher Orbitkontrolle sind neue Verteidigungsaufträge gesperrt.
+
+**Gefechte.** Wähle „Automatisch“ oder „Selbst führen“. Mobile Einheiten und Anlagen feuern gleichzeitig. Die Anlage unterstützt einmal je Runde gegen die Angriffsgruppe mit den meisten LP. Die Automatik nimmt zuerst die Begleiteinheiten ins Visier. Du kannst die Anlage auch direkt wählen. Einmal pro Gefecht kannst du entweder den Impuls nutzen oder mit Schutz den Gegentreffer einschließlich des Anlagenfeuers verhindern. Am Boden sinkt der Schaden gegen reguläre Verteidiger um den abgerundeten Schutzanteil. Die feste Garnison kämpft als Teil des Bunkers mit dessen LP und Feuerkraft. Sie lässt sich nicht verladen.
+
+Nach höchstens acht Runden hält die Verteidigung, wenn noch Widerstand besteht. Ein Sieg erfordert mindestens eine überlebende Angriffseinheit. Anlagenschäden bleiben erhalten. Ohne Anlage gelten die bisherigen Gefechtsregeln. Erst nach Räumung des Orbits darf eine Flotte mit Trupps die Landung starten. Eine Landung ist ein eigener Befehl und bleibt in Pause möglich.
+
+**Gegner.** Die KI verfügt in neuen Partien über 100 Requisition und 10 pro Spieltag. Sie prüft ab Tick 30 alle zehn Ticks ihre Aufträge, repariert beschädigte Anlagen und verstärkt bedrohte Standorte. Ab Tick 80 kann sie ihre Flotten sammeln und über Helion vorstoßen. Sie bewertet Orbit und Landung getrennt. Auch sie muss die Orbitalverteidigung bezwingen.
+
+**Speicherformat v4.** Bestehende Spielstände ohne Verteidigungsdaten behalten Besitz, Truppen, Gefechte und die alte KI. Beim ersten eigenen Verteidigungsauftrag entstehen leere Anlagenplätze und die neue KI wird aktiv. Die Startbefestigungen gibt es nur in neuen Partien. Spielstände mit Festungen benötigen v2.7.0 oder neuer. Der Import startet pausiert. Laufende Belagerungen speichern die Ausgangslage und die gespielten Züge. Beim Laden wird der Verlauf überprüft.
+
+### Drei Abnahmepartien
+
+Sichere eine laufende Partie vor dem Import. Wähle **Spielmenü → JSON importieren → Laden**. Alle drei Partien stehen pausiert am ersten Orbitkontakt. Die folgenden Ergebnisse beziehen sich auf die Automatik.
+
+| Testspielstand | Erwartetes Ergebnis |
+|---|---|
+| [Early-Rush.json](tests/fixtures/Early-Rush.json) | Bei Tick 17 scheitert die einzelne Fregatte vor Varkos. Der Trupp geht verloren, die Plattform behält 26 LP. |
+| [Belagerung-von-Varkos.json](tests/fixtures/Belagerung-von-Varkos.json) | Von sechs Fregatten bleiben drei. Schließe den Bericht und starte in Pause die Landung. Zwei der vier Trupps nehmen Varkos ein. Wer vorher drei Ticks wartet, trifft den Entsatz aus Moros. |
+| [Verteidigung-von-Asterion.json](tests/fixtures/Verteidigung-von-Asterion.json) | Die Äther-Bastion wehrt den Angriff ab und behält 14 von 20 LP. Die Reparatur kostet 15 Requisition und dauert fünf Ticks. |
+
+Die folgenden Abschnitte dokumentieren die jeweilige ältere Spielversion und ihre Teststände.
+
 ## Das Vespera-Archiv · v2.6.0
 
 Öffne **Spielmenü → Kodex · Vespera → Archiv**. Die 38 Einträge umfassen sechs Chroniken, acht Planeten, 18 Einheiten und sechs Fraktionstexte. Du kannst **Fraktion** und **Kategorie** kombinieren. Die Pfeile blättern nur durch die Treffer. Auf dem Handy öffnet **Verzeichnis** die Liste, **Zum Text** bringt dich zur aktuellen Seite zurück.

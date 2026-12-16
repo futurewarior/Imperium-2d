@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { checkLayout, openOffline, timedControls } from './browser'
+import { checkLayout, openClassicOffline, openOffline, timedControls } from './browser'
 
 async function preview(page: Page, count: number, stock: number) {
   const left = stock - count
@@ -16,7 +16,7 @@ async function preview(page: Page, count: number, stock: number) {
 
 test('Beladung bleibt bei Nachschub fest und nur die gewählten Trupps landen', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     if (isMobile) await press('#fold')
     await press('#order-garrison')
     await press('#pause')

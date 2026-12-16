@@ -3,7 +3,7 @@ import { autosave } from './persistence/storage'
 import { mapCanvas } from './render/mapCanvas'
 import { outcome } from './sim/campaign'
 import { TICK_MS } from './sim/clock'
-import { dispatch, type Command } from './sim/commands'
+import { allowedInBattle, dispatch, type Command } from './sim/commands'
 import { initialState, type GameState } from './sim/state'
 import { byId } from './ui/dom'
 import { hud } from './ui/hud'
@@ -13,6 +13,7 @@ import './ui/responsive.css'
 import './ui/production.css'
 import './ui/fleet.css'
 import './ui/battle.css'
+import './ui/forts.css'
 import './ui/saves.css'
 import './ui/campaign.css'
 import './ui/cargo.css'
@@ -74,7 +75,7 @@ function update(command?: Exclude<Command, { type: 'advance' }>) {
   sampledAt = now
   if (!state.paused && elapsedMs > 0) apply({ type: 'advance', elapsedMs })
   // Contact during catch-up takes precedence over the tap that triggered this update.
-  if (command && (!state.battle || command.type === 'resolveBattle' || command.type === 'playRound' || command.type === 'closeBattle')) apply(command)
+  if (command && (!state.battle || allowedInBattle(command))) apply(command)
   // Save the completed transition, including any contact, only once per update.
   if (state !== before) saves.status(storage.write(state))
   if (!state.paused) {

@@ -4,6 +4,10 @@ Ein Paket ist eine lokale TypeScript-Datei mit den Daten aus [FactionPack](contr
 
 Das erste vollständige Beispiel ist [klans.ts](klans.ts). Das Paket registriert die Nietklans einmal als `pack-klans`. Beide Kampagnen und die beiden Rollen als KI-Gegner greifen auf dieselben sechs Modelle zu.
 
+## Festungen ab v2.7.0
+
+Das Pflichtfeld `forts` enthält `orbit` und `ground` mit den lokalen Anzeigenamen. Eine Spezialisierung kann über das optionale Array `forts` eine oder beide Ebenen beschleunigen. Die Werte für Kosten, LP, Unterstützung und Reparatur liegen in [defenses.ts](../defenses.ts). Die fraktionsfarbigen Siegel entstehen lokal im Canvas.
+
 ## Eine Variante anlegen
 
 1. Lege neben [chaos.ts](chaos.ts) und [imperium.ts](imperium.ts) eine Datei an, zum Beispiel `probe.ts`. Diese kleine Testvariante erbt bewusst die restlichen Texte, Werte und Bilder des Chaos. Für eine eigenständige Fraktion alle geerbten Angaben prüfen und ersetzen.

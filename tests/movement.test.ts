@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { home, planetIds, routeBetween, routes, target, type PlanetId } from '../src/data/sector'
 import { dispatch, type Command } from '../src/sim/commands'
 import { availableTroops, cargoAt, knownEnemies, moveBlocker, plannedTroops, shipsAt } from '../src/sim/movement'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState, type GameState } from '../src/sim/state'
 import { flightsByArrival, flightStatus, travelTime } from '../src/ui/travel'
 import { routeAdvice } from '../src/ui/tactics'
 
-const start = () => initialState({ version: '0.4.0', commit: 'a77e1f2' })
+const start = () => classicState({ version: '0.4.0', commit: 'a77e1f2' })
 const begin = { type: 'beginMove' } as const
 const send = { type: 'sendFleet' } as const
 const cancel = { type: 'cancelMove' } as const

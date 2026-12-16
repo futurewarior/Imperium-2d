@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { checkLayout, chooseWorld, openOffline, timedControls } from './browser'
+import { checkLayout, chooseWorld, openClassicOffline, timedControls } from './browser'
 
 async function contact(page: Page, kind: 'orbit' | 'ground', title: string) {
   const modal = page.locator('#battle')
@@ -183,7 +183,7 @@ async function fightOnGround(page: Page, press: Press, isMobile: boolean, count:
 
 async function viaNeutral(page: Page, isMobile: boolean, waypoint: Waypoint, count: 1 | 2) {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await reachVarkos(page, press, isMobile, waypoint, count)
     await secureOrbit(page, press, count)
     await fightOnGround(page, press, isMobile, count)
@@ -196,7 +196,7 @@ test('Über Helion mit zwei Trupps erst den Orbit und dann Varkos erobern', asyn
 
 test('Orbitbericht mit Vorteil öffnet die Vorschau, auch ein Doppeltipp landet nicht', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await reachVarkos(page, press, isMobile, 'Helion', 2)
     await press('#resolve-battle')
     const review = page.locator('#report-support')
@@ -231,7 +231,7 @@ test('Nach gescheiterter Landung hält das Imperium nur den Orbit', async ({ pag
 
 test('Gleichzeitige Kontakte warten einzeln auf Auswertung und manuelles Weiter', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await press('#move')
     await press('[data-planet=helion]')
     await press('#load-troops')
@@ -270,7 +270,7 @@ test('Gleichzeitige Kontakte warten einzeln auf Auswertung und manuelles Weiter'
 
 test('Der Orbitbericht trennt Schiffs- und Transportverluste auch nach dem Laden', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     if (isMobile) await press('#fold')
     await press('#order-shipyard')
     await press('#pause')
@@ -311,7 +311,7 @@ test('Der Orbitbericht trennt Schiffs- und Transportverluste auch nach dem Laden
 
 test('Chaos greift über Nivis an und landet erst nach bewusstem Fortsetzen', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await press('#fast')
     await press('#pause')
     await page.clock.fastForward(40000)
@@ -353,7 +353,7 @@ test('Chaos greift über Nivis an und landet erst nach bewusstem Fortsetzen', as
 
 test('Unverteidigtes Asterion verliert erst durch die Landung das Einkommen', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     await press('#move')
     await press('[data-planet=helion]')
     await press('#load-troops')

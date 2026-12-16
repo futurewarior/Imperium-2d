@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { checkLayout, chooseWorld, openOffline, pointOn, timedControls } from './browser'
+import { checkLayout, chooseWorld, openClassicOffline, openOffline, pointOn, timedControls } from './browser'
 
 async function resize(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height })
@@ -184,7 +184,7 @@ test('Das Log zentriert das Flugziel und lässt eine offene Verlegung unangetast
 
 test('Neue Meldungen verschieben den gelesenen Eintrag im Querformat nicht', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     if (isMobile) await press('#fold')
     await press('#order-garrison')
     await press('#pause')
@@ -217,7 +217,7 @@ test('Neue Meldungen verschieben den gelesenen Eintrag im Querformat nicht', asy
 
 test('Das Log überlebt Neuladen und weicht bei Feindkontakt dem Bericht', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
-  await openOffline(page, async () => {
+  await openClassicOffline(page, async () => {
     if (isMobile) await press('#fold')
     await press('#order-garrison')
     await press('#pause')

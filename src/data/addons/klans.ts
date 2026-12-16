@@ -13,6 +13,7 @@ const salvage = {
 export const klans = {
   id: 'pack-klans', rival: 'imperium', seat: 'chaos', art: 'klans',
   identity: { name: 'Nietklans von Vespera', short: 'Nietklans', color: '#70efb0' },
+  forts: { orbit: 'Kralle & Schrottgeschütz', ground: 'Kaltguss-Bollwerk' },
   emblem: 'M1 4L8 1V6L5 8L6 13L12 17L18 13L19 8L16 6V1L23 4V12L20 17L15 20V23H9V20L4 17L1 12ZM12 5L16 8V12L12 15L8 12V8Z',
   banner: 'Das Recht der Wracks',
   briefing: 'Zwei Garnisonen, keine Werft. Die Kielbrecher auf Varkos sparen beim Bau deiner ersten Werft drei Ticks.',
@@ -30,7 +31,7 @@ export const klans = {
   },
   sites: {
     asterion: null,
-    varkos: { name: 'Kielbrecher', tithe: 3, products: ['shipyard'], reduction: 3 },
+    varkos: { name: 'Kielbrecher', forts: ['orbit'], tithe: 3, products: ['shipyard'], reduction: 3 },
     ...salvage,
   },
   codex: {
@@ -46,7 +47,7 @@ export const klans = {
     citadel: 'Zitadelle',
     sites: {
       ...salvage, varkos: null,
-      asterion: { name: 'Schuldhallen', tithe: 3, products: ['garrison'], reduction: 3 },
+      asterion: { name: 'Schuldhallen', forts: ['ground'], tithe: 3, products: ['garrison'], reduction: 3 },
     },
     codex: {
       rule: 'Du hältst Asterion und Karth. Nutze den Rumpfmarkt für frühe Beißkiele. Hinter Nivis liegt die Zitadelle von Varkos.',

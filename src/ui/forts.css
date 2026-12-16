@@ -1,0 +1,66 @@
+#fort-panel, #fort-intel, #siege-panel, .siege-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#fort-panel, #fort-intel { margin: 14px 0 }
+#fort-panel h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px }
+#siege-panel { margin: 12px var(--pad); font-size: .95rem }
+.fort-card {
+  min-width: 0;
+  padding: 10px 12px;
+  background: linear-gradient(110deg, #1d2a39, #101924 72%);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--seal);
+  color: var(--paper);
+  font-size: .94rem;
+  line-height: 1.4;
+}
+.fort-title, .fort-hp { display: flex; align-items: center; gap: 10px }
+.fort-title canvas { width: 46px; height: 46px; flex: none }
+.fort-title strong { display: block; font: bold 1.12rem/1.16 var(--serif); color: var(--seal); hyphens: auto }
+.fort-title span, .fort-effect, .fort-card small, .siege-controls small { color: #c3d1df }
+.fort-hp { margin: 4px 0; font-size: .9rem }
+.fort-hp meter { height: 14px; min-width: 0; flex: 1 }
+.fort-hp meter::-webkit-meter-optimum-value { background: var(--seal) }
+.fort-card small, .fort-block, .fort-max { display: block; font-size: .91rem; margin-top: 6px }
+.fort-block, .salvo-note { color: #ffcd91 }
+.fort-max { color: var(--seal) }
+.fort-order, .siege-controls select, #play-siege {
+  border: 1px solid var(--trim);
+  background: #0c1622;
+  color: var(--gold);
+  min-height: 46px;
+  min-width: 44px;
+  width: 100%;
+  max-width: 100%;
+  padding: 8px;
+  font: inherit;
+  white-space: normal;
+}
+.fort-order { margin-top: 7px; display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 2px 12px }
+.fort-order:disabled { opacity: 1; background: #09121c; color: #a7b3c2; border-color: var(--line) }
+.fort-order:not(:disabled):hover { background: #32313a }
+.siege-controls label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px }
+.siege-controls select { color: var(--paper); font-size: max(16px, .92rem); padding-inline: 5px }
+#play-siege { background: var(--gold); color: #1c1c24; font-weight: 700 }
+@media (min-width: 620px) {
+  #siege-panel .siege-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end }
+  #play-siege { grid-column: 1/-1 }
+}
+#fort-panel { scroll-margin-block-start: 58px }
+#fort-jump { flex: 0 0 44px; padding: 8px; border: 1px solid var(--trim); color: var(--gold); background: #d9b4690c }
+#fort-jump svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.65 }
+@media (min-width: 961px) {
+  #production:has(#work:not([hidden])) h3 { margin: 10px 0 7px }
+}
+#battle[open]:has(#siege-panel:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#battle:has(#siege-panel:not([hidden])) .battle-body { overflow-y: auto; overscroll-behavior: contain }
+#battle:has(#siege-panel:not([hidden])) :is(.battle-top, .battle-footer) { flex-shrink: 0 }
+#direct-siege { flex: 1; min-height: 50px; font-size: clamp(14px, 3.8vw, 15px); padding: 5px }

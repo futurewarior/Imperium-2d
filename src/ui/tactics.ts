@@ -1,5 +1,6 @@
 import { playerOf, rivalOf } from '../data/addons/registry'
 import { planetIds, worlds, type PlanetId } from '../data/sector'
+import { hostileFort } from '../sim/defenses'
 import { outcome } from '../sim/campaign'
 import { assessment, battleOutcome, forces, type Battle } from '../sim/combat'
 import { aboardAt, fleetAt, groundAt } from '../sim/orbit'
@@ -41,7 +42,9 @@ export function shortage(count: number) {
 export function landingPreview(state: GameState, id: PlanetId) {
   const aboard = aboardAt(state, id)
   if (!aboard.total || !holdsOrbit(state, id)) return null
+  const fort = hostileFort(state, id, 'ground', playerOf(state))
   return battleOutcome({
+    ...(fort ? { siege: { fort, moves: [] } } : {}),
     kind: 'ground', attacker: playerOf(state), defender: state.owners[id], ...forces(aboard, groundAt(state, id)),
   })
 }
@@ -71,6 +74,7 @@ export function reportSupport(state: GameState) {
 export function landingAdvice(balance: ReturnType<typeof landingBalance>) {
   const { aboard, defenders, missing, points } = balance
   if (!aboard) return 'Ohne Bodentrupps keine Landung'
+  if (balance.bunker) return 'Bunker ' + balance.bunker + ' LP · ' + (missing ? '+' + missing + ' Infanterie nötig' : 'Vorteil')
   if (!defenders) return 'Boden unverteidigt'
   const ratio = points ? points + ' Pkt. · ' : aboard + ':' + defenders + ' · '
   if (!missing) return ratio + 'Vorteil'
@@ -83,8 +87,8 @@ export function landingSites(state: GameState) {
   return planetIds.filter(id => holdsOrbit(state, id))
 }
 
-export function favoredSide(battle: Battle) {
-  return assessment(battle).won ? battle.attacker : battle.defender
+export function favoredSide(battle: Battle, player = battle.attacker) {
+  return assessment(battle, player).won ? battle.attacker : battle.defender
 }
 
 // A snapshot of the chosen fleet and the current orbit. Other flights may still change the odds.
@@ -97,8 +101,15 @@ export function routeAdvice(state: GameState) {
   const fleet = join(planFleet(plan), fleetAt(state, to))
   const { left, right } = compare('orbit', fleet, opponent)
   const mixed = specialists(fleet) || specialists(opponent)
-  const orbit = !enemy ? '' : mixed ? 'Orbit ' + left.score + ':' + right.score + ' Pkt.' : 'Orbit ' + fleet.total + ':' + enemy
-  const missing = standardNeeded('orbit', fleet, opponent)
+  let orbit = !enemy ? '' : mixed ? 'Orbit ' + left.score + ':' + right.score + ' Pkt.' : 'Orbit ' + fleet.total + ':' + enemy
+  const fort = hostileFort(state, to, 'orbit', playerOf(state))
+  if (fort) {
+    const result = assessment({ kind: 'orbit', attacker: playerOf(state), defender: state.owners[to],
+      ...forces(fleet, opponent), siege: { fort, moves: [] } })
+    orbit = 'Orbitalverteidigung · ' + fort.hp + ' LP'
+    if (!result.won) return { orbit: '', risk: true, text: 'Orbit nicht gesichert · Anlage ' + fort.hp + ' LP · Flotte verstärken' }
+  }
+  const missing = fort ? 0 : standardNeeded('orbit', fleet, opponent)
   if (missing > 0) {
     if (mixed) return { orbit: '', risk: true, text: orbit + ' · +' + missing + (missing === 1 ? ' Fregatte nötig' : ' Fregatten nötig') }
     return { orbit: '', risk: true, text: orbit + ' · ' + missing + (missing === 1 ? ' Schiff fehlt' : ' Schiffe fehlen') }

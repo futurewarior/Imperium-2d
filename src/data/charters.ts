@@ -1,4 +1,5 @@
-import type { ProductId } from './production'
+import type { Theatre } from './archetypes'
+import type { StandardProduct } from './production'
 
 export const charterCost = 10
 export const minBuildTicks = 2
@@ -9,6 +10,7 @@ export type Choice = typeof choices[number]
 export interface Industry {
   readonly name: string
   readonly tithe: number
-  readonly products: readonly ProductId[]
+  readonly products: readonly StandardProduct[]
+  readonly forts?: readonly Theatre[]
   readonly reduction: number
 }

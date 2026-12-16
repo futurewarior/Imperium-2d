@@ -4,7 +4,7 @@ export const logFilters = ['Alle', 'Gefechte', 'Flotten', 'Ausbau'] as const
 export type LogFilter = typeof logFilters[number]
 
 const group: Record<CampaignEvent['kind'], Exclude<LogFilter, 'Alle'>> = {
-  tithe: 'Ausbau', industry: 'Ausbau',
+  battery: 'Ausbau', bunker: 'Ausbau', tithe: 'Ausbau', industry: 'Ausbau',
   shipyard: 'Ausbau', garrison: 'Ausbau', ship: 'Ausbau', troop: 'Ausbau',
   cruiser: 'Ausbau', battleship: 'Ausbau', elite: 'Ausbau', walker: 'Ausbau',
   departure: 'Flotten', arrival: 'Flotten',

@@ -24,6 +24,12 @@ export function panelViews() {
     details.scrollTop = 0
   }
 
+  byId('fort-jump').onclick = () => {
+    view('manage')
+    const panel = byId('fort-panel')
+    panel.focus({ preventScroll: true })
+    panel.scrollIntoView({ block: 'start' })
+  }
   for (const tab of tabs) byId(tab).onclick = () => view(tab)
   return {
     select(state: GameState) { view(controlBlocker(state, state.selected) ? 'overview' : 'manage') },

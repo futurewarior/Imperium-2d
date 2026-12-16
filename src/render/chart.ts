@@ -1,3 +1,4 @@
+import type { Defenses } from '../data/defenses'
 import type { Choice } from '../data/charters'
 import { seals } from './marks'
 import { factions, worlds, type Faction, type PlanetId } from '../data/sector'
@@ -119,7 +120,7 @@ function capitalMark(ctx: Context, radius: number, color: string, small: boolean
   ctx.restore()
 }
 
-export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: boolean, compact: boolean, tiny: boolean, highlighted: boolean, goal: boolean): void {
+export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: boolean, compact: boolean, tiny: boolean, highlighted: boolean, goal: boolean, sites?: Defenses): void {
   const { id, radius, x, y, small } = spot
   const world = worlds[id]
   const faction = factions[owner]
@@ -136,6 +137,19 @@ export function paintWorld(ctx: Context, spot: Spot, owner: Faction, selected: b
   }
   orbit(ctx, radius, color, selected, goal)
   drawPlanet(ctx, id, 0, 0, radius)
+  // Inner arcs on the left show orbital (upper) and ground (lower) levels.
+  if (sites) for (const layer of ['orbit', 'ground'] as const) {
+    const tier = sites[layer]?.tier ?? 0
+    for (let i = 0; i < tier; i++) {
+      const t = Math.PI + (layer === 'orbit' ? 1 : -1) * (.28 + i * .29)
+      ctx.lineWidth = 4
+      ctx.strokeStyle = '#070e18'
+      arc(ctx, radius + 2, t - .13, t + .13)
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = layer === 'orbit' ? '#bde7ff' : '#f7be79'
+      arc(ctx, radius + 2, t - .094, t + .094)
+    }
+  }
   if (highlighted) {
     ctx.save()
     ctx.strokeStyle = '#ffe4a0'

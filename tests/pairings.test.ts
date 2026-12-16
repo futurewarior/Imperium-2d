@@ -7,7 +7,7 @@ import { deserialize, serialize } from '../src/persistence/format'
 import { outcome } from '../src/sim/campaign'
 import { buildTicks, siteRule } from '../src/sim/charters'
 import { replay } from '../src/sim/rounds'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState, type GameState } from '../src/sim/state'
 import { act, play, stop, wait } from './scenario'
 
 const build = { version: '2.4.0', commit: 'fixture' }
@@ -24,7 +24,7 @@ function roundtrip(state: GameState) {
 }
 
 for (const [player, rival] of pairs) describe(player + ' gegen ' + rival, () => {
-  const start = initialState(build, player, rival)
+  const start = classicState(build, player, rival)
   const home = capitalOf(start), target = objectiveOf(start)
   const west = home === 'asterion'
 
@@ -70,12 +70,12 @@ for (const [player, rival] of pairs) describe(player + ' gegen ' + rival, () => 
 })
 
 it('bindet die Schuldhallen an Asterion und erkennt unzulässige Paarungen', () => {
-  const start = initialState(build, klans.id, chaos.id)
+  const start = classicState(build, klans.id, chaos.id)
   const state = act(start, { type: 'charter', planet: 'asterion', choice: 'industry', id: 1 })
   expect(siteRule(state, 'asterion')?.name).toBe('Schuldhallen')
   expect(buildTicks(state, klans.id, 'garrison')).toBe(3)
   roundtrip(state)
-  expect(() => initialState(build, klans.id, klans.id)).toThrow()
+  expect(() => classicState(build, klans.id, klans.id)).toThrow()
   const file = JSON.parse(serialize(state))
   for (const change of [{ player: undefined }, { rival: undefined }, { rival: 'pack-missing' },
     { player: 'imperium' }, { rival: 'imperium' }, { rival: klans.id }]) {

@@ -8,6 +8,7 @@ import { dayOf, tickOfDay, TICK_MS, TICKS_PER_DAY } from '../sim/clock'
 import { dailyIncome, debitBlocker } from '../sim/commands'
 import { outcome } from '../sim/campaign'
 import type { BattleCommand } from '../sim/combat'
+import { shipsAt } from '../sim/orbit'
 import type { MovementCommand } from '../sim/movement'
 import type { GameState, Speed } from '../sim/state'
 import type { SupportPreview } from '../sim/support'
@@ -205,8 +206,8 @@ export function hud(initial: GameState, controls: Controls) {
     if (inspect || state.selected !== previous?.selected || state.owners !== previous.owners) showPlanet(state)
     const orbit = orbitStatus(state, state.selected)
     if (!previous || state.selected !== previous.selected || state.owners !== previous.owners
-      || orbit !== orbitStatus(previous, previous.selected)) {
-      const station = orbit === 'empty' || orbit === 'contested' ? undefined : orbit
+      || state.rosters[state.selected] !== previous.rosters[previous.selected] || orbit !== orbitStatus(previous, previous.selected)) {
+      const station = orbit === 'neutral' || orbit === 'empty' || orbit === 'contested' || !shipsAt(state, state.selected, orbit) ? undefined : orbit
       portrait(byId('portrait'), state.selected, false, state.owners[state.selected], station)
       portrait(byId('mini'), state.selected, true, undefined, station)
     }

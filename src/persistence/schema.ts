@@ -1,11 +1,13 @@
+import { tiers, type Installation, type DefenseState, type Defenses } from '../data/defenses'
 import { armyIds, isArmy } from '../data/addons/registry'
 import { choices } from '../data/charters'
 import type { Charter } from '../sim/charters'
-import { defenseOrders, productIds, type BuildingId } from '../data/production'
+import { defenseOrders, allProductIds, type BuildingId } from '../data/production'
 import type { Manifest, Ranks } from '../sim/formations'
 import { planetIds, type PlanetId } from '../data/sector'
 import { eventKinds, logLimit, type CampaignEvent } from '../sim/campaign'
 import { TICK_MS } from '../sim/clock'
+import type { Siege, SiegeOrder } from '../sim/siege'
 import type { Battle } from '../sim/combat'
 import { classIds } from '../data/classes'
 import { roundLimit, type Decision } from '../sim/rounds'
@@ -67,7 +69,7 @@ const planet = choice(...planetIds)
 const side = choice(...armyIds)
 const faction = choice(...armyIds, 'neutral')
 const building: Check<BuildingId> = choice('shipyard', 'garrison')
-const job = object<Job>({ id: positive, product: choice(...productIds), elapsedTicks: count })
+const job = object<Job>({ id: positive, product: choice(...allProductIds), elapsedTicks: count })
 const site = object<Site>({
   buildings: list(building), queue: list(job), units: object<Site['units']>({ ship: count, troop: count }),
 })
@@ -82,7 +84,7 @@ const flightFields = {
   durationMs: positive, remainingMs: positive,
 }
 const report = object<NonNullable<Battle['report']>>({
-  winner: faction, survivors: positive, attackerLosses: count, defenderLosses: count, cargoLost: count,
+  winner: faction, survivors: count, attackerLosses: count, defenderLosses: count, cargoLost: count,
 })
 const battleFields = {
   id: positive, planet, kind: choice('orbit', 'ground'), attacker: side, defender: faction,
@@ -91,17 +93,23 @@ const battleFields = {
 
 const plainPlan = object<Omit<MovePlan, 'manifest'>>(planFields)
 const plainFlight = object<Omit<Flight, 'manifest'>>(flightFields)
-const plainBattle = object<Omit<Battle, 'lineup' | 'orders'>>(battleFields)
+const plainBattle = object<Omit<Battle, 'lineup' | 'orders' | 'siege'>>(battleFields)
 const mixedPlan = object<Required<MovePlan>>({ ...planFields, manifest })
 const mixedFlight = object<Required<Flight>>({ ...flightFields, manifest })
-const mixedBattle = object<Required<Omit<Battle, 'orders'>>>({ ...battleFields, lineup })
+const mixedBattle = object<Required<Omit<Battle, 'orders' | 'siege'>>>({ ...battleFields, lineup })
 const order = object<Order>({ source: choice(...classIds), target: choice(...classIds), skill: choice(...skills) })
 const orders = list<Decision>((value): value is Decision => value === 'auto' || order(value), roundLimit)
-const directBattle = object<Required<Omit<Battle, 'lineup'>>>({ ...battleFields, orders })
-const directMixedBattle = object<Required<Battle>>({ ...battleFields, lineup, orders })
+const directBattle = object<Required<Omit<Battle, 'lineup' | 'siege'>>>({ ...battleFields, orders })
+const directMixedBattle = object<Required<Omit<Battle, 'siege'>>>({ ...battleFields, lineup, orders })
 const plan: Check<MovePlan> = (v): v is MovePlan => plainPlan(v) || mixedPlan(v)
 const flight: Check<Flight> = (v): v is Flight => plainFlight(v) || mixedFlight(v)
+const fort = object<Installation>({ tier: choice(...tiers), hp: integer(1, 26) })
+const move = object<SiegeOrder>({ source: choice(...classIds), target: choice(...classIds, 'fort'), skill: choice(...skills) })
+const siege = object<Siege>({ fort, moves: list(move, roundLimit) })
+const simpleSiege = object<Omit<Required<Battle>, 'orders' | 'lineup'>>({ ...battleFields, siege })
+const mixedSiege = object<Omit<Required<Battle>, 'orders'>>({ ...battleFields, lineup, siege })
 const battle: Check<Battle> = (v): v is Battle => plainBattle(v) || mixedBattle(v) || directBattle(v) || directMixedBattle(v)
+  || simpleSiege(v) || mixedSiege(v)
 
 const common = {
   log: list(object<CampaignEvent>({ tick: count, kind: choice(...eventKinds), planet, side }), logLimit),
@@ -117,20 +125,29 @@ const common = {
 }
 
 const v4 = { ...common, plan: nullable(plan), rosters: byPlanet(roster),
-  chaosOrders: integer(0, defenseOrders.length) }
+  chaosOrders: count }
 const charter = object<Charter>({ planet, id: positive, choice: choice(...choices), tick: count })
 // Keep the exact key sets of every prior v4 variant. An explicit opponent
 // requires a declared player, so a save cannot change sides by omitting one.
-type Classic = Omit<Snapshot, 'player' | 'rival' | 'charters'>
+type OldState = Omit<Snapshot, 'defenses'>
+type Classic = Omit<OldState, 'player' | 'rival' | 'charters'>
 const original = object<Classic>(v4)
-const extended = object<Required<Omit<Snapshot, 'player' | 'rival'>>>({ ...v4, charters: list(charter) })
-const campaign = object<Required<Omit<Snapshot, 'rival' | 'charters'>>>({ ...v4, player: isArmy })
-const developed = object<Required<Omit<Snapshot, 'rival'>>>({ ...v4, player: isArmy, charters: list(charter) })
+const extended = object<Required<Omit<OldState, 'player' | 'rival'>>>({ ...v4, charters: list(charter) })
+const campaign = object<Required<Omit<OldState, 'rival' | 'charters'>>>({ ...v4, player: isArmy })
+const developed = object<Required<Omit<OldState, 'rival'>>>({ ...v4, player: isArmy, charters: list(charter) })
 const custom = { ...v4, player: isArmy, rival: isArmy }
-const pair = object<Required<Omit<Snapshot, 'charters'>>>(custom)
-const settled = object<Required<Snapshot>>({ ...custom, charters: list(charter) })
-const snapshot: Check<Snapshot> = (v): v is Snapshot =>
+const pair = object<Required<Omit<OldState, 'charters'>>>(custom)
+const settled = object<Required<OldState>>({ ...custom, charters: list(charter) })
+const installation = nullable(fort)
+const fortSite = object<Defenses>({ orbit: installation, ground: installation })
+const defenses = object<DefenseState>({ sites: byPlanet(fortSite), since: count, prior: integer(0, defenseOrders.length), spent: count })
+const baseState: Check<OldState> = (v): v is OldState =>
   original(v) || extended(v) || campaign(v) || developed(v) || pair(v) || settled(v)
+const snapshot: Check<Snapshot> = (v): v is Snapshot => {
+  if (!record(v) || !Object.hasOwn(v, 'defenses')) return baseState(v) && v.chaosOrders <= defenseOrders.length
+  const { defenses: forts, ...rest } = v
+  return defenses(forts) && baseState(rest)
+}
 export const isSaveFile = object<SaveFile>({ format: choice(format), version: choice(version), state: snapshot })
 
 const oldFields = {

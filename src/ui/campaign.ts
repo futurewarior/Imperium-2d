@@ -12,6 +12,7 @@ import { filterLog, logFilters, type LogFilter } from './logFilter'
 type Locate = (id: PlanetId) => void
 
 const descriptions: Record<CampaignEvent['kind'], string> = {
+  battery: 'Orbitalanlage einsatzbereit', bunker: 'Bodenanlage einsatzbereit',
   tithe: 'Zehnt beschlossen', industry: 'Spezialisierung aktiviert',
   shipyard: 'Werft fertiggestellt', garrison: 'Garnison fertiggestellt',
   ship: 'Fregatte fertiggestellt', troop: 'Infanterie rekrutiert',

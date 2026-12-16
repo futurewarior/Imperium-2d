@@ -13,7 +13,7 @@ import { landingAdvice, landingForecast, landingPreview, landingSites, shortage 
 import { flightStatus, travelTime } from './travel'
 
 function showBalance(state: GameState, id: PlanetId) {
-  const { aboard, defenders, missing, points } = landingBalance(state, id)
+  const { aboard, defenders, missing, points, bunker } = landingBalance(state, id)
   const orbit = byId('support-orbit')
   const ground = byId('support-ground')
   const own = document.createElement('strong')
@@ -25,7 +25,7 @@ function showBalance(state: GameState, id: PlanetId) {
   const line = byId('support-balance')
   const verdict = missing ? points ? '+' + missing + ' Infanterie nötig' : shortage(missing) + ' zum Vorteil'
     : defenders ? 'Vorteil bei der Landung' : 'Boden unverteidigt'
-  const text = points ? points + ' Pkt. · ' + verdict : verdict
+  const text = bunker ? 'Bunker ' + bunker + ' LP · ' + verdict : points ? points + ' Pkt. · ' + verdict : verdict
   line.classList.toggle('risk', missing > 0)
   if (line.textContent !== text) line.replaceChildren(icon(missing ? 'warning' : 'check'), text)
   const result = byId('support-result')
@@ -33,7 +33,9 @@ function showBalance(state: GameState, id: PlanetId) {
   result.hidden = !preview
   if (preview) {
     const force = document.createElement('span')
-    force.append(factionTag(preview.winner), '· ' + preview.survivors + (preview.survivors === 1 ? ' Trupp' : ' Trupps'))
+    const resultText = bunker && !preview.survivors ? 'Angriff abgewehrt'
+      : preview.survivors + (preview.survivors === 1 ? ' Trupp' : ' Trupps')
+    force.append(factionTag(preview.winner), '· ' + resultText)
     result.replaceChildren('Bei Landung jetzt', force)
   } else result.replaceChildren()
 }

@@ -6,8 +6,10 @@ import { stationed } from '../render/groundForces'
 import { assessment, landingBlocker, type Battle, type BattleCommand } from '../sim/combat'
 import { cargoAt, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
+import { fortAt } from '../sim/defenses'
 import { landingBalance } from '../sim/support'
 import { arenaPanel } from './arena'
+import { showSiege } from './siege'
 import { byId } from './dom'
 import { factionTag, orbitTag, ships, troops } from './forces'
 import { icon } from './icons'
@@ -41,7 +43,7 @@ function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails[
     label.textContent = kind === 'orbit' ? 'Verblieben' : 'Überlebende'
     units.before(label)
     const losses = document.createElement('small')
-    losses.textContent = size ? result.losses + ' von ' + size + ' verloren' : 'Unverteidigt'
+    losses.textContent = size ? result.losses + ' von ' + size + ' verloren' : battle.siege ? 'Feste Stellung' : 'Unverteidigt'
     group.append(losses)
     if (size) {
       const bar = document.createElement('span')
@@ -75,6 +77,8 @@ function title(state: GameState, battle: Battle) {
   const { report, attacker, kind, planet } = battle
   const name = worlds[planet].name
   if (!report) return kind === 'orbit' ? 'Orbitgefecht über ' + name : 'Landung auf ' + name
+  if (kind === 'orbit' && !battle.siege && state.owners[planet] === 'neutral' && fortAt(state, planet, kind)) return 'Orbitalanlage noch aktiv'
+  if (kind === 'orbit' && report.winner === 'neutral') return 'Angriff abgewehrt'
   if (kind === 'orbit') return report.winner === playerOf(state) ? 'Orbit gesichert' : factions[report.winner].short + ' sichert den Orbit'
   if (report.winner === attacker) return name + (attacker === playerOf(state) ? ' erobert' : ' verloren')
   return attacker === playerOf(state) ? 'Landung gescheitert' : 'Landung abgewehrt'
@@ -86,10 +90,12 @@ function summary(state: GameState, battle: Battle) {
   const home = capitalOf(state), target = objectiveOf(state)
   const name = worlds[planet].name
   if (!report) {
+    if (battle.siege) return kind === 'orbit' ? 'Orbit nicht gesichert – Orbitalverteidigung und feindliche Schiffe ausschalten.'
+      : 'Die Garnison ist an den Bunker gebunden. Nach acht Runden hält die Verteidigung bei verbleibendem Widerstand.'
     if (!defense) return kind === 'orbit'
       ? 'Im Orbit gibt es keine Verteidiger. Der Bodenbesitz bleibt unverändert.'
       : 'Der Boden ist unverteidigt. Erst die Auswertung überträgt die Kontrolle.'
-    const { left, right } = assessment(battle)
+    const { left, right } = assessment(battle, playerOf(state))
     const rule = left.score === right.score
       ? 'Bei Gleichstand gewinnt ' + (kind === 'orbit' ? 'der Angreifer.' : 'der Verteidiger.')
       : 'Die höhere Punktzahl gewinnt.'
@@ -188,13 +194,13 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
       : battle.kind === 'orbit' ? 'Orbitkontakt' : 'Landungsgefecht'
     byId('battle-paused').hidden = !!report
     byId('battle-edge').hidden = !!report
-    if (!report) byId('favored-side').replaceChildren(factionTag(favoredSide(battle)))
+    if (!report) byId('favored-side').replaceChildren(factionTag(favoredSide(battle, playerOf(state))))
     const pause = byId('remain-paused')
     pause.hidden = !report
     const next = state.pendingBattles[0]
     const landing = byId('report-landing')
     landing.hidden = !report || battle.kind !== 'orbit' || report.winner !== playerOf(state)
-      || state.owners[battle.planet] === playerOf(state) || !!next
+      || state.owners[battle.planet] === playerOf(state) || !!next || !!fortAt(state, battle.planet, 'orbit')
     if (!landing.hidden) showLandingAdvice(landing, state, battle.planet, true)
     else landing.replaceChildren()
     const hint = reportSupport(state)
@@ -223,13 +229,13 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     forceColumn(battle, true, details?.attack, portraits?.attack)
     forceColumn(battle, false, details?.defense, portraits?.defense)
     showAftermath(battle, details)
-    const { left, right } = assessment(battle)
+    const { left, right } = assessment(battle, playerOf(state))
     const turns = battle.orders?.length
     byId('battle-tactics').textContent = turns && report ? 'Verlauf' : 'Konter'
     const points = turns ? turns + (turns === 1 ? ' Runde · ' : ' Runden · ')
-      : battle.lineup ? left.score + ':' + right.score + ' Pkt. · ' : ''
+      : battle.lineup && !battle.siege ? left.score + ':' + right.score + ' Pkt. · ' : ''
     byId('battle-text').textContent = points + summary(state, battle)
-    byId('battle-orbit').replaceChildren(!report && battle.kind === 'orbit' && !battle.defense
+    byId('battle-orbit').replaceChildren(!report && battle.kind === 'orbit' && !battle.defense && !battle.siege
       ? 'Unverteidigt' : orbitTag(state, battle.planet))
     byId('battle-ground').replaceChildren(factionTag(state.owners[battle.planet]))
     resolve.hidden = !!report
@@ -238,6 +244,9 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     close.onclick = () => issue({ type: 'closeBattle', id })
     if (!dialog.open) dialog.showModal()
     arena.refresh(battle, playerOf(state))
+    showSiege(state, battle, issue)
+    if (battle.siege && (report || !battle.siege.moves.length)) byId('battle-title').parentElement!.scrollTop = 0
+    if (battle.siege && !report) byId('resolve-label').textContent = battle.siege.moves.length ? 'Rest automatisch' : 'Automatisch'
   }
   return { refresh }
 }

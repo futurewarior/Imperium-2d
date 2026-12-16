@@ -33,10 +33,10 @@ export interface Engagement {
   readonly verdict: Verdict | null
 }
 
-type Contact = Pick<Battle, 'kind' | 'attacker' | 'defender' | 'attack' | 'defense' | 'lineup' | 'orders'>
+type Contact = Pick<Battle, 'kind' | 'attacker' | 'defender' | 'attack' | 'defense' | 'lineup' | 'orders' | 'siege'>
 
 export function canDirect(battle: Contact) {
-  return battle.defender !== 'neutral' && battle.attacker !== battle.defender && battle.attack > 0 && battle.defense > 0
+  return !battle.siege && battle.defender !== 'neutral' && battle.attacker !== battle.defender && battle.attack > 0 && battle.defense > 0
     && Math.max(battle.attack, battle.defense) <= Number.MAX_SAFE_INTEGER / 16
 }
 

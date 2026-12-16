@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { home, neighbours, planetIds, routes, target, worlds } from '../src/data/sector'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState, initialState, type GameState } from '../src/sim/state'
 import { dispatch, type Command } from '../src/sim/commands'
 import { dayOf, tickOfDay } from '../src/sim/clock'
 
@@ -102,7 +102,8 @@ describe('Simulationsuhr und Tageseinkommen', () => {
 
   it('verarbeitet lange Intervalle und lehnt Überläufe atomar ab', () => {
     const max = Number.MAX_SAFE_INTEGER
-    const running = startGame()
+    // The pre-fort AI never rebuilds an absent invasion fleet.
+    const running = apply(classicState(build), { type: 'pause', paused: false })
     const varkos = { ...running.production.varkos, units: { ship: 0, troop: 1 } }
     const start = { ...running, production: { ...running.production, varkos } }
     expect(advance(start, max)).toMatchObject({

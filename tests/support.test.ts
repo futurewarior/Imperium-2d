@@ -3,12 +3,12 @@ import { deserialize, serialize } from '../src/persistence/format'
 import { dispatch, type Command } from '../src/sim/commands'
 import { plannedTroops, type Flight } from '../src/sim/movement'
 import { setGround, setOrbit } from '../src/sim/orbit'
-import { initialState, type GameState } from '../src/sim/state'
+import { classicState, type GameState } from '../src/sim/state'
 import { landingBalance, supportRoutes } from '../src/sim/support'
 import { landingForecast, landingPreview, landingSites, reportSupport, routeAdvice } from '../src/ui/tactics'
 
 const build = { version: '1.11.0', commit: 'd608f96' }
-const first = initialState(build)
+const first = classicState(build)
 const launch = { type: 'sendFleet' } as const
 const resume = { type: 'pause', paused: false } as const
 const pause = { type: 'pause', paused: true } as const

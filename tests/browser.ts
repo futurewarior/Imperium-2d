@@ -1,3 +1,6 @@
+import { serialize } from '../src/persistence/format'
+import { saveKey } from '../src/persistence/storage'
+import { classicState } from '../src/sim/state'
 import { copyFile, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,7 +14,7 @@ export async function checkLayout(page: Page) {
       return width > 0 && height > 0 && (width < 44 || height < 44)
     })
     const overflow = [...document.querySelectorAll(
-      'body, html, #details, #production, .product, #dock, #transfer, .destination, .journey, '
+      '#siege-panel, .siege-controls, .fort-card, .fort-order, #fort-panel, #fort-intel, body, html, #details, #production, .product, #dock, #transfer, .destination, .journey, '
       + '#landing, #battle, #forces, #cargo-picker, .cargo-controls, #cargo-summary, #cargo-empty, #load-troops, '
       + '.command, .mission, .plan-top, #cancel-move, #destinations, #campaign-result, #log-dialog, '
       + '#ground-panel, .product-art, #attack, #defense, #flight-board, #journeys, .views, #target-control, '
@@ -38,6 +41,23 @@ export async function checkLayout(page: Page) {
     }
   })
   expect(metrics).toEqual({ overflow: [], small: [] })
+}
+
+// Preserve the original point battles, timing and AI as import regressions.
+// A fresh game and the dedicated fortress cases always use the current rules.
+export async function openClassicOffline(page: Page, exercise: () => Promise<void>) {
+  const data = serialize(classicState({ version: '2.6.0', commit: '0a7cd57' }))
+  await openOffline(page, async () => {
+    // Import exactly once through the game's file handler. Nothing should
+    // initialize or replace the origin's storage when the page is reloaded.
+    await page.locator('#menu').click()
+    await page.locator('#save-file').setInputFiles({
+      name: 'v2.6.0.json', mimeType: 'application/json', buffer: Buffer.from(data),
+    })
+    await page.locator('#confirm-load').click()
+    expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe(data)
+    await exercise()
+  })
 }
 
 export async function openOffline(page: Page, exercise: () => Promise<void>) {

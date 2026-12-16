@@ -1,6 +1,7 @@
 import { playerOf, rivalOf } from '../data/addons/registry'
 import { factions, type Faction, type PlanetId } from '../data/sector'
-import { shipsAt, type Side } from '../sim/orbit'
+import { fortAt } from '../sim/defenses'
+import { shipsAt } from '../sim/orbit'
 import type { GameState } from '../sim/state'
 import { icon } from './icons'
 
@@ -20,9 +21,12 @@ export function factionTag(faction: Faction) {
 }
 
 // Portrait and status text must agree, even when ground and orbit differ.
-export function orbitStatus(state: GameState, id: PlanetId): Side | 'contested' | 'empty' {
+export function orbitStatus(state: GameState, id: PlanetId): Faction | 'contested' | 'empty' {
   const own = shipsAt(state, id)
   const enemy = shipsAt(state, id, rivalOf(state))
+  const fort = fortAt(state, id, 'orbit')
+  if (fort && ((own && state.owners[id] !== playerOf(state)) || (enemy && state.owners[id] !== rivalOf(state)))) return 'contested'
+  if (fort) return state.owners[id]
   if (own && enemy) return 'contested'
   if (own || enemy) return own ? playerOf(state) : rivalOf(state)
   return 'empty'

@@ -86,16 +86,16 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: G
   ctx.fillRect(0, 0, width, height)
   banner(ctx, 62, battle.attacker, .67)
   banner(ctx, width - 62, battle.defender, .67)
-  if (orbit && battle.defender !== 'neutral') {
-    const remaining = battle.orders && battle.report ? settlement(battle, player).remaining : null
+  if (orbit) {
+    const remaining = (battle.orders || battle.siege) && battle.report ? settlement(battle, player).remaining : null
     if ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.attacker) {
       drawOrbitShip(ctx, battle.attacker, 214, 129, 342, false, remaining ?? battle.lineup?.offense)
     }
-    if (battle.defense > 0 && ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.defender)) {
+    if (battle.defender !== 'neutral' && battle.defense > 0 && ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.defender)) {
       drawOrbitShip(ctx, battle.defender, width - 214, 129, 342, true, remaining ?? battle.lineup?.defense)
     }
+    return null
   }
-  if (orbit) return null
   const forces = landingForces(battle, ground)
   const attack = battlePortrait(forces.attack)
   const defense = battlePortrait(forces.defense, true)
