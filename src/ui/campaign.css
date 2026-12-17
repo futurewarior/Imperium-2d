@@ -79,7 +79,6 @@
   #focus-target { gap: 5px }
 }
 @media (max-width: 1000px) {
-  .command { height: 100px; grid-template-rows: 54px 45px }
   #focus-target .kicker { display: none }
 }
 @media (min-width: 550px) and (max-width: 630px) {
@@ -90,7 +89,6 @@
   .actions { gap: 5px }
 }
 @media (max-height: 510px) and (min-width: 550px) and (max-width: 960px) {
-  .command { height: 94px; grid-template-rows: 48px 45px }
   #inspector.open:not(.planning) { max-height: 100% }
   #destinations { display: grid; grid-template-columns: 1fr 1fr }
   .destination { flex-direction: row; min-height: 44px; justify-content: space-evenly }
@@ -103,7 +101,6 @@
   }
 }
 @media (max-width: 549px) {
-  .command { height: 152px; grid-template-rows: 55px 51px 45px }
   .mission { justify-content: space-between }
   #focus-target { flex: 1; gap: 10px }
   #log-open { border-left: 1px solid var(--line) }

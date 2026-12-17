@@ -74,18 +74,22 @@ svg { flex-shrink: 0; width: 21px; height: 21px; display: block }
   border-bottom: 1px solid var(--trim);
   box-shadow: 0 4px 24px #0108128a;
   padding: 0 28px;
-  height: 78px;
+  min-height: 78px;
   gap: 16px;
 }
 .brand, .actions, .mission, #clock { display: flex; align-items: center }
-.brand { gap: 14px; color: var(--gold) }
+.brand { gap: 14px; color: var(--gold); padding-block: 4px }
+.brand > div { min-width: 0 }
 .crest { width: 64px; height: 50px; filter: drop-shadow(0 1px 5px #fbb65433) }
-h1 { font: 23px/1.1 var(--serif); letter-spacing: 3.2px; text-transform: uppercase; white-space: nowrap }
-h1 span { font-size: .73em; letter-spacing: 1px }
+h1 { font: 22px/1.06 var(--serif); letter-spacing: 3.2px; text-transform: uppercase }
+h1 span {
+  display: block; color: var(--paper); font-size: .95rem; line-height: 1.15;
+  letter-spacing: .02em; text-transform: none; text-wrap: balance;
+}
 #version {
   font: 11px/1.2 'Courier New', monospace;
   color: var(--muted);
-  margin-top: 5px;
+  margin-top: 3px;
   letter-spacing: 1.15px;
 }
 .mission { gap: 15px; font-size: 14px; color: #bec7d0 }

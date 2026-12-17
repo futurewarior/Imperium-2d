@@ -1,9 +1,11 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
+import branding from '../src/data/branding.json' with { type: 'json' }
 
 const files = await readdir('dist')
 assert.deepEqual(files, ['index.html'], 'Der Build muss genau eine index.html enthalten.')
 const html = await readFile('dist/index.html', 'utf8')
+assert.ok(html.includes('<title>' + branding.name + ': ' + branding.subtitle + '</title>'), 'Spieltitel fehlt.')
 assert.match(html, /<script\b[^>]*>\s*\S[\s\S]+?<\/script>/i, 'Inline-Spielcode fehlt.')
 assert.match(html, /<style\b[^>]*>\s*\S[\s\S]+?<\/style>/i, 'Inline-Stile fehlen.')
 assert.match(html, /<canvas\b/i, 'Sternenkarte fehlt.')

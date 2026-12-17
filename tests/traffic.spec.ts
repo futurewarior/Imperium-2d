@@ -49,11 +49,15 @@ test('Flottenübersicht trennt Ladung, Restzeit und Inspektion zweier Flüge auc
     if (isMobile) {
       for (const [width, height] of [[320, 568], [568, 320]] as const) {
         await page.setViewportSize({ width, height })
-        await page.clock.runFor(64)
-        await expect(rows.first()).toBeInViewport({ ratio: 1 })
-        await expect(rows.last()).toBeInViewport({ ratio: 1 })
-        await checkLayout(page)
+        for (const size of [15, 19.5]) {
+          await page.evaluate(px => { document.documentElement.style.fontSize = px + 'px' }, size)
+          await page.clock.runFor(64)
+          await expect(rows.first()).toBeInViewport({ ratio: 1 })
+          await expect(rows.last()).toBeInViewport({ ratio: 1 })
+          await checkLayout(page)
+        }
       }
+      await page.evaluate(() => { document.documentElement.style.removeProperty('font-size') })
     }
     await press('#flight-board .journey:last-child')
     await expect(board).toBeHidden()

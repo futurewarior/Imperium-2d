@@ -1,3 +1,4 @@
+import branding from '../data/branding.json' with { type: 'json' }
 import { replaySave } from './expedition'
 import type { BuildInfo, GameState } from '../sim/state'
 import { outcome } from '../sim/campaign'
@@ -24,7 +25,9 @@ export function deserialize(text: string, build: BuildInfo): LoadResult {
     if (!(error instanceof SyntaxError)) throw error
     return invalid('Die Datei enthält kein gültiges JSON.')
   }
-  if (!record(value) || value.format !== format) return invalid('Kein Spielstand von Imperium 2D.')
+  if (!record(value) || value.format !== format) {
+    return invalid('Kein Spielstand für „' + branding.name + ': ' + branding.subtitle + '“.')
+  }
   if (value.version !== version && value.version !== 1 && value.version !== 2 && value.version !== 3) {
     return invalid('Unbekannte Speicherversion. Erwartet wird Version ' + version + '.')
   }

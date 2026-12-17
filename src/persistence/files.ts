@@ -1,3 +1,4 @@
+import branding from '../data/branding.json' with { type: 'json' }
 import { dayOf } from '../sim/clock'
 import type { BuildInfo, GameState } from '../sim/state'
 import { deserialize, maxBytes, serialize, tooLarge, type LoadResult } from './format'
@@ -15,7 +16,7 @@ export async function readSave(file: File, build: BuildInfo): Promise<LoadResult
 
 export function downloadSave(state: GameState): string {
   const blob = new Blob([serialize(state)], { type: 'application/json' })
-  const name = 'imperium-2d-tag-' + dayOf(state.ticks) + '-' + Date.now() + '.json'
+  const name = branding.fileStem + '-tag-' + dayOf(state.ticks) + '-' + Date.now() + '.json'
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   try {

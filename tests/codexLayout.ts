@@ -26,7 +26,7 @@ export async function inspectReader(page: Page, width: number) {
           report('Touchziel ' + (control.id || control.textContent))
         }
       }
-      const blocks = document.querySelectorAll('html,body,#archive,#archive-tabs,#archive-index,'
+      const blocks = document.querySelectorAll('html,body,#archive,#archive header,#archive-game-title,#archive-tabs,#archive-index,'
         + '#archive-body,#codex-nav,#codex-tools,.codex-page,.codex-cover,.codex-heading,.codex-meta,.codex-facts,'
         + '.codex-citation,.codex-note,.codex-links,.codex-related,.codex-link,.codex-chapter,.codex-name')
       for (const block of blocks) {

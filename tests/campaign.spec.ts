@@ -101,6 +101,12 @@ test('Beide Startflotten sammeln sich bei Helion, Landung und Reise bleiben bedi
     await clearTargets(page)
     await checkLayout(page)
     if (isMobile) {
+      // The title, version, landing and flight must leave all eight targets usable.
+      await page.evaluate(() => { document.documentElement.style.fontSize = '19.5px' })
+      await resize(page, 568, 320)
+      await clearTargets(page)
+      await checkLayout(page)
+      await page.evaluate(() => { document.documentElement.style.removeProperty('font-size') })
       await press('#fold')
       const details = page.locator('#details')
       expect(await details.evaluate(node => node.clientHeight)).toBeGreaterThanOrEqual(44)

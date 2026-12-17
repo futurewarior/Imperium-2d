@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { defineConfig } from 'vitest/config'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { version } from './package.json'
+import branding from './src/data/branding.json'
 import { assertGameAsset } from './scripts/media-policy'
 
 function commitId(): string {
@@ -28,6 +29,8 @@ export default defineConfig({
     viteSingleFile(),
   ],
   define: {
+    'import.meta.env.GAME_NAME': JSON.stringify(branding.name),
+    'import.meta.env.GAME_SUBTITLE': JSON.stringify(branding.subtitle),
     __VERSION__: JSON.stringify(version),
     __COMMIT__: JSON.stringify(commitId()),
   },

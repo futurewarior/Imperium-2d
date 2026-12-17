@@ -1,12 +1,14 @@
 import './check-bundle.mjs'
 import { createHash } from 'node:crypto'
 import { strict as assert } from 'node:assert'
-import { mkdir, readFile, readdir, copyFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, copyFile, rm } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import branding from '../src/data/branding.json' with { type: 'json' }
 
+const offline = branding.fileStem + '.html'
 const files = [
   ['dist/index.html', 'dist-pages/index.html'],
-  ['dist/index.html', 'dist-offline/imperium-2d.html'],
+  ['dist/index.html', 'dist-offline/' + offline],
   ['pages/v2.0.1/index.html', 'dist-pages/v2.0.1/index.html'],
 ]
 const digest = async path => createHash('sha256').update(await readFile(path)).digest('hex')
@@ -20,4 +22,6 @@ for (const [source, file] of files) {
 
 assert.deepEqual((await readdir('dist-pages')).sort(), ['index.html', 'v2.0.1'])
 assert.deepEqual(await readdir('dist-pages/v2.0.1'), ['index.html'])
-assert.deepEqual(await readdir('dist-offline'), ['imperium-2d.html'])
+// A checkout used for v2.9 may still contain the previous generated artifact.
+await rm('dist-offline/imperium-2d.html', { force: true })
+assert.deepEqual(await readdir('dist-offline'), [offline])

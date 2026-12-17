@@ -25,15 +25,16 @@
 ## 4. Projekt-Spezifika  
   
 - **Projektname & Vision:**  
-  - **Imperium 2D** – ein duesteres Warhammer-40k-inspiriertes 2D-Sektor-Eroberungs-Strategiespiel (angelehnt an *Star Wars: Empire at War*).  
+  - **Vespera: Im Schatten von Varkos** – ein duesteres Warhammer-40k-inspiriertes 2D-Sektor-Eroberungs-Strategiespiel (angelehnt an *Star Wars: Empire at War*).
   - Oberstes Designziel ist **radikale Lesbarkeit und klare Ursache-Wirkung**: Jeder Klick erzeugt eine sofort nachvollziehbare Reaktion auf der Karte und im HUD.  
 - **MVP-Fokus (Out-of-Scope fuer v1.0):**  
   - **In-Scope (v1.0):** Spielbare Sektor-Strategiekarte (8–12 Planeten verbunden durch Warp-Routen), zwei Fraktionen (**Imperium der Menschheit** als Spieler vs. **Chaos** als KI), Echtzeit mit aktiver Pause, Ressourcenwirtschaft (Requisition und Einkommen pro Zeiteinheit), Bauwesen (Werften, Garnisonen/Kasernen), Flottenbewegung entlang gueltiger Warp-Routen, getrennte **Orbit- und Landungsgefechte (Auto-Resolve)** sowie klares Kampagnenziel (gegnerische Hauptwelt erobern, eigene Hauptwelt halten).  
   - **Out-of-Scope (v1.0 – erst ab v2.0+):** Echtzeit-Raumschlachten, Echtzeit-Bodenschlachten, weitere Fraktionen (Orks, Tyraniden, Eldar etc.), eingebettete Sprachausgabe (TTS) und Video-Trailer.  
 - **Umgebung & Datenhaltung:**  
-  - **Cloud-Workflow & Dual-Auslieferung:** Entwicklung ueber GitHub und Codex Cloud (optimiert fuer mobiles wie Desktop-Arbeiten). Ein einzelner Build erzeugt zwei byte-identische Ausgaben (per SHA-256-Hashvergleich geprueft): `index.html` fuer den GitHub-Pages-Spiel-Link (schnelle Tests am Smartphone) und `imperium-2d.html` als eigenstaendige Offline-Datei.  
+  - **Cloud-Workflow & Dual-Auslieferung:** Entwicklung ueber GitHub und Codex Cloud (optimiert fuer mobiles wie Desktop-Arbeiten). Ein einzelner Build erzeugt zwei byte-identische Ausgaben (per SHA-256-Hashvergleich geprueft): `index.html` fuer den GitHub-Pages-Spiel-Link (schnelle Tests am Smartphone) und `vespera-im-schatten-von-varkos.html` als eigenstaendige Offline-Datei.
   - **Offline-Anforderung:** Die ausgelieferte HTML-Datei enthaelt alle zum Spielen erforderlichen Ressourcen (alle Kartenelemente auf Canvas gezeichnet, HUD-Symbole direkt eingebettet, keine ausgelagerten Dateien aus `public/`). Sie startet in einem ansonsten leeren Verzeichnis ueber `file://` ohne Entwicklungsserver und ohne Netzwerkanfragen waehrend des Spielens (Zielbrowser: Desktop-Chromium/Chrome und Android-Browser).  
   - **Datenhaltung & Speicherstaende:** Autosave via `localStorage` (mit sichtbarer Statusanzeige im UI, z. B. "Gespeichert" oder Warnhinweis auf manuellen Export) plus vollstaendiger JSON-Export und -Import im Spielmenue. Gespeichert werden Version des Speicherformats, Ressourcen, Besitzverhaeltnisse, Einheiten, Schaeden, laufende Bauauftraege sowie Reiseziele und Fortschritte. Imports werden vor dem Uebernehmen validiert; geladene Partien starten immer pausiert.  
+  - **Namenswechsel und Kompatibilitaet:** Der oeffentliche Titel und der Dateistamm stehen in `src/data/branding.json`. Behalte den Autosave-Schluessel `imperium-2d:autosave`, die JSON-Kennung `imperium-2d`, Speicherformat v4 mit Migration von v1 bis v3 sowie die Kennung und Originaltexte des Kodexpakets (KODEX-01 bis KODEX-54) bei. Das Offline-Spielmenue erklaert den Umzug per JSON-Export aus der alten Datei und Import in die neue Datei. Repo- und Pages-URL bleiben bestehen.
 - **Kern-Workflow, Architektur & UI-Regeln:**  
   - **Ordnerstruktur & Verantwortlichkeiten:**  
     - `src/sim/` – Verbindlicher Spielzustand, Befehlspruefung, Wirtschaft, Bewegung, Gefechte und Siegbedingungen (komplett unabhaengig von DOM, Canvas und Browser-Framerate).  
@@ -61,10 +62,10 @@
     - `npm run build` – Single-File-Build erzeugen.  
     - `npm run check:bundle` – Pruefen, ob die erzeugte HTML vollstaendig ist und keine externen Assets auslagert.  
     - `npm run test:smoke` – Playwright-Browsertest gegen die gebaute Ausgabe (inkl. `file://`) ausfuehren.  
-    - `npm run package:artifacts` – Gepruefte Ausgabe als `index.html` (Pages) und `imperium-2d.html` (Download) bereitstellen und Byte-Identitaet per Hash verifizieren.  
+    - `npm run package:artifacts` – Gepruefte Ausgabe als `index.html` (Pages) und `vespera-im-schatten-von-varkos.html` (Download) bereitstellen und Byte-Identitaet per Hash verifizieren.
     - `npm run verify` – `typecheck`, `test`, `build`, `check:bundle` und `test:smoke` in fester Reihenfolge ausfuehren.  
   - **GitHub Actions Pipeline:** Eine gemeinsame Workflow-Datei mit zwei abhaengigen Jobs (`needs`) und Concurrency-Schutz (aeltere Laeufe ueberschreiben keine neueren Deployments):  
-    - *Job 1 (Pruefen & Bauen):* Checkout, `npm ci`, `npm run verify`, `npm run package:artifacts`, Upload der herunterladbaren `imperium-2d.html` und Vorbereitung des Pages-Artefakts.  
+    - *Job 1 (Pruefen & Bauen):* Checkout, `npm ci`, `npm run verify`, `npm run package:artifacts`, Upload der herunterladbaren `vespera-im-schatten-von-varkos.html` und Vorbereitung des Pages-Artefakts.
     - *Job 2 (GitHub Pages Deployment):* Wartet via `needs` auf erfolgreichen Job 1, laeuft ausschliesslich bei Push auf `main` mit `pages: write` und `id-token: write` und veroeffentlicht das bereits gebaute Artefakt ohne Neubau.  
   
 ## 5. Initiale Micro-Task-Roadmap  
@@ -72,7 +73,7 @@
 1. **Micro-Task 1 – Projekt-Fundament, bedienbare Mini-Sternenkarte & End-to-End-Lieferpipeline:**  
    - Projekt-Setup (TypeScript, Vite, `vite-plugin-singlefile`, Vitest, Playwright, feste Node-Version, `package-lock.json`) sowie die Grundstruktur (`src/data/`, `src/sim/`, `src/render/`, `src/ui/`, `src/persistence/`, `src/main.ts`).  
    - Minimale bedienbare Sternenkarte (4 Beispielplaneten mit Warp-Routen, Zoom/Pan ohne Fehlklicks beim Loslassen, Planeten-Auswahl im responsiven Desktop-/Mobile-Panel, Pause/Fortsetzen-Schalter, Versions-/Commit-Anzeige).  
-   - Einrichtung aller `npm`-Verifikationsskripte (`verify`, `check:bundle`, `test:smoke`, `package:artifacts`) und der gemeinsamen GitHub-Actions-Pipeline (Download-Artefakt `imperium-2d.html` + GitHub-Pages-Testlink `index.html`).  
+   - Einrichtung aller `npm`-Verifikationsskripte (`verify`, `check:bundle`, `test:smoke`, `package:artifacts`) und der gemeinsamen GitHub-Actions-Pipeline (Download-Artefakt `vespera-im-schatten-von-varkos.html` + GitHub-Pages-Testlink `index.html`).
 2. **Micro-Task 2 – Deterministische Simulationsuhr, Pausenregel & Ressourcenwirtschaft:**  
    - Feste Simulations-Ticks in `src/sim/`, zentraler Befehls-Dispatcher, strikte Pausenlogik (Befehle sofort annehmen, Zeit/Produktion pausieren) und Einkommens-Ticks (Requisition pro Spieltag).  
    - Vitest-Nachweise fuer Determinismus und Pausenverhalten.  

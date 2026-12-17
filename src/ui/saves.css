@@ -13,6 +13,24 @@
 #save-status[data-status="saved"] { color: #9cddc6 }
 #dialog { max-width: 96vw; scrollbar-width: thin; overscroll-behavior: contain }
 #dialog .panel-top { position: sticky; top: 0; z-index: 1; background: #152130 }
+.title-banner {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 14px 26% 14px var(--pad); border-bottom: 1px solid var(--trim);
+  background: radial-gradient(ellipse at 88% 55%, #853b25, transparent 55%),
+    linear-gradient(110deg, #0a1623, #21161b);
+}
+.title-banner .folio-globe {
+  position: absolute; z-index: -1; width: 40%; top: 50%; right: -9%; transform: translateY(-50%);
+  mask-image: linear-gradient(90deg, transparent 10%, black 47%);
+}
+#game-title {
+  color: var(--gold); font: 2rem/1.1 var(--serif); text-transform: uppercase;
+  letter-spacing: .13em; text-shadow: 0 2px 6px #000;
+}
+#game-title span {
+  display: block; margin-top: 4px; font-size: 1.16rem; color: var(--paper);
+  letter-spacing: .025em; text-transform: none; text-wrap: balance;
+}
 .save-panel {
   background: linear-gradient(110deg, #162432, #101b28);
   border-bottom: 1px solid var(--trim);
@@ -34,6 +52,8 @@
 .save-actions svg { width: 18px; height: 18px }
 #file-result { margin: 12px 0 0; color: #9ce7c2; overflow-wrap: anywhere }
 #file-result:empty { display: none }
+#offline-transfer { margin: 12px 0 0; font-size: .9rem; color: #c7d4e4 }
+.save-panel:has(#save-review:not([hidden])) #offline-transfer { display: none }
 #save-review { border-top: 1px solid var(--trim); margin-top: 16px; padding-top: 14px }
 #review-title { outline: none; font: 22px/1.2 var(--serif); color: #fff0d6; scroll-margin-top: 70px }
 #review-summary { color: var(--gold); margin: 5px 0 9px }
@@ -54,6 +74,8 @@
   .save-actions button { font-size: 13px }
 }
 @media (max-width: 370px) {
+  #game-title { font-size: 1.65rem; letter-spacing: .09em }
+  #game-title span { font-size: 1.05rem }
   #save-status { font-size: 10px; gap: 2px }
   #dialog { --pad: 12px }
   .save-actions svg { width: 15px; height: 15px }

@@ -8,6 +8,7 @@ import type { SaveStatus } from '../persistence/storage'
 import { dayOf } from '../sim/clock'
 import { startGame, initialState, type BuildInfo, type GameState } from '../sim/state'
 import { byId } from './dom'
+import { globe } from './folio'
 import { icon } from './icons'
 
 const hints = {
@@ -19,6 +20,8 @@ const hints = {
 
 export function savePanel(build: BuildInfo, prepareRestart: () => Session | null, snapshot: () => GameState, restore: (state: GameState, restart: boolean) => void) {
   const menu = byId<HTMLDialogElement>('dialog')
+  byId('game-title').before(globe('varkos'))
+  byId('offline-transfer').hidden = location.protocol !== 'file:'
   const indicator = byId('save-status')
   const hint = byId('save-hint')
   const input = byId<HTMLInputElement>('save-file')
