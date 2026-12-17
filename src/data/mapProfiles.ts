@@ -1,3 +1,5 @@
+import { classicRoutes, frontierRoutes, type WarpRoute } from './warpRoutes'
+
 export type Seat = 'imperium' | 'chaos'
 export type PlanetKind = 'ocean' | 'gas' | 'ice' | 'volcanic' | 'forge' | 'jungle' | 'dune' | 'storm'
 
@@ -78,15 +80,30 @@ const frontierWorlds = {
 
 // The definition keys are the active IDs, in simulation order. Map rules are
 // versioned independently of the save format and the public game version.
-function defineMap<Id extends string, Version extends number, W extends Record<string, PlanetDefinition>>(
-  id: Id, rulesVersion: Version, worlds: W,
-) {
-  const planetIds = Object.keys(worlds) as (keyof W & string)[]
-  return Object.freeze({ id, rulesVersion, worlds: Object.freeze(worlds), planetIds: Object.freeze(planetIds) })
+function defineMap<
+  Id extends string, Version extends number, W extends Record<string, PlanetDefinition>,
+  R extends readonly WarpRoute<keyof W & string>[],
+>(id: Id, rulesVersion: Version, worlds: W, routes: R) {
+  type Planet = keyof W & string
+  const planetIds = Object.keys(worlds) as Planet[]
+
+  function routeBetween(from: Planet, to: Planet): R[number] | undefined {
+    return routes.find(route =>
+      (route.from === from && route.to === to) || (route.from === to && route.to === from))
+  }
+
+  function neighbours(id: Planet): Planet[] {
+    return routes.flatMap(({ from, to }) => from === id ? [to] : to === id ? [from] : [])
+  }
+
+  return Object.freeze({
+    id, rulesVersion, worlds: Object.freeze(worlds), planetIds: Object.freeze(planetIds),
+    routes: Object.freeze(routes), routeBetween, neighbours,
+  })
 }
 
-const classic = defineMap('classic', 1, classicWorlds)
-const frontier = defineMap('frontier', 1, frontierWorlds)
+const classic = defineMap('classic', 1, classicWorlds, classicRoutes)
+const frontier = defineMap('frontier', 1, frontierWorlds, frontierRoutes)
 export const mapProfiles = Object.freeze({ [classic.id]: classic, [frontier.id]: frontier })
 export const defaultMap = classic
 

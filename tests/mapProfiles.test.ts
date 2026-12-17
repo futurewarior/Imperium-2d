@@ -52,7 +52,7 @@ describe('Kartenprofile von Vespera', () => {
           expect(n).toBeLessThanOrEqual(1)
         }
       }
-      for (const { from, to } of routes) {
+      for (const { from, to } of map.routes) {
         expect(isActivePlanet(map.id, from)).toBe(true)
         expect(isActivePlanet(map.id, to)).toBe(true)
       }
