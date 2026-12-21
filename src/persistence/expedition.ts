@@ -3,6 +3,7 @@ import { planetIds } from '../data/atlas'
 import { classIds, land } from '../data/archetypes'
 import { allProductIds } from '../data/production'
 import { modes, type Mode } from '../data/scenarios'
+import { decisionInterval, nextDecisionMs } from '../sim/ai'
 import { outcome } from '../sim/campaign'
 import { TICK_MS } from '../sim/clock'
 import { runPlayerCommand, type JournalEntry } from '../sim/commands'
@@ -29,6 +30,7 @@ function validEntry(value: unknown): value is JournalEntry {
     case 'setCargo': return fields('count') && nat(c.count)
     case 'setLoad': return fields('unit', 'count') && one(land, c.unit) && nat(c.count)
     case 'land': return fields('planet') && one(planetIds, c.planet)
+    case 'retreat': return fields('id', 'turn', 'to') && id && nat(c.turn) && c.turn >= 2 && one(planetIds, c.to)
     case 'resolveBattle': case 'closeBattle': case 'debit': return fields('id') && id
     case 'acknowledge': return fields('start') && nat(c.start)
     case 'recover': return fields('id') && typeof c.id === 'string' && /^[bd][0-9]+$/.test(c.id)
@@ -52,14 +54,24 @@ function same(expected: unknown, got: unknown): boolean {
     && Object.keys(expected).every(key => same(expected[key], got[key]))
 }
 
-function reach(state: GameState, at: number): GameState | null {
-  const delta = at - simTime(state)
-  if (delta < 0) return null
-  if (!delta) return state
+function reach(state: GameState, at: number, split: boolean): GameState | null {
+  let now = simTime(state)
+  if (at < now) return null
+  if (at === now) return state
   const resumed = runPlayerCommand(state, { type: 'pause', paused: false })
   if (!resumed.ok) return null
-  const result = runPlayerCommand(resumed.state, { type: 'advance', elapsedMs: delta })
-  return result.ok && simTime(result.state) === at ? result.state : null
+  let current = resumed.state
+  while (now < at) {
+    // When the AI is idle, preserve the engine's fast path for long intervals.
+    const period = decisionInterval * TICK_MS
+    const elapsedMs = split && Number.isFinite(nextDecisionMs(current))
+      ? Math.min(at - now, period - now % period) : at - now
+    const result = runPlayerCommand(current, { type: 'advance', elapsedMs })
+    if (!result.ok || simTime(result.state) !== now + elapsedMs) return null
+    current = result.state
+    now += elapsedMs
+  }
+  return current
 }
 
 // Extended v4 saves are checked by replay, rather than weakening the legacy
@@ -77,19 +89,28 @@ export function replaySave(v: Record<string, unknown>, build: BuildInfo): GameSt
   const rival = v.rival === undefined ? packs[side].rival : v.rival
   if (!isArmy(rival) || !canPair(side, rival)) return null
   const journal: JournalEntry[] = e.journal
-  let s = startGame(build, e.mode as Mode, e.storms, side, rival)
-  for (const entry of journal) {
-    if (entry.at > at) return null
-    const before = reach(s, entry.at)
-    if (!before) return null
-    const result = runPlayerCommand(before, entry.command)
-    if (!result.ok) return null
-    s = result.state
+  if (v.aiRules !== undefined && v.aiRules !== 2 || v.neutralRules !== undefined && v.neutralRules !== 1) return null
+  const start = startGame(build, e.mode as Mode, e.storms, side, rival, v.aiRules, v.neutralRules)
+  const { paused, speed } = v
+  function replay(split: boolean): GameState | null {
+    let s = start
+    for (const entry of journal) {
+      if (entry.at > at) return null
+      const before = reach(s, entry.at, split)
+      if (!before) return null
+      const result = runPlayerCommand(before, entry.command)
+      if (!result.ok) return null
+      s = result.state
+    }
+    const done = reach(s, at, split)
+    if (!done?.expedition || (!paused && (done.battle || done.expedition.warning || outcome(done)))) return null
+    const { build: _build, ...snapshot } = done
+    const expected: Omit<GameState, 'build'> = { ...snapshot, paused, speed, expedition: { ...done.expedition, journal } }
+    return same(expected, v) ? { ...expected, paused: true, build } : null
   }
-  const done = reach(s, at)
-  if (!done?.expedition || (!v.paused && (done.battle || done.expedition.warning || outcome(done)))) return null
-  const { build: _build, ...snapshot } = done
-  const expected: Omit<GameState, "build"> = { ...snapshot, paused: v.paused, speed: v.speed, expedition: { ...done.expedition, journal } }
-  if (!same(expected, v)) return null
-  return { ...expected, paused: true, build }
+  // 6c5d94c can reconsider a purchase after income in a live tab, but skip that opportunity
+  // during a single long catch-up. Retry only these new games, requiring the entire state to match.
+  const original = replay(false)
+  if (original || e.storms || v.aiRules !== 2 || v.neutralRules !== 1) return original
+  return replay(true)
 }

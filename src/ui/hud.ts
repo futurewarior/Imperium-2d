@@ -1,16 +1,18 @@
+import { travelTime } from './travel'
 import { stormPanel } from './storms'
 import { objectivePanel } from './objectives'
 import { capitalOf, objectiveOf, playerOf } from '../data/addons/registry'
 import { installColors, showAllegiance } from './factions'
 import { factions, neighbours, planetIds, worlds, type Faction, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
-import { DAILY_INCOME, DEBIT_COST } from '../data/economy'
+import { DAILY_INCOME } from '../data/economy'
 import type { ProductId } from '../data/production'
 import { dayOf, tickOfDay, TICK_MS, TICKS_PER_DAY } from '../sim/clock'
-import { dailyIncome, debitBlocker } from '../sim/commands'
+import { dailyIncome } from '../sim/commands'
 import { outcome } from '../sim/campaign'
 import type { BattleCommand } from '../sim/combat'
 import { shipsAt } from '../sim/orbit'
+import type { ConfirmLoad } from '../sim/loadAdvice'
 import type { MovementCommand } from '../sim/movement'
 import type { GameState, Speed } from '../sim/state'
 import type { SupportPreview } from '../sim/support'
@@ -31,10 +33,9 @@ interface Controls {
   select: (id: PlanetId) => void
   locate: (id: PlanetId) => void
   pause: () => void
-  debit: () => void
   charter: Enact
   order: (product: ProductId) => void
-  move: (command: MovementCommand | SupportPreview) => void
+  move: (command: MovementCommand | SupportPreview | ConfirmLoad) => void
   battle: (command: BattleCommand) => void
   storm: Parameters<typeof stormPanel>[0]
   speed: (speed: Speed) => void
@@ -99,11 +100,6 @@ export function hud(initial: GameState, controls: Controls) {
   }
   byId('normal').onclick = () => controls.speed(1)
   byId('fast').onclick = () => controls.speed(2)
-  const debit = byId<HTMLButtonElement>('debit')
-  debit.textContent = DEBIT_COST + ' Requisition abbuchen'
-  debit.onclick = controls.debit
-  const receipt = (message: string) => { byId('receipt').textContent = message }
-  dialog.onclose = () => receipt('')
   byId('reset').onclick = controls.reset
   zoomIn.onclick = () => controls.zoomBy(1.2)
   zoomOut.onclick = () => controls.zoomBy(1 / 1.2)
@@ -134,9 +130,14 @@ export function hud(initial: GameState, controls: Controls) {
     const name = document.createElement('span')
     name.textContent = world.name
     const owner = document.createElement('span')
+    owner.id = 'route-owner-' + id
     owner.className = 'route-owner ' + faction
     owner.append(icon(faction), factions[faction].short)
-    button.append(thumb, name, owner, icon('right'))
+    const time = document.createElement('small')
+    time.id = 'route-time-' + id
+    time.className = 'route-time'
+    button.setAttribute('aria-describedby', owner.id + ' ' + time.id)
+    button.append(thumb, name, owner, time, icon('right'))
     button.onclick = () => controls.select(id)
     return button
   }
@@ -200,10 +201,6 @@ export function hud(initial: GameState, controls: Controls) {
     }
     if (requisition !== previous?.requisition || paused !== previous?.paused || changed) {
       byId('requisition').textContent = requisition.toLocaleString('de-AT')
-      byId('booking-balance').textContent = (paused ? 'Pausiert' : 'Läuft') + ' · ' + requisition + ' verfügbar'
-      const blocker = debitBlocker(state)
-      debit.disabled = blocker !== null
-      byId('booking-limit').textContent = blocker ?? ''
     }
   }
 
@@ -216,6 +213,14 @@ export function hud(initial: GameState, controls: Controls) {
       byId('target-goal').textContent = state.owners[target] === playerOf(state) ? 'Erobert' : end ? 'Feind' : 'Erobere'
     }
     if (inspect || state.selected !== previous?.selected || state.owners !== previous.owners) showPlanet(state)
+    if (inspect || state.selected !== previous?.selected || state.owners !== previous.owners
+      || state.speed !== previous.speed || state.expedition?.storms && state.ticks !== previous.ticks) {
+      for (const id of neighbours(state.selected)) {
+        const time = byId('route-time-' + id)
+        const { summary } = travelTime(state.selected, id, state.speed, state)
+        if (time.textContent !== summary) time.textContent = summary
+      }
+    }
     const orbit = orbitStatus(state, state.selected)
     if (!previous || state.selected !== previous.selected || state.owners !== previous.owners
       || state.rosters[state.selected] !== previous.rosters[previous.selected] || orbit !== orbitStatus(previous, previous.selected)) {
@@ -239,15 +244,15 @@ export function hud(initial: GameState, controls: Controls) {
 
   refresh(initial)
   return {
-    refresh, receipt, notice: production.notice, reviewSupport: support.open,
+    refresh, notice: production.notice, reviewSupport: support.open,
     collapse: () => expand(false),
     highlight: (active: boolean) => focus.setAttribute('aria-pressed', String(active)),
-    scale(zoom: number) {
+    scale(zoom: number, minimum: number) {
       // The overview heading would cover planet names on the zoomed map.
       heading.hidden = zoom > 1
       byId('scale').textContent = Math.round(100 * zoom) + ' %'
       zoomIn.disabled = zoom >= 2.4
-      zoomOut.disabled = zoom <= 0.8
+      zoomOut.disabled = zoom <= minimum
     },
   }
 }

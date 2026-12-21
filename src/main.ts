@@ -5,8 +5,9 @@ import { outcome } from './sim/campaign'
 import { industryRemaining } from './sim/objectives'
 import { nextRecovery } from './sim/salvage'
 import { TICK_MS } from './sim/clock'
-import { allowedInBattle, dispatch, type Command } from './sim/commands'
-import { initialState, type GameState } from './sim/state'
+import type { ConfirmLoad } from './sim/loadAdvice'
+import { allowedInBattle, confirmLoad, dispatch, type Command } from './sim/commands'
+import { freshGame, type GameState } from './sim/state'
 import { byId } from './ui/dom'
 import { hud } from './ui/hud'
 import { savePanel } from './ui/saves'
@@ -30,21 +31,20 @@ import './ui/factions.css'
 import './ui/expedition.css'
 
 const build = { version: __VERSION__, commit: __COMMIT__ }
-const storage = autosave(initialState(build))
+const storage = autosave(freshGame(build))
 let state = storage.initial
 // Navigation only. A restored plan is always a normal, editable transfer.
 let supportTarget: PlanetId | undefined
 let timer: number | undefined
 let sampledAt = Math.floor(performance.now())
 
-function apply(command: Command) {
-  const result = dispatch(state, command)
+function apply(command: Command | ConfirmLoad) {
+  const result = command.type === 'confirmLoad' ? confirmLoad(state, command) : dispatch(state, command)
   if (!result.ok) {
     if (command.type === 'advance') throw new Error(result.reason)
     // A rejected tap must not leave the previous target ready to send.
     if (command.type === 'previewMove' && state.plan?.to) apply({ type: 'changeDestination' })
-    if (command.type === 'debit') ui.receipt(result.reason)
-    else ui.notice(result.reason)
+    ui.notice(result.reason)
     return
   }
   const previous = state
@@ -62,15 +62,11 @@ function apply(command: Command) {
   map.sync(state, sampledAt)
   if (review || (command.type === 'closeBattle' && !state.battle && !outcome(state))) map.focusSelection()
   if (review) ui.reviewSupport(review)
-  if (command.type === 'debit') {
-    ui.receipt('Buchung ' + command.id + ' · ' + (previous.requisition - state.requisition)
-      + ' Requisition sofort abgezogen.')
-  }
 }
 
 // Complete elapsed time at the OLD speed before a pause, speed change or order.
 // Quantize absolute timestamps only, so frequent interactions never lose fractions.
-function update(command?: Exclude<Command, { type: 'advance' }>) {
+function update(command?: ConfirmLoad | Exclude<Command, { type: 'advance' }>) {
   window.clearTimeout(timer)
   const before = state
   const now = Math.floor(performance.now())
@@ -78,9 +74,12 @@ function update(command?: Exclude<Command, { type: 'advance' }>) {
   sampledAt = now
   if (!state.paused && elapsedMs > 0) apply({ type: 'advance', elapsedMs })
   // Contact during catch-up takes precedence over the tap that triggered this update.
-  if (command && (!state.expedition?.warning || before.expedition?.warning) && (!state.battle || allowedInBattle(command))) apply(command)
+  if (command && (!state.expedition?.warning || before.expedition?.warning) && (!state.battle || (command.type !== 'confirmLoad' && allowedInBattle(command)))) apply(command)
   // Save the completed transition, including any contact, only once per update.
-  if (state !== before) saves.status(storage.write(state))
+  if (state !== before) {
+    storage.write(state)
+    saves.status(storage.info)
+  }
   if (!state.paused) {
     // Ships launched between ticks have their own countdown boundaries.
     let remaining = Math.min(TICK_MS - state.remainderMs, nextRecovery(state), industryRemaining(state))
@@ -105,7 +104,6 @@ const ui = hud(state, {
   },
   pause: () => update({ type: 'pause', paused: !state.paused }),
   speed: speed => update({ type: 'speed', speed }),
-  debit: () => update({ type: 'debit', id: state.lastDebitId + 1 }),
   charter: (planet, choice) => update({ type: 'charter', planet, choice, id: state.lastDebitId + 1 }),
   order: product => update({ type: 'order', id: state.lastDebitId + 1, planet: state.selected, product }),
   move: update,
@@ -141,7 +139,8 @@ function restore(next: GameState, restart: boolean) {
   ui.refresh(state)
   map.reset()
   map.sync(state, sampledAt)
-  saves.status(storage.write(state, true))
+  storage.write(state, true)
+  saves.status(storage.info)
   const message = restart ? 'Neue Partie · Pausiert' : 'Spielstand geladen · Pausiert'
   ui.notice(state.battle ? '' : message)
 }
@@ -155,7 +154,7 @@ const saves = savePanel(build, () => {
   update()
   return state
 }, restore)
-saves.status(storage.status)
+saves.status(storage.info)
 map.sync(state, sampledAt)
 if (storage.restored && !state.battle) ui.notice('Spielstand geladen · Pausiert')
 // Sprite decoding is asynchronous. Accept the first tap only once all controls are wired.
@@ -165,7 +164,10 @@ document.body.inert = false
 function resync() {
   if (!state.paused) update()
 }
-function checkStorage() { saves.status(storage.check()) }
+function checkStorage() {
+  storage.check()
+  saves.status(storage.info)
+}
 document.addEventListener('visibilitychange', resync)
 window.addEventListener('pagehide', resync)
 window.addEventListener('storage', checkStorage)

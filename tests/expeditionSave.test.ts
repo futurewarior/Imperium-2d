@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { modes } from '../src/data/scenarios'
 import { deserialize, serialize } from '../src/persistence/format'
-import { startGame, type GameState } from '../src/sim/state'
+import { freshGame, startGame, type GameState } from '../src/sim/state'
 import { act, play, wait } from './scenario'
 
 const build = { version: '2.8.0', commit: 'test' }
@@ -36,5 +36,27 @@ it('Abflug, Umschalten, neue Buchung, gefälschte Dauer und unzulässige KI-Befe
     ['"type":"sendFleet"', '"type":"sendFleet","ai":true'],['"receipts":[]','"receipts":[{}]']] as const) {
     expect(data).toContain(a)
     expect(deserialize(data.replace(a,b), build).ok).toBe(false)
+  }
+})
+
+it.each(['fire', 'salvage'] as const)('%s ohne Stürme · beide Zeitverläufe aus 6c5d94c bleiben rekonstruierbar', mode => {
+  const opening = act(freshGame(build, mode, false), { type: 'beginMove' },
+    { type: 'previewMove', to: 'helion' }, { type: 'sendFleet' })
+  for (const ticks of [150, 10, 1]) {
+    let s = opening
+    while (s.ticks < 150) {
+      if (s.battle) {
+        const { report, id } = s.battle
+        s = act(s, { type: report ? 'closeBattle' : 'resolveBattle', id })
+      } else {
+        const before = s.ticks
+        s = act(s, play, wait(Math.min(150 - before, ticks - before % ticks) * 1000))
+        expect(s.ticks).toBeGreaterThan(before)
+      }
+    }
+    expect(s.chaosOrders).toBe(ticks === 150 ? 4 : 5)
+    check(s)
+    expect(deserialize(serialize({ ...s, requisition: s.requisition + 1 }), build).ok).toBe(false)
+    expect(deserialize(serialize({ ...s, chaosOrders: s.chaosOrders + 1 }), build).ok).toBe(false)
   }
 })

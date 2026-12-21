@@ -168,3 +168,16 @@
   .squad:enabled:hover { border-color: var(--ink) }
   #skills button:enabled:hover, #arena-secondary:hover, #battle #resolve-battle:hover { border-color: #b7d1e5 }
 }
+
+#arena-commands:has(#retreat) { grid-template-columns: 1fr 1fr 1.25fr; gap: 4px; font-size: 13px }
+#arena-commands:has(#retreat) #play-round svg { display: none }
+#retreat, #retreat-cancel, #retreat-target {
+  color: #ffda99; background: #192532; border: 1px solid #806944; font-weight: 600;
+}
+#retreat { grid-column: 1 / -1; flex-direction: column; gap: 1px; line-height: 1.1; padding: 3px }
+#arena #retreat { grid-column: auto }
+#retreat small { margin: 0; color: #c6d3e2; font-size: 11px; font-weight: 400 }
+#retreat:disabled { opacity: 1; background: #101923; border-color: #394959; color: #aab9cb }
+#retreat-dialog { --pad: clamp(12px, 4vw, 20px); font-size: 14px; max-height: 96dvh }
+#retreat-dialog .guide > div { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px }
+#retreat-target { width: 100%; margin-top: 5px; min-height: 44px; font-size: 16px; padding: 0 8px }

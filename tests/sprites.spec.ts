@@ -1,8 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import type { ArtId } from '../src/data/addons/contract'
 import { saveKey } from '../src/persistence/storage'
 import { planetIds, worlds } from '../src/data/sector'
 import { checkLayout, chooseWorld, openClassicOffline, openOffline, timedControls } from './browser'
+import { checkLabels } from './readability'
 
 interface SpriteUse {
   src: string
@@ -19,7 +21,11 @@ async function traceSprites(page: Page) {
     const images = new Map<HTMLImageElement, Omit<SpriteUse, 'targets'> & { canvases: Set<HTMLCanvasElement> }>()
     // Product and battle canvases are populated before they are attached to a panel.
     Object.assign(window, { spriteUses: () => [...images.values()].map(({ canvases, ...info }) => ({
-      ...info, targets: [...canvases].map(c => c.closest('[id]')?.id || 'offscreen'),
+      ...info, targets: [...canvases].map(c => {
+        const panel = c.closest('[id]')?.id || 'offscreen'
+        const fort = c.closest('.fort-title')?.querySelector('strong')
+        return fort && c.isConnected ? panel + ' / ' + fort.textContent : panel
+      }),
     })) })
     const canvas = CanvasRenderingContext2D.prototype
     const draw = canvas.drawImage
@@ -90,7 +96,65 @@ test('Jede Sektorwelt hat dasselbe eigene Motiv auf Karte und im ausgewählten P
   })
 })
 
-test('Alle 16 Blender-Grafiken sind offline lesbar, transparent und richtig zugeordnet', async ({ page, isMobile }) => {
+test('Werft, Garnison und Verteidigung folgen dem Bodenbesitzer und bleiben auf neutralen Welten neutral', async ({ page, isMobile }) => {
+  const press = await timedControls(page, isMobile)
+  const snapshot = await traceSprites(page)
+  const buildings = async (side: ArtId, orbit: string, ground: string) => {
+    await press('#manage')
+    const uses = await snapshot()
+    for (const id of ['shipyard', 'garrison']) {
+      const file = side + '-' + id
+      const src = await source(file)
+      const use = uses.find(entry => entry.src === src)
+      expect(use?.targets, file).toContain('order-' + id)
+      expect(use, file).toMatchObject({ width: 288, height: 224, transparentBorder: true })
+      expect(use?.visiblePixels, file).toBeGreaterThan(0)
+      await expect(page.locator('#order-' + id + ' .product-art canvas')).toBeVisible()
+    }
+    for (const [layer, name] of Object.entries({ orbit, ground })) {
+      const file = side + '-fort-' + layer
+      const src = await source(file)
+      const use = uses.find(entry => entry.src === src)
+      expect(use?.targets, file).toEqual(expect.arrayContaining(['fort-panel / ' + name, 'fort-intel / ' + name]))
+      expect(use, file).toMatchObject({ width: 156, height: 156, transparentBorder: true })
+      expect(use?.visiblePixels, file).toBeGreaterThan(6000)
+      const header = page.locator('#fort-panel .fort-title').filter({ hasText: name })
+      await expect(header.locator('canvas')).toBeVisible()
+    }
+    await checkLayout(page)
+    if (isMobile) {
+      const viewport = page.viewportSize()!
+      for (const width of [320, 360, 390, 430]) {
+        await page.setViewportSize({ width, height: 568 })
+        await checkLabels(page, '#fort-panel .fort-title strong')
+        await checkLayout(page)
+      }
+      await page.setViewportSize(viewport)
+    }
+  }
+  await openOffline(page, async () => {
+    if (isMobile) await press('#fold')
+    await buildings('imperium', 'Äther-Bastion', 'Kathedral-Bunker')
+    await press('#next')
+    await press('#manage')
+    await expect(page.locator('#name')).toHaveText('Helion')
+    await expect(page.locator('#buildings .product-art svg')).toHaveCount(2)
+    await expect(page.locator('#buildings canvas')).toHaveCount(0)
+    await expect(page.locator('#fort-panel .fort-title strong')).toHaveText(['Verlassene Ringwacht', 'Eisgewölbe'])
+    expect((await snapshot()).some(use => use.targets.some(t => t.startsWith('fort-panel / ')))).toBe(false)
+    await press('#next')
+    await buildings('chaos', 'Höllenschlund-Plattform', 'Blutaltar-Bastion')
+    if (isMobile) await press('#fold')
+    await press('#faction-open')
+    await press('[data-faction=pack-klans]')
+    await press('[data-rival=chaos]')
+    await press('#confirm-load')
+    if (isMobile && !await page.locator('#manage').isVisible()) await press('#fold')
+    await buildings('klans', 'Kralle & Schrottgeschütz', 'Kaltguss-Bollwerk')
+  })
+})
+
+test('Die 22 Karten-, Orbit- und Bodengrafiken der klassischen Partie sind offline lesbar und richtig zugeordnet', async ({ page, isMobile }) => {
   const press = await timedControls(page, isMobile)
   const snapshot = await traceSprites(page)
 
@@ -143,7 +207,7 @@ test('Alle 16 Blender-Grafiken sind offline lesbar, transparent und richtig zuge
     await checkLayout(page)
 
     const uses = await snapshot()
-    expect(uses).toHaveLength(16)
+    expect(uses).toHaveLength(22)
     const helion = await source('helion')
     expect(uses.find(entry => entry.src === helion)?.targets).toContain('target-art')
     for (const src of [home, target]) {
@@ -156,16 +220,20 @@ test('Alle 16 Blender-Grafiken sind offline lesbar, transparent und richtig zuge
       else expect(use?.targets).not.toContain('battle-art')
     }
     for (const side of ['imperium', 'chaos']) {
-      for (const view of ['orbit', 'map', 'troop', 'garrison']) {
+      for (const layer of ['orbit', 'ground']) {
+        const src = await source(side + '-fort-' + layer)
+        expect(uses.find(entry => entry.src === src)?.transparentBorder).toBe(true)
+      }
+      for (const view of ['orbit', 'map', 'troop', 'garrison', 'shipyard']) {
         const file = side + '-' + view
         const src = await source(file)
         const use = uses.find(entry => entry.src === src)
         expect(use?.transparentBorder, file).toBe(true)
         expect(use?.visiblePixels, file).toBeGreaterThan(0)
-        if (view === 'troop' || view === 'garrison') {
+        if (view === 'troop' || view === 'garrison' || view === 'shipyard') {
           expect([use?.width, use?.height]).toEqual([view === 'troop' ? 256 : 288, 224])
           expect(use?.targets).not.toContain('battle-art')
-          if (side === 'imperium' && view === 'garrison') expect(use?.targets).toContain('order-garrison')
+          if (side === 'imperium' && view !== 'troop') expect(use?.targets).toContain('order-' + view)
           if (view === 'troop') expect(use?.targets).toContain('ground-art')
           continue
         }

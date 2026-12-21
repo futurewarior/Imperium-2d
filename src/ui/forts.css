@@ -19,7 +19,8 @@
   line-height: 1.4;
 }
 .fort-title, .fort-hp { display: flex; align-items: center; gap: 10px }
-.fort-title canvas { width: 46px; height: 46px; flex: none }
+.fort-title canvas { width: clamp(52px, 17vw, 72px); height: auto; flex: none }
+.fort-title > div { min-width: 0 }
 .fort-title strong { display: block; font: bold 1.12rem/1.16 var(--serif); color: var(--seal); hyphens: auto }
 .fort-title span, .fort-effect, .fort-card small, .siege-controls small { color: #c3d1df }
 .fort-hp { margin: 4px 0; font-size: .9rem }

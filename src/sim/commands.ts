@@ -3,14 +3,18 @@ import { simTime, track } from './objectives'
 import { isFort } from '../data/defenses'
 import { defensesForStart } from './defenses'
 import { DEBIT_COST } from '../data/economy'
-import { playerOf, rivalOf } from '../data/addons/registry'
+import { invasionTick } from '../data/charters'
+import { capitalOf, playerOf, rivalOf } from '../data/addons/registry'
 import { productFor, type ProductId } from '../data/production'
 import { planetIds, type PlanetId } from '../data/sector'
 import { advance } from './advance'
 import { outcome } from './campaign'
 import type { AiAction } from './ai'
 import { handleBattle, type BattleCommand } from './combat'
-import { handleMovement, type MovementCommand } from './movement'
+import { land } from '../data/classes'
+import { contains, quantity } from './formations'
+import { loadAdvice, type ConfirmLoad } from './loadAdvice'
+import { planFleet, planLoad, handleMovement, type MovementCommand } from './movement'
 import { orderBlocker } from './production'
 import { supportRoutes, type SupportPreview } from './support'
 import type { GameState, Speed } from './state'
@@ -63,6 +67,25 @@ export function dispatch(state: GameState, command: Command): Result {
   return { ok: true, state: { ...result.state, expedition: { ...e, journal } } }
 }
 
+// The preview is ephemeral. Only the same setLoad orders as a manual choice enter the journal.
+export function confirmLoad(state: GameState, { plan, suggestion }: ConfirmLoad): Result {
+  const stale = 'Lage geändert. Bitte den Vorschlag erneut prüfen.'
+  if (state.plan !== plan || !plan.to || state.selected !== plan.from) return reject(state, stale)
+  const current = loadAdvice(state, plan.from, plan.to)
+  if (current.kind !== 'suggestion' || !contains(current.fleet, planFleet(plan))
+    || JSON.stringify(current) !== JSON.stringify(suggestion)) return reject(state, stale)
+  const selected = planLoad(plan)
+  let next = state
+  for (const unit of land) {
+    const count = quantity(current.load, unit)
+    if (count === quantity(selected, unit)) continue
+    const result = dispatch(next, { type: 'setLoad', unit, count })
+    if (!result.ok) return reject(state, result.reason)
+    next = result.state
+  }
+  return next === state ? reject(state, 'Diese Ladung ist bereits gewählt.') : { ok: true, state: next }
+}
+
 export function runPlayerCommand(state: GameState, command: Command): Result {
   const result = applyCommand(state, { ai: false, command })
   if (!result.ok) return result
@@ -76,12 +99,17 @@ export function runPlayerCommand(state: GameState, command: Command): Result {
 type Request = { ai: false, command: Command } | { ai: true, command: AiAction }
 
 function submitAi(state: GameState, command: AiAction): Result {
+  if (state.aiRules === 2 && state.ticks < invasionTick && (
+    command.type === 'sendFleet' && command.plan.to === capitalOf(state)
+    || command.type === 'land' && command.planet === capitalOf(state))) {
+    return reject(state, 'Die Hauptwelt ist noch kein zulässiges Angriffsziel.')
+  }
   return applyCommand(state, { ai: true, command })
 }
 
 export function allowedInBattle(command: Command) {
   return command.type === 'advance' || command.type === 'resolveBattle'
-    || command.type === 'playRound' || command.type === 'playSiege' || command.type === 'closeBattle'
+    || command.type === 'retreat' || command.type === 'playRound' || command.type === 'playSiege' || command.type === 'closeBattle'
 }
 
 function applyCommand(state: GameState, { command, ai }: Request): Result {
@@ -100,6 +128,7 @@ function applyCommand(state: GameState, { command, ai }: Request): Result {
     case 'advance':
       return advance(state, command.elapsedMs, submitAi)
     case 'land':
+    case 'retreat':
     case 'playSiege':
     case 'playRound':
     case 'resolveBattle':

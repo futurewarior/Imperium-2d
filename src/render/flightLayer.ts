@@ -1,15 +1,16 @@
 import { byArmy, rivalOf } from '../data/addons/registry'
 import { factions, worlds, type PlanetId } from '../data/sector'
+import { regroupMs } from '../sim/retreat'
 import { travelSeconds } from '../sim/clock'
 import type { Flight } from '../sim/movement'
 import type { GameState } from '../sim/state'
 import type { Spot } from './chart'
 import { emblems } from './marks'
+import { flightTarget, insideTarget, type Point, type Area } from './targets'
 import { lane } from './navigation'
 import { drawShip } from './ship'
 
 type Context = CanvasRenderingContext2D
-interface Point { x: number; y: number }
 const seals = byArmy(id => new Path2D(emblems[id]))
 
 function drawTime(ctx: Context, flight: Flight, speed: GameState['speed'], point: Point, spots: Spot[], ships: Point[], labels: Point[]) {
@@ -52,10 +53,11 @@ export function flightLayer(canvas: HTMLCanvasElement, initial: GameState, selec
   if (!context || !canvas.parentElement) throw new Error('Flottenanzeige benötigt Canvas 2D')
   const ctx = context
   const parent = canvas.parentElement
-  const targets = new Map<number, { button: HTMLButtonElement, point: Point, to: PlanetId }>()
+  const targets = new Map<number, { button: HTMLButtonElement, point: Point | undefined, to: PlanetId }>()
   let model = initial
   let sampledAt = 0
-  let positions: Spot[] = []
+  let positions: Spot[] = [], occupied: Point[] = []
+  let area: Area = { right: 0, bottom: 0 }
   let frame = 0
 
   function track(flight: Flight) {
@@ -74,32 +76,39 @@ export function flightLayer(canvas: HTMLCanvasElement, initial: GameState, selec
     if (!positions.length) return
     const elapsed = model.paused ? 0 : Math.max(0, performance.now() - sampledAt) * model.speed
     ctx.clearRect(0, 0, canvas.width, canvas.height)
-    const ships: Point[] = []
+    const ships: Point[] = [], visible: Flight[] = [], taken = [...occupied]
+    const transform = ctx.getTransform(), width = canvas.width / transform.a, height = canvas.height / transform.d
     for (const flight of model.flights) {
       const a = positions.find(s => s.id === flight.from)!
       const b = positions.find(s => s.id === flight.to)!
       const { angle, start, end } = lane(a, b, 22)
-      const fraction = 1 - Math.max(0, flight.remainingMs - elapsed) / flight.durationMs
+      const hold = regroupMs(flight)
+      const fraction = 1 - Math.max(0, flight.remainingMs - elapsed - hold) / (flight.durationMs - hold)
       const d = start + (end - start) * fraction
-      const point = { x: a.x + Math.cos(angle) * d, y: a.y + Math.sin(angle) * d }
-      // Separate overlapping touch targets across the route, without changing travel time.
-      const axis = Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? 'y' : 'x'
-      const center = (a[axis] + b[axis]) / 2
-      const extent = axis === 'x' ? canvas.clientWidth : canvas.clientHeight
-      const side = center > extent / 2 ? -1 : 1
-      let collision: Point | undefined
-      while ((collision = ships.find(s => Math.abs(s.x - point.x) < 44 && Math.abs(s.y - point.y) < 44))) {
-        point[axis] = collision[axis] + side * 46
-      }
-      ships.push(point)
+      const route = { x: a.x + Math.cos(angle) * d, y: a.y + Math.sin(angle) * d }
+      const point = route.x < 0 || route.y < 0 || route.x > width || route.y > height ? undefined : flightTarget(route, taken, area)
       const target = targets.get(flight.id)!
       target.point = point
-      // Keep the 44 px hit box on whole CSS pixels. The sprite retains sub-pixel motion.
-      target.button.style.transform = 'translate(' + Math.round(point.x - 22) + 'px,' + Math.round(point.y - 22) + 'px)'
+      target.button.style.display = point ? '' : 'none'
+      if (!point) continue
+      taken.push(point)
+      ships.push(point)
+      visible.push(flight)
+      target.button.style.transform = 'translate(' + (point.x - 22) + 'px,' + (point.y - 22) + 'px)'
+      if (Math.hypot(point.x - route.x, point.y - route.y) > 12) {
+        ctx.save()
+        ctx.strokeStyle = factions[flight.faction].color
+        ctx.setLineDash([3, 3])
+        ctx.beginPath()
+        ctx.moveTo(route.x, route.y)
+        ctx.lineTo(point.x, point.y)
+        ctx.stroke()
+        ctx.restore()
+      }
       drawShip(ctx, point.x, point.y, angle, flight.faction, !model.paused)
     }
     const labels: Point[] = []
-    for (const [i, flight] of model.flights.entries()) {
+    for (const [i, flight] of visible.entries()) {
       drawTime(ctx, flight, model.speed, ships[i]!, positions, ships, labels)
     }
     if (!model.paused && model.flights.length) frame = requestAnimationFrame(paint)
@@ -124,18 +133,18 @@ export function flightLayer(canvas: HTMLCanvasElement, initial: GameState, selec
       }
       paint()
     },
-    position(spots: Spot[], dpr: number, width: number, height: number) {
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width
-        canvas.height = height
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      }
+    position(spots: Spot[], taken: Point[], bounds: Area, map: Context) {
+      if (canvas.width !== map.canvas.width) canvas.width = map.canvas.width
+      if (canvas.height !== map.canvas.height) canvas.height = map.canvas.height
+      ctx.setTransform(map.getTransform())
+      occupied = taken
+      area = bounds
       positions = spots
       if (model.flights.length) paint()
     },
     hit(x: number, y: number) {
       for (const { point, to } of targets.values()) {
-        if (Math.abs(x - point.x) <= 22 && Math.abs(y - point.y) <= 22) return to
+        if (point && insideTarget(point, x, y)) return to
       }
       return undefined
     },

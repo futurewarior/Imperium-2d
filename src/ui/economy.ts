@@ -1,11 +1,11 @@
 import { scenarios } from '../data/scenarios'
-import { travelTicks } from '../sim/intel'
+import { travelTime } from './travel'
 import { campaignFor, capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
 import { charterCost, invasionTick, minBuildTicks, type Choice } from '../data/charters'
 import { DAILY_INCOME } from '../data/economy'
 import { planetLore } from '../data/lore'
 import { products, starting } from '../data/production'
-import { neighbours, routeBetween, worlds, type PlanetId } from '../data/sector'
+import { neighbours, worlds, type PlanetId } from '../data/sector'
 import { buildTicks, charterBlocker, currentCharter, dailyIncome, siteRule } from '../sim/charters'
 import { TICKS_PER_DAY, tickOfDay } from '../sim/clock'
 import type { GameState } from '../sim/state'
@@ -113,7 +113,7 @@ export function worldPage(state: GameState, id: PlanetId, enact: Enact, browse: 
   for (const other of neighbours(id)) {
     const button = link(worlds[other].name, () => browse(other), state.owners[other])
     button.prepend(icon(state.owners[other]))
-    button.append(el('small', '', travelTicks(state, routeBetween(id, other)!) + ' T.'))
+    button.append(el('small', '', travelTime(id, other, state.speed, state).summary))
     routes.append(button)
   }
   page.append(el('h3', 'kicker', 'Verbundene Welten'), routes)

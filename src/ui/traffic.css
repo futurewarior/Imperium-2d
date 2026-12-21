@@ -1,15 +1,16 @@
 /* Compact travel strip and the detailed roster share one live list. */
 #details > .panel-top { padding-inline: 4px; container: panel / inline-size }
-.views button { padding-inline: 8px; white-space: nowrap; gap: 4px }
-#flight-count {
-  min-width: 17px;
-  padding-inline: 3px;
-  border-radius: 2px;
-  background: #193845;
-  color: #99f0f0;
-  font: 600 12px/18px system-ui, sans-serif;
+.views button { padding-inline: 8px; gap: 4px; line-height: 1.2 }
+.views button:not(#overview) { flex-shrink: 0 }
+.roster-badges, .roster-badges span, #roster-title span { display: inline-flex; align-items: center; gap: 4px }
+.roster-badges svg { width: 14px; height: 14px }
+.roster-badges span, #roster-title b {
+  min-width: 20px; padding-inline: 4px; border-radius: 3px; background: #193845; color: #99f0f0;
+  font: 600 12px/18px system-ui, sans-serif; text-align: center; font-variant-numeric: tabular-nums;
 }
-@container panel (width < 344px) {
+.roster-badges span:last-child, #landing-count { color: var(--gold); background: #382f22 }
+@container panel (width < 370px) { .roster-badges { display: none } }
+@container panel (width < 344px) or (370px <= width < 430px) {
   .views button { font-size: 13px; padding-inline: 5px }
 }
 @container panel (width < 315px) {
@@ -17,8 +18,11 @@
 }
 #details:has(#flight-board:not([hidden])) > :is(.portrait, .information) { display: none }
 #flight-board { padding: 14px var(--pad) 20px }
-.roster-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px }
-#roster-title { font: 22px/1.2 var(--serif); color: var(--paper); margin: 0 }
+.roster-heading { margin-bottom: 10px }
+#roster-title {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 4px 8px; font: 18px/1.2 var(--serif); color: var(--paper); margin: 0;
+}
 #flight-status { font-size: 13px; color: #bdcfda; line-height: 1.4; margin: 0 }
 #flight-board #journeys {
   display: grid;
@@ -98,6 +102,7 @@
 @media (max-width: 549px) and (max-height: 680px), (max-width: 960px) and (max-height: 510px) {
   #flight-board { padding: 3px 10px 4px }
   #roster-title { font-size: 17px }
+  #flight-board:has(.journey, .orbit-row) #flight-status { display: none }
   .roster-heading { margin: 0 0 3px }
   #flight-board #journeys { gap: 5px }
   #flight-board .journey { padding: 3px 9px; row-gap: 1px }

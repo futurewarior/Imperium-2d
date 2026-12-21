@@ -3,7 +3,7 @@ import { unitStats, type ClassId, type Army } from '../data/classes'
 import type { Battle } from './combat'
 import { group } from './formations'
 import { roundLimit } from './rounds'
-import { boostPower, chooseShot, deploy, formation, shot, skills, strength, type Skill, type Wing } from './volley'
+import { boostPower, chooseShot, deploy, formation, shot, skills, strength, withdraw, type Withdrawal, type Skill, type Wing } from './volley'
 
 export interface SiegeOrder {
   readonly source: ClassId
@@ -14,7 +14,7 @@ export interface Siege {
   readonly fort: Installation
   readonly moves: readonly SiegeOrder[]
 }
-export type Engagement = Pick<Battle, 'kind' | 'attacker' | 'defender' | 'lineup' | 'attack' | 'defense' | 'siege'>
+export type Engagement = Pick<Battle, 'kind' | 'attacker' | 'defender' | 'lineup' | 'attack' | 'defense' | 'siege' | 'retreat'>
 export interface SiegeRound {
   readonly offense: SiegeOrder
   readonly defense: SiegeOrder | null
@@ -70,10 +70,24 @@ export function siegeRounds(b: Engagement, player: Army, finish: boolean) {
   let defense = deploy(b.kind, owner, group(b.defense, b.lineup?.defense))
   let hp = fort.hp
   const rounds: SiegeRound[] = []
+  let escaped: Withdrawal | undefined
   for (let i = 0; i < (finish ? roundLimit : moves.length); i++) {
     if (!strength(offense) || (!strength(defense) && !hp)) {
       if (i < moves.length) return null
       break
+    }
+    if (b.retreat && i === moves.length) {
+      if (!i || b.kind !== 'orbit' || player !== b.attacker && player !== b.defender) return null
+      const attacking = player === b.attacker
+      escaped = withdraw(player, attacking ? offense : defense)
+      if (!escaped.fleet.total) return null
+      if (attacking) {
+        offense = deploy('orbit', player, group(0))
+        break
+      }
+      // A stationary battery continues with its current HP and the remaining rounds.
+      defense = deploy('orbit', player, group(0))
+      if (!hp) break
     }
     const choice = moves[i]
     if (choice && player !== b.attacker && (player !== b.defender || !strength(defense))) return null
@@ -90,14 +104,15 @@ export function siegeRounds(b: Engagement, player: Army, finish: boolean) {
     defense = suffer(defense, d?.skill ?? 'salvo', a.target, dealt)
     rounds.push({ offense: a, defense: d, dealt, received, support, supportedTarget: target.id, hp })
   }
+  if (b.retreat && !escaped) return null
   const won = !!strength(offense) && !hp && !strength(defense)
   const done = won || !strength(offense) || rounds.length === roundLimit
   const remaining = formation(won ? offense : defense)
-  return { offense, defense, rounds, hp, done, won, remaining }
+  return { offense, defense, rounds, hp, done, won, remaining, ...(escaped && { escaped }) }
 }
 
 export function siegeResult(b: Engagement, player: Army) {
   const result = siegeRounds(b, player, true)
   if (!result) throw new Error('Ungültige Belagerung')
-  return { won: result.won, remaining: result.remaining, fortHp: result.hp }
+  return { won: result.won, remaining: result.remaining, fortHp: result.hp, ...(result.escaped && { escaped: result.escaped }) }
 }

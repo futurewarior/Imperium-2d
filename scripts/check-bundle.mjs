@@ -15,10 +15,17 @@ assert.doesNotMatch(html, /<(?:video|audio|source|track|iframe|object|embed)\b|d
 
 // Check each exported image against the bytes in the application.
 const embedded = [...html.matchAll(/data:image\/webp;base64,([a-z0-9+/=]+)/gi)].map(match => match[1])
-const views = ['map', 'orbit', 'troop', 'garrison', 'frigate', 'cruiser', 'battleship', 'infantry', 'elite', 'walker']
+const views = [
+  'map', 'orbit', 'troop', 'garrison', 'shipyard', 'fort-orbit', 'fort-ground',
+  'frigate', 'cruiser', 'battleship', 'infantry', 'elite', 'walker',
+]
 const planets = ['asterion', 'helion', 'varkos', 'nivis', 'karth', 'lyra', 'silex', 'moros']
-const graphics = [...planets, ...['imperium', 'chaos', 'klans'].flatMap(side => views.map(view => side + '-' + view))]
+const frontier = ['thalass', 'kor-vael', 'ferrum-ix', 'chitin-spaeher', 'gezeiten-waechter', 'panzer-schreiter', 'resonanz-koloss', 'resonanz-spaeher', 'schalen-behemoth']
+const graphics = [...planets, ...frontier, ...['imperium', 'chaos', 'klans'].flatMap(side => views.map(view => side + '-' + view))]
 assert.equal(embedded.length, graphics.length, 'Unerwartete Anzahl eingebetteter Spielgrafiken.')
+assert.equal(new Set(embedded).size, 56, 'Die 56 Motive müssen verschieden sein.')
+assert.deepEqual((await readdir('src/assets/sprites')).filter(n => n.endsWith('.webp')).sort(),
+  graphics.map(n => n + '.webp').sort())
 for (const name of graphics) {
   const file = name + '.webp'
   const expected = await readFile('src/assets/sprites/' + file, 'base64')
@@ -35,4 +42,4 @@ for (const pattern of references) {
   assert.deepEqual(refs, [], 'Externe Referenzen im Build')
 }
 assert.doesNotMatch(html, /@import\s|\bimport\s*\(|\bimport\s*["']|\bfrom\s*["'][^"']+\.m?js["']/i, 'Dynamische oder externe Imports')
-console.log('Einzeldatei geprüft · ' + Buffer.byteLength(html) + ' Byte')
+console.log('Einzeldatei geprüft · ' + Buffer.byteLength(html) + ' Byte · ' + graphics.length + ' WebPs je einmal')

@@ -1,7 +1,7 @@
 import { playerOf } from '../data/addons/registry'
 import type { Theatre } from '../data/classes'
 import { fortStats, fortProducts, layers, nextFort, numerals, type FortProduct, type Installation } from '../data/defenses'
-import { factions, type Faction } from '../data/sector'
+import { factions, type Faction, type PlanetId } from '../data/sector'
 import { fortArt } from '../render/fort'
 import { quote } from '../sim/charters'
 import { fortAt, fortName } from '../sim/defenses'
@@ -11,12 +11,12 @@ import { byId } from './dom'
 import { el, link } from './folio'
 import { factionTag } from './forces'
 
-export function fortCard(side: Faction, layer: Theatre, fort: Installation | null) {
+export function fortCard(side: Faction, layer: Theatre, fort: Installation | null, planet: PlanetId) {
   const card = el('article', 'fort-card')
   card.style.setProperty('--seal', factions[side].color)
   const header = el('div', 'fort-title')
   const label = el('div')
-  label.append(el('strong', '', fortName(side, layer)))
+  label.append(el('strong', '', fortName(side, layer, fort ? planet : undefined)))
   const name = layer === 'orbit' ? 'Orbit' : 'Boden'
   const level = fort ? 'Stufe ' + numerals[fort.tier] : 'Unbebaut'
   label.append(el('span', '', name + ' · ' + level))
@@ -50,9 +50,9 @@ export function showForts(state: GameState, order: (id: FortProduct) => void) {
   info.replaceChildren()
   for (const layer of layers) {
     const fort = fortAt(state, id, layer)
-    const card = fortCard(side, layer, fort)
+    const card = fortCard(side, layer, fort, id)
     panel.append(card)
-    if (fort) info.append(fortCard(side, layer, fort))
+    if (fort) info.append(fortCard(side, layer, fort, id))
     if (side !== playerOf(state)) continue
     const key = nextFort(layer, fort)
     if (!key) {

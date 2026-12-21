@@ -14,6 +14,7 @@ import type { GameState } from './state'
 export { cargoAt, shipsAt, type Side } from './orbit'
 
 export interface Flight {
+  readonly retreat?: { readonly battleId: number, readonly at: number }
   readonly manifest?: Manifest
   readonly id: number
   readonly faction: Side

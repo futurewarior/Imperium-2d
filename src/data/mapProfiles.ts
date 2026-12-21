@@ -7,6 +7,7 @@ export interface PlanetDefinition {
   readonly name: string
   readonly faction: Seat | 'neutral'
   readonly kind: PlanetKind
+  readonly neutralRole?: 'outpost' | 'industry'
   readonly terrain: string
   readonly description: string
   readonly capital: boolean
@@ -23,6 +24,7 @@ const classicWorlds = {
     capital: true, wide: [0.09, 0.52], tall: [0.47, 0.97], size: 1.1,
   },
   helion: {
+    neutralRole: 'outpost',
     name: 'Helion', faction: 'neutral', kind: 'gas', terrain: 'Gasriese',
     description: 'Zwischen den Ringen von Helion liegen die alten Lotsenstationen. Vier Warp-Routen treffen hier inmitten des Trümmerfelds aufeinander.',
     capital: false, wide: [0.45, 0.32], tall: [0.32, 0.47], size: 0.82,
@@ -48,6 +50,7 @@ const classicWorlds = {
     capital: false, wide: [0.695, 0.075], tall: [0.17, 0.205], size: 0.72,
   },
   silex: {
+    neutralRole: 'industry',
     name: 'Silex', faction: 'neutral', kind: 'dune', terrain: 'Wüstenwelt',
     description: 'Auf Silex versinken die Wracks alter Transportschiffe im Sand. Jenseits der Dünen beginnt die Route zur Festung Moros.',
     capital: false, wide: [0.285, 0.905], tall: [0.84, 0.79], size: 0.73,

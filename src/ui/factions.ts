@@ -59,7 +59,7 @@ export function factionPicker(select: (id: Army, rival: Army, mode: Mode, storms
   const sheet = byId('briefing')
   const toggle = byId('storms')
   let mode: Mode = 'free'
-  let storms = false
+  let storms = false, explicit = false
   let current: Army
   let enemy: Army
 
@@ -72,7 +72,7 @@ export function factionPicker(select: (id: Army, rival: Army, mode: Mode, storms
     const button = link('', () => {
       if (mode === id) return
       mode = id
-      storms = id !== 'free'
+      if (!explicit) storms = id !== 'free'
       if (id === 'free') pick(current, enemy)
       else pick(scenarios[id].player, scenarios[id].rival)
     })
@@ -83,7 +83,7 @@ export function factionPicker(select: (id: Army, rival: Army, mode: Mode, storms
     return button
   })
   byId('modes').replaceChildren(...cards)
-  toggle.onclick = () => { storms = !storms; pick(current, enemy) }
+  toggle.onclick = () => { explicit = true; storms = !storms; pick(current, enemy) }
   const choices = armyIds.map(id => {
     const button = link('', () => pick(id, id === current ? enemy : packs[id].rival), id)
     button.dataset.faction = id
@@ -136,5 +136,5 @@ export function factionPicker(select: (id: Army, rival: Army, mode: Mode, storms
       sheet.append(tasks)
     }
   }
-  return (side: Army, rival: Army) => { mode = 'free'; storms = false; show(side, rival) }
+  return (side: Army, rival: Army) => { mode = 'free'; storms = false; explicit = false; show(side, rival) }
 }

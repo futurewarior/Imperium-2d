@@ -1,5 +1,6 @@
-import { isFort, nextFort, fortProducts, layers, fortStats, startingTiers } from '../data/defenses'
-import { fortAt } from '../sim/defenses'
+import { isFort, nextFort, fortProducts, layers, fortStats } from '../data/defenses'
+import { regroupMs, retreatTargets } from '../sim/retreat'
+import { fortAt, startTier, neutralFort } from '../sim/defenses'
 import { activeArmies, canPair, capitalOf, frontOf, objectiveOf, packs, playerOf, rivalOf, seatOf } from '../data/addons/registry'
 import { campaignBudget } from './charters'
 import { buildTicks } from '../sim/charters'
@@ -10,7 +11,7 @@ import { localAt, planFleet, planLoad } from '../sim/movement'
 import { contains, specialists } from '../sim/formations'
 import { cargoAt, fleetAt, shipsAt } from '../sim/orbit'
 import { aiBalance, isBuilding } from '../sim/production'
-import type { GameState } from '../sim/state'
+import { classicState, type GameState } from '../sim/state'
 import { validEncounters } from './encounters'
 
 function validProduction(state: GameState, budget: number): boolean {
@@ -20,6 +21,8 @@ function validProduction(state: GameState, budget: number): boolean {
   let spent = 0, queuedAi = 0
   const aiIds = new Set<number>()
   const d = state.defenses
+  const modern = state.aiRules === 2 || state.neutralRules === 1
+  if (modern && (!d || d.since !== 0 || d.prior !== 0)) return false
   if (d) {
     const orders = state.chaosOrders - d.prior
     if (d.since > state.ticks || d.prior > state.chaosOrders || (d.prior && d.since < 20 + d.prior * 10)
@@ -31,10 +34,14 @@ function validProduction(state: GameState, budget: number): boolean {
     const owner = state.owners[planet]
     if (d) for (const layer of layers) {
       const current = d.sites[planet][layer]
+      const tier = startTier(planet, layer, state.neutralRules)
+      if (modern && state.ticks === 0 || state.neutralRules === 1 && owner === 'neutral' && !state.lastBattleId) {
+        if ((current?.tier ?? 0) !== tier || current && current.hp !== fortStats[layer][current.tier].hp) return false
+      }
       if (!current) continue
       if (current.hp > fortStats[layer][current.tier].hp) return false
-      if (owner === 'neutral' && (planet !== 'nivis' || current.tier !== 1)) return false
-      if (state.ticks === 0 && current.tier > startingTiers[planet][layer === 'orbit' ? 0 : 1]) return false
+      if (owner === 'neutral' && !neutralFort(planet, layer, current.tier, state.neutralRules)) return false
+      if (state.ticks === 0 && current.tier > tier) return false
     }
     if (owner === ai && queue.length && planet !== frontOf(ai, state).base
       && (!d || planet !== frontOf(ai, state).capital)) return false
@@ -51,7 +58,10 @@ function validProduction(state: GameState, budget: number): boolean {
         if (!d || id <= d.prior) {
           if (planet !== frontOf(ai, state).base || product !== defenseOrders[id - 1]) return false
         } else {
-          if (!isFort(product) && !['shipyard', 'garrison', 'ship', 'troop'].includes(product)) return false
+          if (state.aiRules === 2) {
+            const at = state.ticks - elapsedTicks
+            if (queue.length !== 1 || at % 10 || at < 20 + id * 10 || elapsedTicks < (state.chaosOrders - id) * 10) return false
+          } else if (!isFort(product) && !['shipyard', 'garrison', 'ship', 'troop'].includes(product)) return false
           queuedAi += productFor(owner, product).cost
         }
       } else if (id > state.lastDebitId || ids.has(id)) return false
@@ -77,6 +87,10 @@ function validProduction(state: GameState, budget: number): boolean {
     if (slots.size > starting[planet].slots) return false
   }
   if (d && queuedAi > d.spent) return false
+  if (d && state.aiRules === 2) {
+    const completed = state.chaosOrders - aiIds.size
+    if (d.spent - queuedAi < completed * 10 || d.spent - queuedAi > completed * 72) return false
+  }
   return spent <= budget - state.requisition && (!state.chaosOrders || state.ticks >= 20 + state.chaosOrders * 10)
 }
 
@@ -105,15 +119,22 @@ function validMovement(state: GameState, budget: number): boolean {
     if (specialists(state.rosters[planet].ground) > state.production[planet].units.troop) return false
     units += state.production[planet].units.troop
   }
-  let previous = 0
+  let previous = 0, lastRetreat = 0
   const timeMs = state.ticks * TICK_MS + state.remainderMs
   for (const flight of state.flights) {
     const { id, from, to, durationMs, remainingMs } = flight
     if (flight.manifest && (specialists(flight.manifest.fleet) > flight.ships
       || specialists(flight.manifest.troops) > flight.troops)) return false
     const route = routeBetween(from, to)
-    if (id <= previous || id > state.lastFlightId || !route || durationMs !== route.ticks * TICK_MS
+    if (id <= previous || id > state.lastFlightId || !route || durationMs !== route.ticks * TICK_MS + regroupMs(flight)
       || remainingMs > durationMs || durationMs - remainingMs > timeMs) return false
+    if (flight.retreat) {
+      const { at, battleId } = flight.retreat
+      if (flight.faction !== playerOf(state) || at !== timeMs - (durationMs - remainingMs)
+        || battleId <= lastRetreat || battleId > (battle?.id ?? state.lastBattleId)
+        || battleId === battle?.id && !battle.retreat || at === timeMs && !retreatTargets(state, from).includes(to)) return false
+      lastRetreat = battleId
+    }
     previous = id
     units += flight.ships + flight.troops
   }
@@ -139,6 +160,13 @@ export function invalidReason(state: GameState): string | null {
     return 'Fraktion gehört nicht zu dieser Kampagne.'
   }
   if (state.owners[home] === 'neutral' || state.owners[target] === 'neutral') return 'Eine Hauptwelt fehlt.'
+  if (!state.ticks || !state.lastBattleId) {
+    const original = classicState(state.build, ...active).owners
+    if (planetIds.some(id => state.owners[id] !== original[id])) return 'Der Planetenbesitz passt nicht zur Startaufstellung.'
+  }
+  if (state.owners[home] === rivalOf(state) && state.owners[target] === playerOf(state)) {
+    return 'Beide Hauptwelten können nicht gleichzeitig erobert sein.'
+  }
   if (state.log.some((entry, i, entries) => entry.tick > state.ticks || entry.tick < (entries[i - 1]?.tick ?? 0))) {
     return 'Die Zeitangaben im Meldungslog sind ungültig.'
   }

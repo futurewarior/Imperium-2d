@@ -1,13 +1,19 @@
 import type { Theatre } from '../data/archetypes'
 import { factions, type Faction } from '../data/sector'
+import { sprites } from './sprites'
 
-// Engraved icons share the map palette. All paths are local canvas geometry.
 export function fortArt(side: Faction, layer: Theatre) {
   const tile = document.createElement('canvas')
   tile.width = tile.height = 156
   tile.ariaHidden = 'true'
   const ctx = tile.getContext('2d')
   if (!ctx) throw new Error('Festungssiegel benötigt Canvas 2D')
+  if (side !== 'neutral') {
+    ctx.drawImage(sprites[side].fort[layer], 0, 0, tile.width, tile.height)
+    return tile
+  }
+
+  // The abandoned ring and ice vault belong to no faction.
   ctx.scale(3, 3)
   ctx.translate(26, 26)
   const ink = factions[side].color
@@ -43,10 +49,7 @@ export function fortArt(side: Faction, layer: Theatre) {
     relief('M-22 16L-17 -4L-9 -7H9L17 -4L22 16Z')
     relief('M-20 11H20V17H-20Z M-16 0H16V4H-16Z', '#0b111c')
   }
-  if (side === 'imperium') relief('M-10 10V-13L-7 -8L-5 -10L0 -22L5 -10L7 -8L10 -13V10Z')
-  else if (side === 'chaos') relief('M-9 10L-15 -16L-5 -7L0 -19L5 -7L15 -16L9 10Z')
-  else if (side === 'neutral') relief('M-9 10L-10 -4L0 -15L10 -4L9 10Z')
-  else relief('M-10 9L-13 -6L-7 -17L-6 -6L1 -10L8 -8L12 -16L11 9Z')
+  relief('M-9 10L-10 -4L0 -15L10 -4L9 10Z')
   relief('M-6 10V-1L0 -6L6 -1V10Z', '#0c1118')
   ctx.fillStyle = ink
   ctx.shadowColor = ink

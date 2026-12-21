@@ -28,12 +28,12 @@ export function showSiege(state: GameState, battle: Battle, issue: (command: Bat
   toggle.onclick = null
   panel.hidden = !battle.siege
   panel.replaceChildren()
-  if (!battle.siege) return
+  if (!battle.siege) return false
   const player = playerOf(state)
   const attack = player === battle.attacker
   const result = siegeRounds(battle, player, !!battle.report)!
   const { hp, rounds } = result
-  const card = fortCard(battle.defender, battle.kind, { ...battle.siege.fort, hp })
+  const card = fortCard(battle.defender, battle.kind, { ...battle.siege.fort, hp }, battle.planet)
   panel.append(card)
   const last = rounds.at(-1)
   if (last) {
@@ -42,12 +42,12 @@ export function showSiege(state: GameState, battle: Battle, issue: (command: Bat
     note.setAttribute('aria-live', 'polite')
     panel.append(note)
   }
-  if (battle.report) return
+  if (battle.report) return false
   const own = attack ? result.offense : result.defense
   const active = options(own)
   if (!active.length || (!attack && player !== battle.defender)) {
     panel.append(el('p', '', 'Keine eigenen mobilen Einheiten im Einsatz. Die Anlage kämpft automatisch.'))
-    return
+    return true
   }
   const commands = el('div', 'siege-controls')
   const source = choose('Verband', active)
@@ -71,4 +71,5 @@ export function showSiege(state: GameState, battle: Battle, issue: (command: Bat
   commands.hidden = !toggle.hidden
   panel.append(commands)
   if (rounds.length) play.focus({ preventScroll: true })
+  return false
 }

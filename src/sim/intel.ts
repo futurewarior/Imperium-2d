@@ -1,11 +1,14 @@
 import { playerOf, type Army } from '../data/addons/registry'
 import type { PlanetId } from '../data/atlas'
-import { weather } from './events'
+import { weather, type Weather } from './events'
 import { shipsAt } from './orbit'
 import type { GameState } from './state'
 
 export function travelTicks(s: GameState, route: { from: PlanetId, to: PlanetId, ticks: number }) {
-  const w = weather(s)
+  return travelDuring(weather(s), route)
+}
+
+export function travelDuring(w: Weather | null, route: { from: PlanetId, to: PlanetId, ticks: number }) {
   return route.ticks + Number(w?.kind === 'gale' && (w.planet === route.from || w.planet === route.to))
 }
 

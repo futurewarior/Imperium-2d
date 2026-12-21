@@ -1,3 +1,4 @@
+import { playerOf } from '../data/addons/registry'
 import type { Faction } from '../data/sector'
 import type { Battle } from '../sim/combat'
 import { cargoAt } from '../sim/orbit'
@@ -14,13 +15,16 @@ export function transportLoss(battle: Battle) {
 export function reportDetails(state: GameState) {
   const battle = state.battle
   if (!battle?.report) return null
-  const { planet, kind, attacker, defender, report } = battle
+  const { planet, kind, attacker, defender, report, retreat, attack, defense } = battle
   const site = state.production[planet]
   const owner = state.owners[planet]
   // Landing battles leave the attacking fleet in orbit even on defeat.
   const orbit = kind === 'ground' || report.winner === 'neutral' ? attacker : report.winner
   function balance(side: Faction, losses: number) {
     const won = report.winner === side
+    if (retreat && side === playerOf(state)) {
+      return { won, losses, survivors: (side === attacker ? attack : defense) - losses, withdrawing: true }
+    }
     return { won, losses, survivors: won ? report.survivors : 0 }
   }
   return {

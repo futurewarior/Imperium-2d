@@ -7,6 +7,8 @@ import { drawOrbitShip } from '../render/ship'
 import { hostileFort } from '../sim/defenses'
 import { knownEnemies, moveBlocker, shipsAt, type MovementCommand } from '../sim/movement'
 import type { GameState } from '../sim/state'
+import type { ConfirmLoad } from '../sim/loadAdvice'
+import { loadPanel } from './loadAdvice'
 import { showCargo } from './cargo'
 import { byId } from './dom'
 import { factionTag, orbitTag, ships, troops } from './forces'
@@ -16,7 +18,7 @@ import { routeAdvice } from './tactics'
 import { landingList } from './landingList'
 import { icon } from './icons'
 
-type Issue = (command: MovementCommand) => void
+type Issue = (command: MovementCommand | ConfirmLoad) => void
 
 function destination(from: PlanetId, to: PlanetId, state: GameState, issue: Issue) {
   const owner = state.owners[to]
@@ -97,10 +99,9 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
   review: (id: PlanetId) => void) {
   const vessel = byId<HTMLCanvasElement>('transfer-ship')
   const move = byId<HTMLButtonElement>('move')
+  const updateAdvice = loadPanel(issue)
   const updateFlights = journeyList(inspect, notice)
   const updateLandings = landingList(inspect, review)
-  const heading = byId('roster-title')
-  const badge = byId('flight-count')
   move.onclick = () => issue({ type: 'beginMove' })
   byId('cancel-move').onclick = () => issue({ type: 'cancelMove' })
   byId('change-destination').onclick = () => issue({ type: 'changeDestination' })
@@ -123,11 +124,13 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       }
     }
     if (plan?.to && (newWeather || (state.expedition && state.ticks !== previous?.ticks) || plan !== previous?.plan || state.production !== previous.production || state.cargo !== previous.cargo
+      || state.rosters !== previous.rosters || state.defenses !== previous.defenses
       || state.owners !== previous.owners || state.visitingShips !== previous.visitingShips
       || state.chaosVisitors !== previous.chaosVisitors)) {
       showForces(state, plan.to)
     }
     if (plan?.to && (plan !== previous?.plan || state.production[plan.from].units.troop !== previous.production[plan.from].units.troop
+      || state.rosters[plan.from] !== previous.rosters[plan.from] || state.owners !== previous.owners
       || state.cargo !== previous.cargo)) {
       showCargo(state, issue)
     }
@@ -146,12 +149,15 @@ export function fleetPanel(issue: Issue, inspect: (id: PlanetId) => void, notice
       byId('dock').dataset.ready = String(ready)
     }
 
+    updateAdvice(state, previous)
     updateFlights(state, previous)
     const sites = updateLandings(state, previous)
-    const title = sites && !state.flights.length ? 'Im Orbit' : 'Ankünfte'
-    if (heading.textContent !== title) heading.textContent = title
-    const total = String(sites + state.flights.length)
-    if (badge.textContent !== total) badge.textContent = total
+    for (const [type, count] of [['flight', state.flights.length], ['landing', sites]] as const) {
+      for (const suffix of ['count', 'badge']) {
+        const label = byId(type + '-' + suffix)
+        if (label.textContent !== String(count)) label.textContent = String(count)
+      }
+    }
   }
   return { refresh }
 }

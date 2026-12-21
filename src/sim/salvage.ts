@@ -18,7 +18,8 @@ export interface Field {
 export interface Receipt { readonly id: string, readonly side: Army, readonly paid: number }
 export interface Recover { type: 'recover', id: string }
 export const valueOfWreck = (side: Army) => side === 'pack-klans' ? 9 : 6
-const work = 3 * TICK_MS
+export const work = 3 * TICK_MS
+export const fieldDuration = 20 * TICK_MS
 export function cooldown(s: GameState, side: Army) {
   const prior = s.expedition?.receipts.findLast(r => r.side === side)
   return prior ? Math.max(0, prior.paid + 40 * TICK_MS - simTime(s)) : 0
@@ -51,7 +52,7 @@ function create(s: GameState, planet: PlanetId, id: string, delay: number) {
   const e = s.expedition
   if (!e?.storms || e.fields.some(f => f.planet === planet)) return s
   const open = simTime(s) + delay * TICK_MS
-  const fields = [...e.fields, { planet, id, open, end: open + 20 * TICK_MS, claim: null }]
+  const fields = [...e.fields, { planet, id, open, end: open + fieldDuration, claim: null }]
   const next = { ...s, expedition: { ...e, fields } }
   return delay ? signal(next, planet, 'Wrackwelle in 5 Ticks · 20 Ticks verfügbar') : next
 }

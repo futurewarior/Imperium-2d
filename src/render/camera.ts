@@ -1,7 +1,4 @@
-interface Point {
-  x: number
-  y: number
-}
+import { halfTarget, type Layout, type Point } from './targets'
 
 const dragThreshold = 6
 
@@ -28,6 +25,7 @@ export class Camera {
   private readonly listeners = new AbortController()
   private readonly pointers = new Map<number, Point>()
   private tapOrigin: Point | undefined
+  private layout?: Layout
   private scale = 1
   private shift = { x: 0, y: 0 }
 
@@ -49,12 +47,33 @@ export class Camera {
     return this.scale
   }
 
+  get minimum() { return this.layout?.minimum ?? 0.8 }
+
+  configure(layout: Layout) {
+    this.layout = layout
+    this.scale = Math.max(this.minimum, this.scale)
+    this.tapOrigin = undefined
+    this.constrain(this.center())
+  }
+
   private center(): Point {
     return { x: this.surface.clientWidth / 2, y: this.surface.clientHeight / 2 }
   }
 
   // The viewport center stays on the map, including after a resize.
   private constrain(center: Point): void {
+    const layout = this.layout
+    if (layout) {
+      const limit = (mid: number, shift: number, low: number, high: number, edge: number) => {
+        if (this.scale > 1) return Math.max((mid - high) * this.scale, Math.min((mid - low) * this.scale, shift))
+        const start = halfTarget - (mid + (low - mid) * this.scale)
+        const end = edge - halfTarget - (mid + (high - mid) * this.scale)
+        return Math.min(Math.max(start, end), Math.max(Math.min(start, end), shift))
+      }
+      this.shift.x = limit(center.x, this.shift.x, layout.left, layout.right, layout.area.right)
+      this.shift.y = limit(center.y, this.shift.y, layout.top, layout.bottom, layout.area.bottom)
+      return
+    }
     const limitX = center.x * this.scale
     const limitY = center.y * this.scale
     this.shift.x = Math.min(limitX, Math.max(-limitX, this.shift.x))
@@ -63,17 +82,16 @@ export class Camera {
 
   project(x: number, y: number): Point {
     const center = this.center()
-    this.constrain(center)
     return {
-      x: center.x + this.shift.x + (x - center.x) * this.scale,
-      y: center.y + this.shift.y + (y - center.y) * this.scale,
+      x: center.x + (x - center.x) * this.scale + this.shift.x,
+      y: center.y + (y - center.y) * this.scale + this.shift.y,
     }
   }
 
   private transform(from: Point, to: Point, factor: number): void {
     this.onNavigate()
     const center = this.center()
-    const next = Math.max(0.8, Math.min(2.4, this.scale * factor))
+    const next = Math.max(this.minimum, Math.min(2.4, this.scale * factor))
     const ratio = next / this.scale
     this.shift.x = to.x - center.x - (from.x - center.x - this.shift.x) * ratio
     this.shift.y = to.y - center.y - (from.y - center.y - this.shift.y) * ratio
@@ -89,8 +107,9 @@ export class Camera {
   }
 
   reset(): void {
-    this.scale = 1
+    this.scale = Math.max(1, this.minimum)
     this.shift = { x: 0, y: 0 }
+    this.constrain(this.center())
     this.tapOrigin = undefined
     this.repaint()
   }

@@ -3,7 +3,7 @@ import type { Battle } from './combat'
 import { group, strongest, type Formation } from './formations'
 import type { Seat } from '../data/atlas'
 import { canPair, defaultPlayer, seatOf } from '../data/addons/registry'
-import { chooseShot, deploy, formation, receive, shot, strength, type Hit, type Order, type Wing } from './volley'
+import { chooseShot, deploy, formation, receive, shot, strength, withdraw, type Withdrawal, type Hit, type Order, type Wing } from './volley'
 
 export const roundLimit = 8
 export type Decision = Order | 'auto'
@@ -24,7 +24,8 @@ function pair<T>(seat: Seat, left: T, right: T): Record<Seat, T> {
 export interface Verdict {
   readonly winner: Army
   readonly remaining: Formation
-  readonly reason: 'eliminated' | 'tie' | 'limit'
+  readonly reason: 'eliminated' | 'tie' | 'limit' | 'retreat'
+  readonly escaped?: Withdrawal
 }
 export interface Engagement {
   readonly initial: Board
@@ -33,7 +34,7 @@ export interface Engagement {
   readonly verdict: Verdict | null
 }
 
-type Contact = Pick<Battle, 'kind' | 'attacker' | 'defender' | 'attack' | 'defense' | 'lineup' | 'orders' | 'siege'>
+type Contact = Pick<Battle, 'kind' | 'attacker' | 'defender' | 'attack' | 'defense' | 'lineup' | 'orders' | 'siege' | 'retreat'>
 
 export function canDirect(battle: Contact) {
   return !battle.siege && battle.defender !== 'neutral' && battle.attacker !== battle.defender && battle.attack > 0 && battle.defense > 0
@@ -100,6 +101,12 @@ export function replay(battle: Contact, player: Army = defaultPlayer): Engagemen
     rounds.push(result)
     verdict = decide(battle, rounds.length, board, result.after)
     board = result.after
+  }
+  if (battle.retreat) {
+    if (battle.kind !== 'orbit' || !rounds.length || automatic || verdict) return null
+    const { rival } = board
+    verdict = { reason: 'retreat', winner: rival, remaining: formation(board[seatOf(rival, board)]),
+      escaped: withdraw(player, board[seatOf(player, board)]) }
   }
   return automatic && !verdict ? null : { initial, board, rounds, verdict }
 }

@@ -2,14 +2,15 @@ import { shadow } from '../sim/intel'
 import { activeArmies, playerOf, rivalOf, seatOf } from '../data/addons/registry'
 import { bonus, classes, classNames, unitStats, type Army, type Theatre } from '../data/classes'
 import { worlds, type Faction } from '../data/sector'
-import { assessment, forces } from '../sim/combat'
+import { siegeResult } from '../sim/siege'
+import { forces } from '../sim/combat'
 import { hostileFort } from '../sim/defenses'
 import { compare, group, join, matchup, quantity, type Formation } from '../sim/formations'
 import { embarked, planFleet } from '../sim/movement'
 import { aboardAt, fleetAt, groundAt } from '../sim/orbit'
 import type { GameState } from '../sim/state'
 import { replay } from '../sim/rounds'
-import { formation } from '../sim/volley'
+import { formation, type Withdrawal } from '../sim/volley'
 import { showRecord } from './strikes'
 import { holdsOrbit } from '../sim/support'
 import { unitArt } from './arsenal'
@@ -26,7 +27,7 @@ interface Contest {
   attack: Formation
   defense: Formation
   notice?: string | undefined
-  siege?: { won: boolean, remaining: Formation, hp: number }
+  siege?: { won: boolean, remaining: Formation, hp: number, escaped?: Withdrawal }
 }
 
 // Reports must keep using the pre-battle lineup, including defeated units.
@@ -127,8 +128,8 @@ function display(contest: Contest, report: boolean) {
   byId('compare-score').replaceChildren(score(attacker, left, friendly ? 'An Bord' : 'Angriff'),
     score(defender, right, friendly ? 'Am Boden' : 'Verteidigung'), meter, result)
   byId('compare-units').replaceChildren(
-    units(kind, attacker, attack, left, report ? won ? remaining : group(0) : null),
-    units(kind, defender, defense, right, report ? won ? group(0) : remaining : null))
+    units(kind, attacker, attack, left, report ? contest.siege?.escaped?.side === attacker ? contest.siege.escaped.fleet : won ? remaining : group(0) : null),
+    units(kind, defender, defense, right, report ? contest.siege?.escaped?.side === defender ? contest.siege.escaped.fleet : won ? group(0) : remaining : null))
 }
 
 export function comparisonPanel() {
@@ -151,13 +152,13 @@ export function comparisonPanel() {
     const match = report && mode === 'battle' && current.battle?.orders ? replay(current.battle, playerOf(current)) : null
     byId('round-record').hidden = !match
     if (match?.verdict) {
-      const { winner, remaining } = match.verdict
+      const { winner, remaining, escaped } = match.verdict
       byId('compare-title').textContent = worlds[target].name + ' · Verlauf'
       showRecord(match)
       if (match.verdict.reason === 'tie') byId('compare-score').append(label('p', rule))
       const columns = activeArmies(current).map(side => {
         const force = formation(match.initial[seatOf(side, match.initial)])
-        return units(kind, side, force, matchup(kind, force, group(0)), winner === side ? remaining : group(0))
+        return units(kind, side, force, matchup(kind, force, group(0)), escaped?.side === side ? escaped.fleet : winner === side ? remaining : group(0))
       })
       byId('compare-units').replaceChildren(...columns)
       byId('compare-rule').textContent = 'Beide Seiten handeln gleichzeitig. Treffer sind auf die LP des Ziels begrenzt. ' + rule
@@ -168,8 +169,9 @@ export function comparisonPanel() {
     if (fort && view.attack.total) {
       const data = mode === 'battle' && current.battle ? current.battle
         : { ...view, ...forces(view.attack, view.defense), siege: { fort, moves: [] } }
-      const { won, remaining } = assessment(data, playerOf(current))
-      view.siege = { won, remaining, hp: fort.hp }
+      const result = siegeResult(data, playerOf(current))
+      const hp = current.battle?.retreat ? result.fortHp : fort.hp
+      view.siege = { ...result, hp }
     }
     if (kind === 'ground' && mode === 'route' && hostileFort(current, target, 'orbit', playerOf(current))) {
       view.notice = 'Landung erst nach Ausschalten der Orbitalverteidigung'

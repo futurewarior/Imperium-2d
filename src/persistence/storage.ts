@@ -1,5 +1,5 @@
 import type { GameState } from '../sim/state'
-import { deserialize, maxBytes, serialize } from './format'
+import { deserialize, maxBytes, serialize, tooLarge, withinLimit } from './format'
 
 export interface StoragePort {
   read(): string | null
@@ -15,14 +15,44 @@ const local: StoragePort = {
 
 export type SaveStatus = 'saved' | 'unavailable' | 'invalid' | 'conflict'
 
+export interface SaveInfo {
+  storage: SaveStatus | 'stored-oversize' | 'blocked' | 'quota'
+  sizeWarning: number | 'oversize' | null
+  lastSavedTick: number | null
+}
+
+const warningBytes = Math.ceil(maxBytes * 0.9)
+export function sizeWarning(text: string): SaveInfo['sizeWarning'] {
+  if (!withinLimit(text)) return 'oversize'
+  if (text.length * 3 < warningBytes) return null
+  const size = new TextEncoder().encode(text).byteLength
+  return size >= warningBytes ? size : null
+}
+
+function failure(error: unknown) {
+  if (error instanceof DOMException) {
+    if (error.name === 'QuotaExceededError') return 'quota'
+    if (error.name === 'SecurityError' || error.name === 'NotAllowedError') return 'blocked'
+  }
+  return 'unavailable'
+}
+
 export function autosave(fresh: GameState, port: StoragePort = local) {
   let last: string | null | undefined
-  let status: SaveStatus = 'unavailable'
+  let needsConfirmation = false
+  const info: SaveInfo = { storage: 'unavailable', sizeWarning: null, lastSavedTick: null }
+
+  function status(): SaveStatus {
+    if (info.storage === 'conflict') return 'conflict'
+    if (info.storage === 'invalid' || info.storage === 'stored-oversize') return 'invalid'
+    return info.storage === 'saved' && info.sizeWarning !== 'oversize' ? 'saved' : 'unavailable'
+  }
 
   function start(): GameState {
     try {
       last = port.read()
-    } catch {
+    } catch (error) {
+      info.storage = failure(error)
       return fresh
     }
     if (last === null) {
@@ -31,47 +61,49 @@ export function autosave(fresh: GameState, port: StoragePort = local) {
     }
     const result = deserialize(last, fresh.build)
     if (!result.ok) {
-      status = 'invalid'
+      info.storage = result.reason === tooLarge ? 'stored-oversize' : 'invalid'
+      needsConfirmation = true
       return fresh
     }
-    status = 'saved'
+    info.storage = 'saved'
+    info.lastSavedTick = result.state.ticks
+    info.sizeWarning = sizeWarning(last)
     return result.state
   }
 
-  // Never silently replace an unreadable save or another tab's newer progress.
+  // Even explicit replacement must not destroy an oversized archive or another tab's progress.
   function unchanged(): boolean {
-    if (last === undefined || status === 'invalid' || status === 'conflict') return false
+    if (last === undefined || info.storage === 'conflict' || info.storage === 'stored-oversize') return false
     try {
       if (port.read() === last) return true
-      status = 'conflict'
-    } catch {
-      status = 'unavailable'
+      info.storage = 'conflict'
+    } catch (error) {
+      info.storage = failure(error)
     }
     return false
   }
 
-  function write(state: GameState, confirmedReplacement = false): SaveStatus {
-    if (!confirmedReplacement && !unchanged()) return status
+  function write(state: GameState, confirmedReplacement = false) {
     const text = serialize(state)
-    if (text.length > maxBytes) {
-      status = 'unavailable'
-      return status
-    }
+    info.sizeWarning = sizeWarning(text)
+    if (!unchanged() || info.sizeWarning === 'oversize' || needsConfirmation && !confirmedReplacement) return status()
     try {
       port.write(text)
       last = text
-      status = 'saved'
-    } catch {
-      status = 'unavailable'
+      info.lastSavedTick = state.ticks
+      info.storage = 'saved'
+      needsConfirmation = false
+    } catch (error) {
+      info.storage = failure(error)
     }
-    return status
+    return status()
   }
 
-  function check(): SaveStatus {
+  function check() {
     unchanged()
-    return status
+    return status()
   }
 
   const initial = start()
-  return { initial, restored: initial !== fresh, get status() { return status }, write, check }
+  return { initial, restored: initial !== fresh, get status() { return status() }, get info() { return { ...info } }, write, check }
 }

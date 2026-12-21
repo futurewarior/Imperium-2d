@@ -101,7 +101,7 @@
           <span data-icon="land"></span>Landung starten
         </button>
       </div>
-      <div id="journeys" aria-label="Reisende Flotten"></div>
+      <div id="journeys" role="group" aria-labelledby="travelling" aria-describedby="flight-status"></div>
       <section id="transfer" aria-label="Flotte verlegen" hidden>
         <div class="plan-top">
           <span class="kicker"><i data-icon="ship"></i>Verlegen</span>
@@ -157,6 +157,11 @@
               <span id="cargo-reason"></span>
               <strong id="cargo-info"></strong>
             </div>
+            <section id="load-advice" hidden>
+              <strong id="load-title" role="status"></strong>
+              <p id="load-summary"></p>
+              <button type="button" id="accept-load" aria-describedby="load-summary"></button>
+            </section>
             <p id="route-advice" role="status" aria-atomic="true"></p>
             <div class="confirm-row">
               <button type="button" id="change-destination">Ziel ändern</button>
@@ -171,7 +176,13 @@
           <div class="views" role="group" aria-label="Planetenansicht">
             <button type="button" id="manage" aria-controls="production">Ausbau</button>
             <button type="button" id="overview" aria-controls="planet-info">Info &amp; Routen</button>
-            <button type="button" id="roster" aria-controls="flight-board">Flotten <span id="flight-count">0</span></button>
+            <button type="button" id="roster" aria-controls="flight-board" aria-labelledby="roster-name roster-title">
+              <span id="roster-name">Flotten</span>
+              <span class="roster-badges" aria-hidden="true">
+                <span title="Unterwegs"><i data-icon="ship"></i><b id="flight-badge">0</b></span>
+                <span title="Landungsziele"><i data-icon="land"></i><b id="landing-badge">0</b></span>
+              </span>
+            </button>
           </div>
           <div>
             <button type="button" id="previous" class="square" aria-label="Vorheriger Planet" data-icon="left"></button>
@@ -180,7 +191,10 @@
         </div>
         <section id="flight-board" aria-labelledby="roster-title" hidden>
           <div class="roster-heading">
-            <h2 id="roster-title">Ankünfte</h2>
+            <h2 id="roster-title">
+              <span id="travelling">Unterwegs <b id="flight-count">0</b></span>
+              <span>Landungsziele <b id="landing-count">0</b></span>
+            </h2>
             <p id="flight-status"></p>
           </div>
           <section id="landing-choices" aria-labelledby="landing-title" hidden>
@@ -474,6 +488,20 @@
       </div>
     </div>
   </dialog>
+  <dialog id="retreat-dialog" aria-labelledby="retreat-title">
+    <div class="guide">
+      <h2 id="retreat-title">Flotte zurückziehen</h2>
+      <p id="retreat-cost"></p>
+      <label for="retreat-target">Eigenes Nachbarsystem</label>
+      <select id="retreat-target" aria-describedby="retreat-time"></select>
+      <p id="retreat-time"></p>
+      <div>
+        <button id="retreat-cancel" type="button" autofocus>Abbrechen</button>
+        <button id="retreat-confirm" type="button" class="brass">Zurückziehen</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="dialog" aria-labelledby="menu-title">
     <div class="panel-top">
       <h2 id="menu-title">Spielmenü</h2>
@@ -553,14 +581,6 @@
       <p>Tippe auf die Requisition oder bei einem Planeten auf „Wirtschaft“. Der Kodex pausiert das Spiel. Wähle auf eigenen Welten den Zehnt für mehr Einkommen oder eine Spezialisierung für schnellere Aufträge. Das Pluszeichen markiert den Zehnt, das Zahnrad die Produktion.</p>
       <h3 class="kicker">Ausbau</h3>
       <p>Wähle einen eigenen Planeten und öffne „Ausbau“. Ein Auftrag kostet sofort Requisition und reserviert bei Gebäuden einen Bauplatz. Pro Planet läuft ein Auftrag nach dem anderen. Erst fertige Gebäude schalten Einheiten frei.</p>
-      <details class="booking">
-        <summary>Testbuchung</summary>
-        <p>Die Kosten werden auch während der Pause sofort abgezogen. Diese Testbuchung löst keinen Bauauftrag aus.</p>
-        <div id="booking-balance"></div>
-        <button type="button" id="debit" aria-describedby="booking-limit"></button>
-        <div id="booking-limit"></div>
-        <output id="receipt"></output>
-      </details>
       <button class="brass" id="fit" type="button"><span data-icon="frame"></span>Karte einpassen</button>
     </div>
   </dialog>
