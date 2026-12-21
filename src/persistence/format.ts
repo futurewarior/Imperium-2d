@@ -2,6 +2,7 @@ import branding from '../data/branding.json' with { type: 'json' }
 import { replaySave } from './expedition'
 import type { BuildInfo, GameState } from '../sim/state'
 import { outcome } from '../sim/campaign'
+import { simTime } from '../sim/objectives'
 import { migrate } from './legacy'
 import { format, isSaveFile, record, version, type SaveFile } from './schema'
 import { invalidReason } from './validate'
@@ -16,7 +17,14 @@ export function withinLimit(text: string) {
 export const tooLarge = 'Der Spielstand ist größer als 4 MiB.'
 export type LoadResult = { ok: true, state: GameState } | { ok: false, reason: string }
 
-export function serialize({ build: _build, ...state }: GameState): string {
+export function serialize(game: GameState): string {
+  const { build: _build, ...state } = game
+  // At the original import point the old save already identifies its own history.
+  // Persist the handover only once the player has actually advanced past it.
+  if (state.expedition?.priorAiTiming?.untilMs === simTime(game)) {
+    const { priorAiTiming: _timing, ...expedition } = state.expedition
+    state.expedition = expedition
+  }
   return JSON.stringify({ format, version, state } satisfies SaveFile)
 }
 

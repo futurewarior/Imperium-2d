@@ -8,7 +8,7 @@ import { outcome } from '../sim/campaign'
 import { TICK_MS } from '../sim/clock'
 import { runPlayerCommand, type JournalEntry } from '../sim/commands'
 import { simTime } from '../sim/objectives'
-import { startGame, type BuildInfo, type GameState } from '../sim/state'
+import { startGame, type BuildInfo, type GameState, type PriorAiTiming } from '../sim/state'
 import { skills } from '../sim/volley'
 import { record } from './schema'
 
@@ -55,18 +55,24 @@ function same(expected: unknown, got: unknown): boolean {
     && Object.keys(expected).every(key => same(expected[key], got[key]))
 }
 
-function reach(state: GameState, at: number, split: boolean): GameState | null {
+function reach(state: GameState, at: number): GameState | null {
   let now = simTime(state)
   if (at < now) return null
   if (at === now) return state
   const resumed = runPlayerCommand(state, { type: 'pause', paused: false })
   if (!resumed.ok) return null
   let current = resumed.state
+  const prior = state.expedition?.priorAiTiming
+  const period = decisionInterval * TICK_MS
   while (now < at) {
-    // When the AI is idle, preserve the engine's fast path for long intervals.
-    const period = decisionInterval * TICK_MS
-    const elapsedMs = split && Number.isFinite(nextDecisionMs(current))
-      ? Math.min(at - now, period - now % period) : at - now
+    let elapsedMs = at - now
+    if (prior && now < prior.untilMs) {
+      // An advance must never straddle the transition to the fixed clock.
+      elapsedMs = Math.min(elapsedMs, prior.untilMs - now)
+      if (prior.cadence === 'interval' && Number.isFinite(nextDecisionMs(current))) {
+        elapsedMs = Math.min(elapsedMs, period - now % period)
+      }
+    }
     const result = runPlayerCommand(current, { type: 'advance', elapsedMs })
     if (!result.ok || simTime(result.state) !== now + elapsedMs) return null
     current = result.state
@@ -93,25 +99,41 @@ export function replaySave(v: Record<string, unknown>, build: BuildInfo): GameSt
   if (v.aiRules !== undefined && v.aiRules !== 2 || v.neutralRules !== undefined && v.neutralRules !== 1) return null
   const start = startGame(build, e.mode as Mode, e.storms, side, rival, v.aiRules, v.neutralRules)
   const { paused, speed } = v
-  function replay(split: boolean): GameState | null {
+  const historical = v.aiRules === 2 && !e.storms
+  const prior = e.priorAiTiming
+  function replay(priorAiTiming?: PriorAiTiming): GameState | null {
     let s = start
+    if (priorAiTiming && s.expedition) s = { ...s, expedition: { ...s.expedition, priorAiTiming } }
     for (const entry of journal) {
       if (entry.at > at) return null
-      const before = reach(s, entry.at, split)
+      const before = reach(s, entry.at)
       if (!before) return null
       const result = runPlayerCommand(before, entry.command)
       if (!result.ok) return null
       s = result.state
     }
-    const done = reach(s, at, split)
+    const done = reach(s, at)
     if (!done?.expedition || (!paused && (done.battle || done.expedition.warning || outcome(done)))) return null
     const { build: _build, ...snapshot } = done
-    const expected: Omit<GameState, 'build'> = { ...snapshot, paused, speed, expedition: { ...done.expedition, journal } }
-    return same(expected, v) ? { ...expected, paused: true, build } : null
+    const { priorAiTiming: _prior, ...details } = done.expedition
+    const expedition = { ...details, journal }
+    const expected = { ...snapshot, paused, speed, expedition: prior !== undefined ? { ...expedition, priorAiTiming } : expedition }
+    if (!same(expected, v)) return null
+    return { ...done, speed, paused: true, expedition: { ...done.expedition, journal } }
   }
-  // 6c5d94c can reconsider a purchase after income in a live tab, but skip that opportunity
-  // during a single long catch-up. Retry only these new games, requiring the entire state to match.
-  const original = replay(false)
-  if (original || e.storms || v.aiRules !== 2 || v.neutralRules !== 1) return original
-  return replay(true)
+
+  // A continuation has exactly one historical prefix. Its entire journal, including
+  // all purchases and the final board, must still reproduce the supplied snapshot.
+  if (prior !== undefined) {
+    if (!historical || !record(prior) || !exact(prior, 'cadence', 'untilMs')
+      || !nat(prior.untilMs) || prior.untilMs < 30 * TICK_MS || prior.untilMs >= at
+      || prior.cadence !== 'batch' && !(prior.cadence === 'interval' && v.neutralRules === 1)) return null
+    return replay({ untilMs: prior.untilMs, cadence: prior.cadence })
+  }
+  const current = replay()
+  if (current || !historical || at < 30 * TICK_MS) return current
+  // Both cadences were accepted by 002bffc. Keep them strictly behind the new clock.
+  const batch = replay({ untilMs: at, cadence: 'batch' })
+  if (batch || v.neutralRules !== 1) return batch
+  return replay({ untilMs: at, cadence: 'interval' })
 }

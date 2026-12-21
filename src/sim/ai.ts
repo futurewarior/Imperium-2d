@@ -2,9 +2,9 @@ import { operation } from './operations'
 import { cooldown, type Recover } from './salvage'
 import { strategy } from './strategy'
 import { invasionTick } from '../data/charters'
-import { capitalOf, frontOf, objectiveOf, rivalOf } from '../data/addons/registry'
+import { byArmy, capitalOf, frontOf, objectiveOf, rivalOf } from '../data/addons/registry'
 import { type PlanetId } from '../data/sector'
-import { defensePlan, productFor, type ProductId } from '../data/production'
+import { allProductIds, defensePlan, productFor, type ProductId } from '../data/production'
 import { aiBalance, orderBlocker } from './production'
 import { DAILY_INCOME } from '../data/economy'
 import { planOperation } from './aiOperations'
@@ -12,6 +12,7 @@ import { decisionInterval } from './aiPurchase'
 import { planFront } from './aiStrategy'
 import { aiView } from './aiView'
 import { TICK_MS, TICKS_PER_DAY } from './clock'
+import { simTime } from './objectives'
 import { landingBlocker } from './combat'
 import { localAt, shipsAt, withManifest, type MovePlan } from './movement'
 import { fleetAt } from './orbit'
@@ -24,6 +25,8 @@ export type AiAction =
   | { type: 'land', planet: PlanetId }
 
 export { decisionInterval }
+
+const fullBudget = byArmy(side => Math.max(...allProductIds.map(id => productFor(side, id).cost)))
 
 function plan(state: GameState, planning = false) {
   if (state.aiRules !== 2 || !state.defenses) throw new Error('Ungültige KI-Regeln für diese Partie.')
@@ -75,6 +78,17 @@ export function nextDecisionMs(state: GameState): number {
     const next = Math.max(30, ticks + decisionInterval - ticks % decisionInterval)
     const delay = (at: number) => (at - ticks) * TICK_MS - remainderMs
     if (ticks < 30 || state.expedition?.storms || state.flights.length) return delay(next)
+
+    // Income can make a different order viable before a forecast purchase is affordable.
+    // Always visit the next decision boundary, then evaluate the post-income state.
+    const history = state.expedition?.priorAiTiming
+    if (!history || simTime(state) >= history.untilMs) {
+      // No new options remain in a fully funded, idle sector. A completed job wakes it.
+      if (ticks >= invasionTick && aiBalance(state) >= fullBudget[rivalOf(state)] && !plan(state)) return Infinity
+      return delay(next)
+    }
+
+    // Replay only: reproduce the speculative jumps used up to and including 002bffc.
     const proposal = plan(state, true), balance = aiBalance(state)
     if (proposal?.type === 'order') {
       const missing = productFor(rivalOf(state), proposal.product).cost - balance

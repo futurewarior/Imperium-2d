@@ -112,7 +112,15 @@ export function freshGame(build: BuildInfo, mode: Mode = 'free', storms?: boolea
   return startGame(build, mode, storms, side, opponent, 2, 1)
 }
 
+// Only an imported campaign can carry a historical, already verified prefix.
+// The live clock never advances under this schedule.
+export interface PriorAiTiming {
+  readonly untilMs: number
+  readonly cadence: 'batch' | 'interval'
+}
+
 export interface Expedition {
+  readonly priorAiTiming?: PriorAiTiming
   readonly journal: readonly JournalEntry[]
   readonly holds: Holds
   readonly signals: readonly Signal[]
