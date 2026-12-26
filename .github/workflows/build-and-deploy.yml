@@ -33,7 +33,7 @@ jobs:
           path: dist-offline/vespera-im-schatten-von-varkos.html
           archive: false
           if-no-files-found: error
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist-pages
 
