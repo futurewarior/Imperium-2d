@@ -1,6 +1,7 @@
 import { playerOf } from '../data/addons/registry'
 import { factions, neighbours, worlds, type PlanetId } from '../data/sector'
 import { portrait } from '../render/chart'
+import { previewLoad } from '../sim/loadAdvice'
 import { outcome } from '../sim/campaign'
 import { travelSeconds } from '../sim/clock'
 import { landingBlocker, type BattleCommand } from '../sim/combat'
@@ -93,7 +94,7 @@ function sourceButton(state: GameState, from: PlanetId, to: PlanetId, issue: (co
   action.append('Route prüfen', icon('right'))
   button.append(planet, title, eta, force, projection, action)
   button.onclick = () => issue({ type: 'previewSupport', from, to })
-  return { button, eta, force, projection }
+  return { button, eta, force, projection, preview: previewLoad() }
 }
 
 export function supportPanel(issue: (command: SupportPreview) => void, pause: () => void,
@@ -148,11 +149,16 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
       row.force.textContent = route.ships + (route.ships === 1 ? ' Schiff' : ' Schiffe') + ' · '
         + amount + (amount === 1 ? ' Trupp' : ' Trupps') + (aboard ? ' an Bord' : ' einladen')
       const projection = landingBalance(state, to, reinforcement(state, from, load))
-      row.projection.classList.toggle('risk', projection.missing > 0)
-      row.projection.replaceChildren(icon(projection.missing ? 'warning' : 'check'), landingAdvice(projection))
+      const advice = row.preview(state, from, to)
+      const alternative = projection.missing > 0 && advice.kind === 'suggestion'
+      const warning = advice.kind === 'contact' ? 'Feind im Anflug' : advice.kind === 'blocked' ? 'Landung gesperrt' : ''
+      const risk = !!warning || (projection.missing > 0 && !alternative)
+      const text = warning || (alternative ? 'Sieg mit anderer Ladung möglich' : landingAdvice(projection))
+      row.projection.classList.toggle('risk', risk)
+      row.projection.replaceChildren(icon(risk ? 'warning' : 'check'), text)
     }
     byId('support-hint').textContent = routes.length
-      ? 'Jede Route zählt für sich. Erst „Flotte senden“ erteilt den Auftrag.'
+      ? '„Route prüfen“ zeigt die Vorauswahl und mögliche Alternativen. Erst „Flotte senden“ startet den Flug.'
       : 'Keine eigene Flotte mit Trupps auf den Nachbarwelten ' + neighbours(to).map(id => worlds[id].name).join(', ') + '.'
   }
 
@@ -163,13 +169,14 @@ export function supportPanel(issue: (command: SupportPreview) => void, pause: ()
       clock.setAttribute('aria-label', paused ? 'Partie fortsetzen' : 'Partie pausieren')
     }
     const forcesChanged = !before || (!!state.expedition && state.ticks !== before.ticks) || state.production !== before.production || state.owners !== before.owners
+      || state.rosters !== before.rosters || state.defenses !== before.defenses
       || state.cargo !== before.cargo || state.visitingShips !== before.visitingShips || state.chaosVisitors !== before.chaosVisitors
     if (forcesChanged) {
       showNavigation(state)
       showBalance(state, selected)
       actions.hidden = landingBalance(state, selected).missing > 0 || !!landingBlocker(state, selected)
     }
-    if (forcesChanged || speed !== before.speed) showRoutes(state, selected)
+    if (forcesChanged || state.flights !== before.flights || speed !== before.speed) showRoutes(state, selected)
     if (forcesChanged || state.flights !== before?.flights || speed !== before.speed) showIncoming(state, selected)
     const supplied = state.flights.some(f => f.to === selected && f.faction === playerOf(state) && f.troops > 0)
     byId('support-available').hidden = !rows.size && (!actions.hidden || supplied)

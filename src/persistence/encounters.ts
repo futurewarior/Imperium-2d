@@ -1,8 +1,9 @@
 import { opposing, playerOf } from '../data/addons/registry'
 import { planetIds } from '../data/sector'
 import { settlement, battleOutcome, type Battle } from '../sim/combat'
-import { fortAt } from '../sim/defenses'
+import { fortAt, neutralFort } from '../sim/defenses'
 import { siegeRounds } from '../sim/siege'
+import { retreatTargets } from '../sim/retreat'
 import { replay } from '../sim/rounds'
 import { group, specialists, type Formation } from '../sim/formations'
 import { aboardAt, fleetAt, groundAt, shipsAt } from '../sim/orbit'
@@ -25,7 +26,7 @@ function consistent(state: GameState, battle: Battle): boolean {
   if (battle.siege) {
     const { fort } = battle.siege
     if (!state.defenses || battle.orders || (kind === 'orbit' && owner !== defender)
-      || (defender === 'neutral' && (planet !== 'nivis' || fort.tier !== 1))) return false
+      || (defender === 'neutral' && !neutralFort(planet, kind, fort.tier, state.neutralRules))) return false
     const match = siegeRounds(battle, playerOf(state), !!report)
     if (!match || !!report !== match.done) return false
     const hp = report ? match.hp : fort.hp
@@ -33,6 +34,14 @@ function consistent(state: GameState, battle: Battle): boolean {
   } else if (site && !(kind === 'orbit' && owner === 'neutral' && defense && defender !== 'neutral')) return false
   const result = report ? settlement(battle, playerOf(state)) : null
   const left = result ? result.remaining : group(0)
+  if (battle.retreat) {
+    const { to, cargo } = battle.retreat, flight = state.flights.at(-1)
+    if (!result?.escaped || !report || !retreatTargets(state, planet).includes(to)
+      || report.winner !== playerOf(state) && report.cargoLost !== 0 || !flight || flight.id !== state.lastFlightId
+      || flight.retreat?.battleId !== battle.id || flight.from !== planet || flight.to !== to
+      || flight.remainingMs !== flight.durationMs || !same(result.escaped.fleet, group(flight.ships, flight.manifest?.fleet))
+      || !same(cargo, group(flight.troops, flight.manifest?.troops))) return false
+  }
   if (report && result) {
     const expected = battleOutcome(battle, result)
     if (report.winner !== expected.winner || report.survivors !== expected.survivors

@@ -1,5 +1,7 @@
 import { classArt } from '../assets/sprites/classes'
+import { frontier } from '../assets/sprites/frontier'
 import { fleets } from '../assets/sprites/fleets'
+import { forts } from '../assets/sprites/forts'
 import { ground } from '../assets/sprites/ground'
 import { planetArt } from '../assets/sprites/planets'
 import { perPlanet } from '../data/sector'
@@ -23,6 +25,11 @@ function loadSide(side: ArtId) {
     orbit: load(side + ' / orbit', fleets[side].orbit),
     troop: load(side + ' / troop', ground[side].troop),
     garrison: load(side + ' / garrison', ground[side].garrison),
+    shipyard: load(side + ' / shipyard', ground[side].shipyard),
+    fort: {
+      orbit: load(side + ' / fort-orbit', forts[side].orbit),
+      ground: load(side + ' / fort-ground', forts[side].ground),
+    },
     frigate: load(side + ' / frigate', classArt[side].ship),
     infantry: load(side + ' / infantry', classArt[side].troop),
     cruiser: load(side + ' / cruiser', classArt[side].cruiser),
@@ -36,4 +43,5 @@ function loadSide(side: ArtId) {
 const sets = { imperium: loadSide('imperium'), chaos: loadSide('chaos'), klans: loadSide('klans') }
 export const sprites = byArmy(id => sets[packs[id].art])
 export const planets = perPlanet(id => load(id, planetArt[id]))
+for (const [id, url] of Object.entries(frontier)) load(id, url)
 await Promise.all(ready)

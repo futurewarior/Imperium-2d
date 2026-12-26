@@ -1,6 +1,20 @@
-# Imperium 2D
+# Vespera: Im Schatten von Varkos
 
 [Im Browser spielen](https://futurewarior.github.io/Imperium-2d/) · [Offline-Ausgabe in GitHub Actions](https://github.com/futurewarior/Imperium-2d/actions/workflows/build-and-deploy.yml)
+
+Die Partie öffnet sich pausiert auf der Sternenkarte. Tippe auf das Wappen links oben oder wähle **Spielmenü → Neue Partie · Szenarien**. Erst **Neu beginnen** ersetzt die laufende Partie. Der Kodex enthält weiterhin alle 54 Originaleinträge.
+
+## Mit einem älteren Spielstand umziehen
+
+Die neue Offline-Datei heißt `vespera-im-schatten-von-varkos.html`. Je nach Browser kann unter `file://` bereits ein anderer Dateiname oder Speicherort zu einem eigenen lokalen Speicher führen. Behalte die bisherige `imperium-2d.html`, bis du deine Partie erfolgreich übertragen hast.
+
+1. Öffne die alte HTML-Datei am bisherigen Speicherort im selben Browser. Wähle **Spielmenü → JSON exportieren**.
+2. Öffne die neue Datei und wähle **Spielmenü → JSON importieren**. Auch JSON-Dateien mit dem alten Namen werden erkannt.
+3. Kontrolliere Fraktionen, Spieltag und Requisition in der Vorschau. Bestätige mit **Laden**. Die Partie bleibt pausiert.
+
+Der GitHub-Pages-Link und der Autosave-Schlüssel `imperium-2d:autosave` bleiben bestehen. Die JSON-Kennung lautet weiterhin `imperium-2d`. Das Spiel speichert in v4 und übernimmt beim Laden ältere Formate von v1 bis v3. Neue Downloads heißen `vespera-im-schatten-von-varkos-tag-<Spieltag>-<Zeitstempel>.json`.
+
+## Historische Grafikvorschau
 
 [Handytest der Grafikversion v2.0.1](https://futurewarior.github.io/Imperium-2d/v2.0.1/) · [Quellstand 5586d0d](https://github.com/futurewarior/Imperium-2d/tree/5586d0da1701e131fb917c7245660576cecd16c3)
 
@@ -319,7 +333,7 @@ npm run verify
 npm run package:artifacts
 ```
 
-Playwright testet die einzelne HTML-Datei über `file://` ohne Netzwerk. Das Packaging vergleicht den SHA-256-Wert von `dist-pages/index.html` und `dist-offline/imperium-2d.html` mit dem geprüften Build. Für die manuelle Abnahme reicht die Offline-Datei in einem leeren Ordner.
+Playwright testet die einzelne HTML-Datei unter ihrem neuen Namen über `file://` ohne Netzwerk. Die Paketierung kopiert den geprüften Build nach `dist-pages/index.html` und `dist-offline/vespera-im-schatten-von-varkos.html` und vergleicht beide SHA-256-Werte mit dem Original. Für die manuelle Abnahme reicht die Offline-Datei in einem leeren Ordner.
 
 ### Archiv abnehmen
 

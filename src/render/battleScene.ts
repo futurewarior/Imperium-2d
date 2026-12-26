@@ -91,7 +91,7 @@ export function battleScene(canvas: HTMLCanvasElement, battle: Battle, ground: G
     if ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.attacker) {
       drawOrbitShip(ctx, battle.attacker, 214, 129, 342, false, remaining ?? battle.lineup?.offense)
     }
-    if (battle.defender !== 'neutral' && battle.defense > 0 && ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.defender)) {
+    if (battle.defender !== 'neutral' && battle.defense > 0 && (!battle.retreat || remaining?.total !== 0) && ((!battle.lineup && !remaining) || !battle.report || battle.report.winner === battle.defender)) {
       drawOrbitShip(ctx, battle.defender, width - 214, 129, 342, true, remaining ?? battle.lineup?.defense)
     }
     return null

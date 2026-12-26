@@ -35,6 +35,8 @@ export function emptyRosters() {
 
 // Missing campaign keys describe the original v4 start.
 export interface GameState extends Session {
+  readonly aiRules?: 2
+  readonly neutralRules?: 1
   readonly expedition?: Expedition
   readonly selected: PlanetId
   readonly paused: boolean
@@ -65,8 +67,12 @@ export interface GameState extends Session {
 
 const emptyOrbit = () => perPlanet(() => 0)
 
-export function initialState(build: BuildInfo, player: Army = defaultPlayer, opponent?: Army): GameState {
-  return { ...classicState(build, player, opponent), defenses: defensesForStart() }
+export function initialState(build: BuildInfo, player: Army = defaultPlayer, opponent?: Army,
+  aiRules?: 2, neutralRules?: 1): GameState {
+  if (aiRules !== undefined && aiRules !== 2) throw new Error('Unbekannte KI-Regeln.')
+  if (neutralRules !== undefined && neutralRules !== 1) throw new Error('Unbekannte Regeln für neutrale Welten.')
+  return { ...classicState(build, player, opponent), defenses: defensesForStart(undefined, neutralRules),
+    ...(aiRules !== undefined && { aiRules }), ...(neutralRules !== undefined && { neutralRules }) }
 }
 
 // Also used by migration tests to replay the original, unfortified starts.
@@ -93,14 +99,28 @@ export function classicState(build: BuildInfo, player: Army = defaultPlayer, opp
   }
 }
 
-// No extension on a standard skirmish. Its v4 representation stays identical.
-export function startGame(build: BuildInfo, mode: Mode, storms = mode !== 'free', side?: Army, opponent?: Army): GameState {
-  const match = mode === 'free' ? initialState(build, side, opponent)
-    : initialState(build, scenarios[mode].player, scenarios[mode].rival)
+// Missing identifiers always reconstruct the historic rules, including in expedition journals.
+export function startGame(build: BuildInfo, mode: Mode, storms = mode !== 'free', side?: Army, opponent?: Army,
+  aiRules?: 2, neutralRules?: 1): GameState {
+  const match = mode === 'free' ? initialState(build, side, opponent, aiRules, neutralRules)
+    : initialState(build, scenarios[mode].player, scenarios[mode].rival, aiRules, neutralRules)
   return mode === 'free' && !storms ? match : { ...match, expedition: { mode, storms, holds: emptyHolds, signals: [], warning: null, fields: [], receipts: [], journal: [] } }
 }
 
+// The only entry point for newly created games.
+export function freshGame(build: BuildInfo, mode: Mode = 'free', storms?: boolean, side?: Army, opponent?: Army) {
+  return startGame(build, mode, storms, side, opponent, 2, 1)
+}
+
+// Only an imported campaign can carry a historical, already verified prefix.
+// The live clock never advances under this schedule.
+export interface PriorAiTiming {
+  readonly untilMs: number
+  readonly cadence: 'batch' | 'interval'
+}
+
 export interface Expedition {
+  readonly priorAiTiming?: PriorAiTiming
   readonly journal: readonly JournalEntry[]
   readonly holds: Holds
   readonly signals: readonly Signal[]

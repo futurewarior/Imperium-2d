@@ -1,3 +1,4 @@
+import branding from '../src/data/branding.json' with { type: 'json' }
 import { serialize } from '../src/persistence/format'
 import { saveKey } from '../src/persistence/storage'
 import { classicState } from '../src/sim/state'
@@ -17,7 +18,8 @@ export async function checkLayout(page: Page) {
       '#modes, #storms, #orders-dialog, #warning-dialog, #objectives, #live-events, #event-history, .bulletin, .signals, '
       + '#siege-panel, .siege-controls, .fort-card, .fort-order, #fort-panel, #fort-intel, body, html, #details, #production, .product, #dock, #transfer, .destination, .journey, '
       + '#landing, #battle, #forces, #cargo-picker, .cargo-controls, #cargo-summary, #cargo-empty, #load-troops, '
-      + '.command, .mission, .plan-top, #cancel-move, #destinations, #campaign-result, #log-dialog, '
+      + '.command, .brand, h1, #game-title, #offline-transfer, #archive header, #archive-game-title, '
+      + '.mission, .plan-top, #cancel-move, #destinations, #campaign-result, #log-dialog, '
       + '#ground-panel, .product-art, #attack, #defense, #flight-board, #journeys, .views, #target-control, '
       + '#report-garrison, #garrison-control, #log-list button, #battle .control-summary, #battle .battle-top, '
       + '#log-list, #log-filters button, #report-cargo-loss, .roster-heading, .flight-id, .journey-state, '
@@ -63,8 +65,9 @@ export async function openClassicOffline(page: Page, exercise: () => Promise<voi
 
 export async function openOffline(page: Page, exercise: () => Promise<void>) {
   const context = page.context()
-  const dir = await mkdtemp(join(tmpdir(), 'imperium-'))
-  const offline = join(dir, 'imperium-2d.html')
+  const dir = await mkdtemp(join(tmpdir(), 'vespera-'))
+  const filename = branding.fileStem + '.html'
+  const offline = join(dir, filename)
   const url = pathToFileURL(offline).href
   const unexpected: string[] = []
   const errors: string[] = []
@@ -77,7 +80,7 @@ export async function openOffline(page: Page, exercise: () => Promise<void>) {
   try {
     // The smoke test precedes packaging. Test a fresh copy, never an old artifact.
     await copyFile('dist/index.html', offline)
-    expect(await readdir(dir)).toEqual(['imperium-2d.html'])
+    expect(await readdir(dir)).toEqual([filename])
     await context.setOffline(true)
     await page.goto(url)
     // The game mounts the map after decoding its embedded sprites.

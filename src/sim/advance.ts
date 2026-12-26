@@ -5,7 +5,7 @@ import { fortProducts, isFort } from '../data/defenses'
 import { playerOf } from '../data/addons/registry'
 import { jobDuration, dailyIncome } from './charters'
 import { planetIds } from '../data/sector'
-import { chooseAction, nextDecisionMs, type AiAction } from './ai'
+import { decisionInterval, chooseAction, nextDecisionMs, type AiAction } from './ai'
 import { dayOf, TICK_MS } from './clock'
 import { record } from './campaign'
 import { detectContacts } from './combat'
@@ -91,7 +91,9 @@ export function advance(
       current = record({ ...current, paused: true, plan: null }, 'victory', 'nivis', playerOf(current))
       break
     }
-    if (!current.battle && step === decisionMs) {
+    // A scheduled arrival or completion can wake an idle planner on the decision tick itself.
+    const wake = current.aiRules === 2 && orbitChanged && ticks >= 30 && ticks % decisionInterval === 0 && !current.remainderMs
+    if (!current.battle && (step === decisionMs || wake)) {
       const action = chooseAction(current)
       if (action) {
         const response = submit(current, action)

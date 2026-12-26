@@ -49,11 +49,15 @@ test('Flottenübersicht trennt Ladung, Restzeit und Inspektion zweier Flüge auc
     if (isMobile) {
       for (const [width, height] of [[320, 568], [568, 320]] as const) {
         await page.setViewportSize({ width, height })
-        await page.clock.runFor(64)
-        await expect(rows.first()).toBeInViewport({ ratio: 1 })
-        await expect(rows.last()).toBeInViewport({ ratio: 1 })
-        await checkLayout(page)
+        for (const size of [15, 19.5]) {
+          await page.evaluate(px => { document.documentElement.style.fontSize = px + 'px' }, size)
+          await page.clock.runFor(64)
+          await expect(rows.first()).toBeInViewport({ ratio: 1 })
+          await expect(rows.last()).toBeInViewport({ ratio: 1 })
+          await checkLayout(page)
+        }
       }
+      await page.evaluate(() => { document.documentElement.style.removeProperty('font-size') })
     }
     await press('#flight-board .journey:last-child')
     await expect(board).toBeHidden()
@@ -72,7 +76,8 @@ test('Flottenübersicht trennt Ladung, Restzeit und Inspektion zweier Flüge auc
     await page.clock.fastForward(1000)
     await expect(board).toContainText('Keine Flotten unterwegs')
     await expect(rows).toHaveCount(0)
-    await expect(page.locator('#flight-count')).toHaveText('2')
+    await expect(page.locator('#flight-count')).toHaveText('0')
+    await expect(page.locator('#landing-count')).toHaveText('2')
     const site = board.locator('[data-site=helion]')
     await expect(site.locator('.faction-tag.neutral')).toHaveText('Neutral')
     await expect(site).toContainText('1 Bodentrupp an Bord')
@@ -98,7 +103,8 @@ test('Flottenübersicht trennt Ladung, Restzeit und Inspektion zweier Flüge auc
     await press('#resolve-battle')
     await press('#close-battle')
     await expect(page.locator('#summary-owner')).toHaveText('Imperium')
-    await expect(page.locator('#flight-count')).toHaveText('1')
+    await expect(page.locator('#flight-count')).toHaveText('0')
+    await expect(page.locator('#landing-count')).toHaveText('1')
     await expect(board.locator('[data-site=helion]')).toHaveCount(0)
     await expect(board.locator('[data-review=lyra]')).toHaveCount(1)
   })

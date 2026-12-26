@@ -106,11 +106,8 @@
   #transfer:has(#preview:not([hidden])) :is(.kicker, #transfer-ship) { display: none }
   .plan-body:has(#preview:not([hidden])) { padding-block: 0 3px }
   .plan-body:has(#preview:not([hidden])) .trip-title {
-    align-items: flex-start;
-    justify-content: center;
-    flex-direction: column;
-    gap: 0;
     min-height: 44px;
+    gap: 2px;
   }
   #itinerary { font-size: 16px }
   #cancel-move { font-size: 13px; gap: 3px }
@@ -153,4 +150,26 @@
   #cargo-picker.mixed .cargo-controls, #cargo-picker.mixed #cargo-summary { padding-block: 3px }
   #cargo-picker.mixed .load-row:not([hidden]) { min-height: 46px; padding-block: 0 }
   #preview:has(.mixed:not([hidden])) dl > div { padding-block: 4px }
+}
+
+#load-advice:not([hidden]) {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px;
+  margin-bottom: 10px; padding: 9px 10px; background: #10232e;
+  border: 1px solid #47717e; border-left: 3px solid var(--warp);
+  font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere;
+}
+#load-title { color: var(--gold); font-size: 1rem }
+#load-summary { white-space: pre-line; color: #d3dee9; font-variant-numeric: tabular-nums }
+#accept-load { color: var(--warp); background: #193444; border: 1px solid #52828e; padding: 5px; font-weight: 600 }
+#accept-load[hidden] { display: none }
+#accept-load:disabled { opacity: 1; background: transparent; color: #b7c8d6; border-color: var(--line) }
+#transfer:has(#load-advice:not([hidden])) { scroll-padding-bottom: 56px }
+@media (hover: hover) {
+  #accept-load:enabled:hover { background: #25485b; border-color: var(--warp) }
+}
+@media (max-width: 900px) and (min-height: 511px) {
+  #inspector.planning:has(#load-advice:not([hidden])) { max-height: 90% }
+}
+@media (max-width: 440px), (max-height: 510px) and (max-width: 960px) {
+  #load-advice:not([hidden]) { gap: 3px; padding: 6px 8px; margin-bottom: 6px }
 }

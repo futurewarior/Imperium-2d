@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertGameAsset } from '../scripts/media-policy'
 import { artIds } from '../src/data/addons/contract'
+import { frontier } from '../src/assets/sprites/frontier'
 import { fleets } from '../src/assets/sprites/fleets'
 import { ground } from '../src/assets/sprites/ground'
 import { planetArt } from '../src/assets/sprites/planets'
@@ -14,6 +15,19 @@ import { initialState } from '../src/sim/state'
 import { orbitStatus } from '../src/ui/forces'
 
 describe('Sternenkarte und Spielgrafiken', () => {
+  it('enthält 56 unterschiedliche WebPs und lässt die neun Grenzraum-Motive inaktiv', () => {
+    const dir = 'src/assets/sprites'
+    const files = readdirSync(dir).filter(name => name.endsWith('.webp'))
+    expect(files).toHaveLength(56)
+    expect(new Set(files.map(file => readFileSync(resolve(dir, file), 'base64'))).size).toBe(56)
+    expect(Object.keys(frontier)).toHaveLength(9)
+    for (const [id, src] of Object.entries(frontier)) {
+      expect(planetIds).not.toContain(id)
+      const bytes = readFileSync(resolve(dir, id + '.webp'), 'base64')
+      expect(src === 'data:image/webp;base64,' + bytes, id).toBe(true)
+    }
+  })
+
   it('erzeugt reproduzierbare Texturen unabhängig vom Zufall der Sterne', () => {
     const field = () => Array.from({ length: 64 }, (_, n) => fractal(n * .11, -n * .37))
     const first = field()
@@ -24,10 +38,10 @@ describe('Sternenkarte und Spielgrafiken', () => {
     expect(Array.from({ length: 32 }, generator(897))).toEqual(points)
   })
 
-  it('verwendet pro Fraktion eigene Grafiken für Karte, Orbit, Trupp und Garnison', () => {
+  it('verwendet pro Fraktion eigene Grafiken für Karte, Orbit, Trupp, Garnison und Werft', () => {
     const views = Object.values(fleets).flatMap(fleet => [fleet.map, fleet.orbit])
-    const units = Object.values(ground).flatMap(side => [side.troop, side.garrison])
-    expect(new Set([...views, ...units]).size).toBe(4 * artIds.length)
+    const surface = Object.values(ground).flatMap(side => [side.troop, side.garrison, side.shipyard])
+    expect(new Set([...views, ...surface]).size).toBe(5 * artIds.length)
     expect(new Set(artIds.map(id => fleets[id].engine)).size).toBe(artIds.length)
   })
 

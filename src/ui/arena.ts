@@ -40,7 +40,7 @@ export function arenaPanel(issue: (command: BattleCommand) => void) {
     }
     byId('reserve-note').textContent = !board[seatOf(player, board)].reserve ? 'Reserve verbraucht · Salve frei'
       : order.skill === 'guard' ? 'Reserve · blockiert den Gegentreffer'
-      : order.skill === 'boost' ? 'Reserve · +' + boostPower + ' je eigener Einheit'
+      : order.skill === 'boost' ? 'Impuls · +' + boostPower + ' je eingesetzter Einheit'
       : '1 Reserve für Impuls oder Schutz'
     strike(byId('own-strike'), player, round[seatOf(player, board)])
     const enemy = board.rival

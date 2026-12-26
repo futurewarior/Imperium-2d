@@ -30,7 +30,7 @@ export function showRecord({ rounds, verdict, board }: Engagement) {
   if (!verdict) return
   const score = document.createElement('div')
   score.className = 'counter-result'
-  const reason = verdict.reason === 'limit' ? 'LP-Vorsprung' : verdict.reason === 'tie' ? 'Gleichstand' : 'Gegenseite besiegt'
+  const reason = verdict.escaped ? 'Rückzug' : verdict.reason === 'limit' ? 'LP-Vorsprung' : verdict.reason === 'tie' ? 'Gleichstand' : 'Gegenseite besiegt'
   score.append(factionTag(verdict.winner), 'gewinnt · ' + reason)
   byId('compare-score').replaceChildren(score)
   const sides = activeArmies(board)
@@ -52,7 +52,8 @@ export function showRecord({ rounds, verdict, board }: Engagement) {
     record.append(row)
   }
   const end = document.createElement('p')
-  end.textContent = !strength(board[seatOf(verdict.winner, board)]) ? 'Beide Seiten bei 0 LP. Eine Einheit überlebt gemäß Gleichstandsregel.'
+  end.textContent = verdict.escaped ? 'Rückzug nach Runde ' + rounds.length + ' · Nachhutverlust ' + verdict.escaped.lost
+    : !strength(board[seatOf(verdict.winner, board)]) ? 'Beide Seiten bei 0 LP. Eine Einheit überlebt gemäß Gleichstandsregel.'
     : verdict.reason === 'eliminated' ? 'Die unterlegene Seite hat alle Einheiten verloren.'
     : 'Nach Runde acht scheidet die unterlegene Seite mit allen verbliebenen Einheiten aus.'
   record.append(end)

@@ -14,7 +14,7 @@
   #pause-icon svg { width: 23px; height: 23px }
 }
 @media (max-width: 1150px) {
-  .command { padding: 0 16px; height: 68px }
+  .command { padding: 0 16px; min-height: 68px }
   .crest { width: 46px }
   h1 { font-size: 19px; letter-spacing: 2px }
   #clock { font-size: 10px; letter-spacing: .9px; gap: 6px }
@@ -83,8 +83,7 @@
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas: "brand actions" "mission resources";
-    grid-template-rows: 54px 43px;
-    height: 98px;
+    grid-template-rows: minmax(54px, auto) 45px;
     padding: 0 13px;
     column-gap: 8px;
     row-gap: 0;
@@ -113,7 +112,8 @@
   .brand { gap: 8px }
   .crest { width: 40px; height: 40px }
   h1 { font-size: 17px; letter-spacing: 1.6px }
-  #version { font-size: 10px; letter-spacing: .6px; margin-top: 4px }
+  h1 span { font-size: .86rem; letter-spacing: 0 }
+  #version { font-size: 10px; letter-spacing: .6px; margin-top: 2px }
   .map-heading { left: 17px; top: 17px }
   .map-heading h2 { font-size: 20px; letter-spacing: 2px; margin-top: 3px }
   .map-heading .kicker { font-size: 9px; gap: 6px }
@@ -126,8 +126,7 @@
   .command {
     grid-template-columns: minmax(0, 1fr) max-content 44px 44px;
     grid-template-areas: "brand status pause menu" "resources resources speeds speeds" "mission mission mission mission";
-    grid-template-rows: 55px 51px 31px;
-    height: 138px;
+    grid-template-rows: minmax(55px, auto) 51px 45px;
     column-gap: 7px;
     padding: 0 10px;
   }
@@ -157,8 +156,16 @@
   #income, #ticks { font-size: 11px }
   .cycle { padding-left: 6px }
 }
+@media (max-height: 510px) and (min-width: 550px) and (max-width: 960px) {
+  /* At 320px height, landing and travel together leave exactly 92px for the map. */
+  .command { grid-template-rows: minmax(48px, auto) 45px }
+  .brand { padding-block: 0 }
+  .crest { height: 44px }
+  h1 { font-size: 16px; line-height: 1 }
+  h1 span { font-size: .86rem; line-height: 1.06 }
+  #version { font-size: 10px; margin-top: 1px }
+}
 @media (max-height: 510px) and (min-width: 550px) and (max-width: 960px) and (orientation: landscape) {
-  .command { grid-template-rows: 48px 39px; height: 88px }
   .atlas { margin-bottom: 57px }
   #fold { height: 56px }
   #mini { width: 60px; height: 40px }

@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#090f18" />
-  <title>Imperium 2D · Vespera</title>
+  <title>%GAME_NAME%: %GAME_SUBTITLE%</title>
+  <meta name="application-name" content="%GAME_NAME%: %GAME_SUBTITLE%" />
   <link rel="icon" href="data:," />
   <script type="module" src="/src/main.ts"></script>
 </head>
@@ -13,7 +14,7 @@
     <div class="brand">
       <span id="commander-mark"></span>
       <button id="faction-open" type="button" aria-haspopup="dialog" aria-controls="dialog" title="Fraktion wählen"></button>
-      <div><h1>Imperium <span>2D</span></h1><div id="version"></div></div>
+      <div><h1>%GAME_NAME%: <span>%GAME_SUBTITLE%</span></h1><div id="version"></div></div>
     </div>
     <div class="mission">
       <button id="focus-target" type="button" aria-pressed="false" aria-describedby="focus-help">
@@ -34,7 +35,7 @@
           <span class="amount"><strong id="requisition" aria-labelledby="reserve-label"></strong><span id="income"></span></span>
         </span>
       </button>
-      <div class="cycle">
+      <div class="cycle" id="day-cycle">
         <div class="date"><span id="day"></span><span id="ticks"></span></div>
         <div id="progress" role="progressbar" aria-label="Spieltag" aria-valuemin="0"></div>
       </div>
@@ -100,7 +101,7 @@
           <span data-icon="land"></span>Landung starten
         </button>
       </div>
-      <div id="journeys" aria-label="Reisende Flotten"></div>
+      <div id="journeys" role="group" aria-labelledby="travelling" aria-describedby="flight-status"></div>
       <section id="transfer" aria-label="Flotte verlegen" hidden>
         <div class="plan-top">
           <span class="kicker"><i data-icon="ship"></i>Verlegen</span>
@@ -114,9 +115,24 @@
             <canvas width="216" height="144" id="target-art"></canvas>
           </div>
           <div class="trip-title">
-            <h2 id="itinerary"></h2>
-            <span id="embarking"></span>
+            <div class="trip-heading">
+              <h2 id="itinerary"></h2>
+              <div id="ship-summary" role="status" aria-atomic="true">
+                <span id="embarking"></span><span id="ship-stats"></span>
+              </div>
+            </div>
+            <button type="button" id="ship-toggle" aria-label="Schiffe auswählen" aria-controls="ship-picker" aria-expanded="false" hidden>
+              <span>Auswahl</span><i data-icon="right"></i>
+            </button>
           </div>
+          <div id="ship-picker" role="group" aria-label="Schiffe auswählen" hidden>
+            <div id="ship-classes"></div>
+            <div class="ship-footer">
+              <span id="ships-left"></span>
+              <button type="button" id="ships-all" aria-label="Alle Schiffe mitnehmen">Alle</button>
+            </div>
+          </div>
+          <p id="ships-aboard" hidden></p>
           <div id="choices">
             <p>Wähle ein markiertes Ziel auf der Karte oder in der Liste.</p>
             <div id="destinations"></div>
@@ -156,11 +172,16 @@
               <span id="cargo-reason"></span>
               <strong id="cargo-info"></strong>
             </div>
+            <section id="load-advice" hidden>
+              <strong id="load-title" role="status"></strong>
+              <p id="load-summary"></p>
+              <button type="button" id="accept-load" aria-describedby="load-summary"></button>
+            </section>
             <p id="route-advice" role="status" aria-atomic="true"></p>
             <div class="confirm-row">
               <button type="button" id="change-destination">Ziel ändern</button>
               <button type="button" id="route-tactics" aria-haspopup="dialog" aria-controls="comparison">Konter</button>
-              <button type="button" id="send-fleet" class="brass" aria-describedby="itinerary travel-time route-advice"><span data-icon="ship"></span>Flotte senden</button>
+              <button type="button" id="send-fleet" class="brass" aria-describedby="itinerary ship-summary ships-aboard travel-time route-advice"><span data-icon="ship"></span>Flotte senden</button>
             </div>
           </div>
         </div>
@@ -170,7 +191,13 @@
           <div class="views" role="group" aria-label="Planetenansicht">
             <button type="button" id="manage" aria-controls="production">Ausbau</button>
             <button type="button" id="overview" aria-controls="planet-info">Info &amp; Routen</button>
-            <button type="button" id="roster" aria-controls="flight-board">Flotten <span id="flight-count">0</span></button>
+            <button type="button" id="roster" aria-controls="flight-board" aria-labelledby="roster-name roster-title">
+              <span id="roster-name">Flotten</span>
+              <span class="roster-badges" aria-hidden="true">
+                <span title="Unterwegs"><i data-icon="ship"></i><b id="flight-badge">0</b></span>
+                <span title="Landungsziele"><i data-icon="land"></i><b id="landing-badge">0</b></span>
+              </span>
+            </button>
           </div>
           <div>
             <button type="button" id="previous" class="square" aria-label="Vorheriger Planet" data-icon="left"></button>
@@ -179,7 +206,10 @@
         </div>
         <section id="flight-board" aria-labelledby="roster-title" hidden>
           <div class="roster-heading">
-            <h2 id="roster-title">Ankünfte</h2>
+            <h2 id="roster-title">
+              <span id="travelling">Unterwegs <b id="flight-count">0</b></span>
+              <span>Landungsziele <b id="landing-count">0</b></span>
+            </h2>
             <p id="flight-status"></p>
           </div>
           <section id="landing-choices" aria-labelledby="landing-title" hidden>
@@ -264,11 +294,12 @@
       <div id="event-history"></div>
     </div>
   </dialog>
-  <dialog id="warning-dialog" class="dispatch-box" aria-labelledby="warning-title" closedby="none">
+  <dialog id="warning-dialog" class="dispatch-box" aria-labelledby="warning-title" aria-describedby="warning-effect tick-help" closedby="none">
     <div class="dispatch-inner">
       <span class="kicker">Subsektor · Uhr angehalten</span>
       <h2 id="warning-title">Sturmwarnung</h2>
       <div id="warning-effect"></div>
+      <p class="tick-help" id="tick-help"></p>
       <button id="warning-show" class="show-wreck" type="button">Auf Karte zeigen</button>
       <button id="warning-accept" class="brass" type="button">Verstanden</button>
       <p class="order-note">Die Partie bleibt pausiert.</p>
@@ -473,11 +504,29 @@
       </div>
     </div>
   </dialog>
+  <dialog id="retreat-dialog" aria-labelledby="retreat-title">
+    <div class="guide">
+      <h2 id="retreat-title">Flotte zurückziehen</h2>
+      <p id="retreat-cost"></p>
+      <label for="retreat-target">Eigenes Nachbarsystem</label>
+      <select id="retreat-target" aria-describedby="retreat-time retreat-tick-help"></select>
+      <p id="retreat-time"></p>
+      <p class="tick-help" id="retreat-tick-help"></p>
+      <div>
+        <button id="retreat-cancel" type="button" autofocus>Abbrechen</button>
+        <button id="retreat-confirm" type="button" class="brass">Zurückziehen</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="dialog" aria-labelledby="menu-title">
     <div class="panel-top">
       <h2 id="menu-title">Spielmenü</h2>
       <span id="menu-faction"></span>
       <button class="square" type="button" data-icon="close" id="close" aria-label="Menü schließen"></button>
+    </div>
+    <div class="title-banner">
+      <p id="game-title">%GAME_NAME%: <span>%GAME_SUBTITLE%</span></p>
     </div>
     <section class="save-panel" aria-labelledby="save-heading">
       <div class="save-heading">
@@ -491,6 +540,7 @@
       </div>
       <input id="save-file" type="file" accept=".json,application/json" hidden />
       <p id="file-result" role="status" aria-live="polite"></p>
+      <p id="offline-transfer" hidden>Spielstand aus einer älteren Offline-Datei? Öffne die alte HTML-Datei und wähle im Spielmenü „JSON exportieren“. Wähle hier „JSON importieren“ und dann „Laden“.</p>
       <section id="save-review" aria-labelledby="review-title" hidden>
         <h3 id="review-title" tabindex="-1"></h3>
         <div id="recruit" hidden>
@@ -548,20 +598,13 @@
       <p>Tippe auf die Requisition oder bei einem Planeten auf „Wirtschaft“. Der Kodex pausiert das Spiel. Wähle auf eigenen Welten den Zehnt für mehr Einkommen oder eine Spezialisierung für schnellere Aufträge. Das Pluszeichen markiert den Zehnt, das Zahnrad die Produktion.</p>
       <h3 class="kicker">Ausbau</h3>
       <p>Wähle einen eigenen Planeten und öffne „Ausbau“. Ein Auftrag kostet sofort Requisition und reserviert bei Gebäuden einen Bauplatz. Pro Planet läuft ein Auftrag nach dem anderen. Erst fertige Gebäude schalten Einheiten frei.</p>
-      <details class="booking">
-        <summary>Testbuchung</summary>
-        <p>Die Kosten werden auch während der Pause sofort abgezogen. Diese Testbuchung löst keinen Bauauftrag aus.</p>
-        <div id="booking-balance"></div>
-        <button type="button" id="debit" aria-describedby="booking-limit"></button>
-        <div id="booking-limit"></div>
-        <output id="receipt"></output>
-      </details>
       <button class="brass" id="fit" type="button"><span data-icon="frame"></span>Karte einpassen</button>
     </div>
   </dialog>
-  <dialog id="archive" aria-labelledby="archive-title" aria-describedby="archive-state">
+  <dialog id="archive" aria-labelledby="archive-title archive-game-title" aria-describedby="archive-state">
     <header>
       <h2 id="archive-title"><i data-icon="book"></i>Kodex</h2>
+      <span id="archive-game-title">%GAME_NAME%: %GAME_SUBTITLE%</span>
       <span id="archive-state">Pausiert</span>
       <div class="archive-wallet"><strong id="archive-bank"></strong><span id="archive-income"></span></div>
       <button type="button" class="square" id="archive-close" data-icon="close" aria-label="Kodex schließen"></button>

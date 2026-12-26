@@ -11,7 +11,8 @@ import { finishRounds, replay, type Decision } from './rounds'
 import { hostileFort, setFort } from './defenses'
 import { fortProducts, isFort } from '../data/defenses'
 import { siegeResult, siegeRounds, type Siege, type SiegeOrder } from './siege'
-import type { Order } from './volley'
+import { retreatFlight, retreatOptions } from './retreat'
+import type { Order, Withdrawal } from './volley'
 
 interface Report {
   readonly winner: Faction
@@ -22,6 +23,7 @@ interface Report {
 }
 
 export interface Battle {
+  readonly retreat?: { readonly to: PlanetId, readonly cargo: Formation }
   readonly siege?: Siege
   readonly orders?: readonly Decision[]
   readonly lineup?: Lineup
@@ -36,6 +38,7 @@ export interface Battle {
 }
 
 export type BattleCommand =
+  | { type: 'retreat', id: number, turn: number, to: PlanetId }
   | { type: 'land', planet: PlanetId }
   | { type: 'playSiege', id: number, turn: number, order: SiegeOrder }
   | { type: 'playRound', id: number, turn: number, order: Order }
@@ -125,30 +128,30 @@ export function forces(a: Formation, b: Formation) {
   return { attack: a.total, defense: b.total, ...(specialists(a) || specialists(b) ? { lineup } : {}) }
 }
 
-type Forces = Pick<Battle, 'kind' | 'attack' | 'defense' | 'attacker' | 'defender' | 'lineup' | 'orders' | 'siege'>
+type Forces = Pick<Battle, 'kind' | 'attack' | 'defense' | 'attacker' | 'defender' | 'lineup' | 'orders' | 'siege' | 'retreat'>
 export function assessment(b: Forces, player: Side = b.attacker) {
   const { kind, attack, defense, lineup } = b
   const normal = compare(kind, group(attack, lineup?.offense), group(defense, lineup?.defense))
   return b.siege ? { ...normal, ...siegeResult(b, player) } : normal
 }
 
-interface Settlement { won: boolean, remaining: Formation, fortHp?: number }
+interface Settlement { won: boolean, remaining: Formation, fortHp?: number, escaped?: Withdrawal }
 export function settlement(battle: Forces, player: Side = defaultPlayer): Settlement {
   if (battle.siege) return siegeResult(battle, player)
   if (!battle.orders) return assessment(battle)
   const result = replay(battle, player)?.verdict
   if (!result) throw new Error('Das Rundengefecht ist noch offen.')
-  return { won: result.winner === battle.attacker, remaining: result.remaining }
+  return { won: result.winner === battle.attacker, remaining: result.remaining, ...(result.escaped && { escaped: result.escaped }) }
 }
 
 export function battleOutcome(battle: Forces, result = settlement(battle)): Omit<Report, 'cargoLost'> {
   const { attack, defense, attacker, defender } = battle
-  const { won, remaining } = result
+  const { won, remaining, escaped } = result
   const survivors = remaining.total
   return {
     winner: won ? attacker : defender, survivors,
-    attackerLosses: attack - (won ? survivors : 0),
-    defenderLosses: defense - (won ? 0 : survivors),
+    attackerLosses: attack - (won ? survivors : 0) - (escaped?.side === attacker ? escaped.fleet.total : 0),
+    defenderLosses: defense - (won ? 0 : survivors) - (escaped?.side === defender ? escaped.fleet.total : 0),
   }
 }
 
@@ -156,6 +159,11 @@ function resolve(state: GameState, battle: Battle): GameState {
   const { planet, kind, attacker } = battle
   const result = settlement(battle, playerOf(state))
   const outcome = battleOutcome(battle, result)
+  if (result.escaped) {
+    const flight = retreatFlight(state, battle, result.escaped)
+    state = setOrbit(state, planet, flight.faction, 0, 0)
+    state = record({ ...state, flights: [...state.flights, flight], lastFlightId: flight.id }, 'departure', flight.to, flight.faction)
+  }
   if (battle.siege && state.defenses && result.fortHp !== undefined && result.fortHp !== battle.siege.fort.hp) {
     const fort = result.fortHp ? { ...battle.siege.fort, hp: result.fortHp } : null
     const site = state.production[planet]
@@ -206,10 +214,16 @@ export function handleBattle(state: GameState, command: BattleCommand, side: Sid
   }
   const { battle } = state
   if (!battle || command.id !== battle.id) return blocked('Keine passende Gefechtsnummer.')
-  if (command.type === 'resolveBattle' || command.type === 'playRound' || command.type === 'playSiege') {
+  if (command.type !== 'closeBattle') {
     if (battle.report) return blocked('Gefecht bereits ausgewertet.')
     let final = battle
-    if (command.type === 'playSiege') {
+    if (command.type === 'retreat') {
+      const options = retreatOptions(state)
+      if (options.reason !== null) return blocked(options.reason)
+      if (side !== options.side || command.turn !== options.turn) return blocked('Keine passende Rückzugsrunde.')
+      if (!options.targets.includes(command.to)) return blocked('Kein sicheres eigenes Nachbarsystem.')
+      final = { ...battle, retreat: { to: command.to, cargo: aboardAt(state, battle.planet, side) } }
+    } else if (command.type === 'playSiege') {
       const { order, turn } = command
       const { siege } = battle
       if (!siege || turn !== siege.moves.length + 1) return blocked('Diese Belagerungsrunde ist nicht mehr aktuell.')

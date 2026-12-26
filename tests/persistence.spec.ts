@@ -10,7 +10,7 @@ async function exportJSON(page: Page, press: Press) {
   const started = page.waitForEvent('download')
   await press('#export-save')
   const download = await started
-  expect(download.suggestedFilename()).toMatch(/^imperium-2d-tag-\d+-\d+\.json$/)
+  expect(download.suggestedFilename()).toMatch(/^vespera-im-schatten-von-varkos-tag-\d+-\d+\.json$/)
   const data = await readFile(await download.path(), 'utf8')
   const save: unknown = JSON.parse(data)
   if (!isSaveFile(save)) throw new Error('Der Download ist kein vollständiger Spielstand')

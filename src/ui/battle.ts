@@ -1,3 +1,4 @@
+import { fortStats } from '../data/defenses'
 import { finalBlocker } from '../sim/objectives'
 import { capitalOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
 import { factions, worlds, type PlanetId } from '../data/sector'
@@ -7,19 +8,23 @@ import { stationed } from '../render/groundForces'
 import { assessment, landingBlocker, type Battle, type BattleCommand } from '../sim/combat'
 import { cargoAt, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
+import { group as formation } from '../sim/formations'
+import { siegeRounds } from '../sim/siege'
+import { deploy } from '../sim/volley'
 import { fortAt } from '../sim/defenses'
 import { landingBalance } from '../sim/support'
 import { arenaPanel } from './arena'
+import { retreatSummary, showRetreat } from './retreat'
 import { showSiege } from './siege'
 import { byId } from './dom'
-import { factionTag, orbitTag, ships, troops } from './forces'
+import { combatStats, factionTag, orbitTag, ships, troops, wingStats } from './forces'
 import { icon } from './icons'
 import { reportDetails, transportLoss, type ReportDetails } from './report'
 import { favoredSide, landingAdvice, reportSupport } from './tactics'
 
 type Issue = (command: BattleCommand) => void
 
-function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails['attack'], portrait?: HTMLCanvasElement | null) {
+function forceColumn(battle: Battle, attacking: boolean, siege: ReturnType<typeof siegeRounds> | undefined, result?: ReportDetails['attack'], portrait?: HTMLCanvasElement | null) {
   const { kind } = battle
   const side = attacking ? battle.attacker : battle.defender
   const size = attacking ? battle.attack : battle.defense
@@ -27,11 +32,19 @@ function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails[
   const role = document.createElement('span')
   role.textContent = attacking ? 'Angriff' : 'Verteidigung'
   const units = document.createElement('strong')
-  const amount = result?.survivors ?? size
+  const live = attacking ? siege?.offense : siege?.defense
+  const amount = result?.survivors ?? live?.squads.reduce((n, s) => n + s.count, 0) ?? size
   units.append(icon(kind === 'orbit' ? 'ship' : 'troop'), kind === 'orbit' ? ships(amount) : troops(amount))
   group.replaceChildren(role, factionTag(side), units)
   group.className = side
   group.classList.toggle('victor', !!result?.won)
+  if (!result && amount && side !== 'neutral') {
+    const ranks = attacking ? battle.lineup?.offense : battle.lineup?.defense
+    group.append(wingStats(side, live ?? deploy(kind, side, formation(size, ranks))))
+  } else if (!result && !attacking && !amount && siege?.hp && battle.siege) {
+    units.textContent = kind === 'orbit' ? 'Orbitalanlage' : 'Bunker'
+    group.append(combatStats(fortStats[kind][battle.siege.fort.tier].damage, siege.hp))
+  }
   if (portrait) {
     portrait.className = 'force-art'
     portrait.setAttribute('aria-hidden', 'true')
@@ -41,7 +54,7 @@ function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails[
     if (result.won) role.append(' · Sieg', icon('crown'))
     const label = document.createElement('span')
     label.className = 'survivors'
-    label.textContent = kind === 'orbit' ? 'Verblieben' : 'Überlebende'
+    label.textContent = result.withdrawing ? 'Im Rückzug' : kind === 'orbit' ? 'Verblieben' : 'Überlebende'
     units.before(label)
     const losses = document.createElement('small')
     losses.textContent = size ? result.losses + ' von ' + size + ' verloren' : battle.siege ? 'Feste Stellung' : 'Unverteidigt'
@@ -78,6 +91,7 @@ function title(state: GameState, battle: Battle) {
   const { report, attacker, kind, planet } = battle
   const name = worlds[planet].name
   if (!report) return kind === 'orbit' ? 'Orbitgefecht über ' + name : 'Landung auf ' + name
+  if (battle.retreat) return 'Rückzug nach ' + worlds[battle.retreat.to].name
   if (kind === 'orbit' && !battle.siege && state.owners[planet] === 'neutral' && fortAt(state, planet, kind)) return 'Orbitalanlage noch aktiv'
   if (kind === 'orbit' && report.winner === 'neutral') return 'Angriff abgewehrt'
   if (kind === 'orbit') return report.winner === playerOf(state) ? 'Orbit gesichert' : factions[report.winner].short + ' sichert den Orbit'
@@ -103,6 +117,7 @@ function summary(state: GameState, battle: Battle) {
     return 'Automatik · ' + rule + (kind === 'orbit' ? ' Der Kampf entscheidet nur über den Orbit.'
       : ' Eine erfolgreiche Landung überträgt die Kontrolle über ' + name + '.')
   }
+  if (battle.retreat) return retreatSummary(state, battle)
   if (kind === 'ground') {
     if (report.winner === attacker) {
       if (planet === target && attacker === playerOf(state)) return 'Sieg! Du hältst ' + worlds[home].name + ' und hast ' + name + ' erobert.'
@@ -233,8 +248,9 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     dialog.dataset.kind = battle.kind
     const portraits = battleScene(byId('battle-art'), battle, stationed(state, battle.planet), playerOf(state))
     const details = reportDetails(state)
-    forceColumn(battle, true, details?.attack, portraits?.attack)
-    forceColumn(battle, false, details?.defense, portraits?.defense)
+    const siege = battle.siege && siegeRounds(battle, playerOf(state), !!report)
+    forceColumn(battle, true, siege, details?.attack, portraits?.attack)
+    forceColumn(battle, false, siege, details?.defense, portraits?.defense)
     showAftermath(battle, details)
     const { left, right } = assessment(battle, playerOf(state))
     const turns = battle.orders?.length
@@ -251,9 +267,15 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     close.onclick = () => issue({ type: 'closeBattle', id })
     if (!dialog.open) dialog.showModal()
     arena.refresh(battle, playerOf(state))
-    showSiege(state, battle, issue)
+    const automaticOnly = showSiege(state, battle, siege, issue)
+    showRetreat(state, issue)
+    byId<HTMLButtonElement>('battle-tactics').disabled = automaticOnly
     if (battle.siege && (report || !battle.siege.moves.length)) byId('battle-title').parentElement!.scrollTop = 0
-    if (battle.siege && !report) byId('resolve-label').textContent = battle.siege.moves.length ? 'Rest automatisch' : 'Automatisch'
+    if (battle.siege && !report) {
+      const label = battle.siege.moves.length || automaticOnly ? 'Rest automatisch' : 'Automatisch'
+      byId('resolve-label').textContent = label
+      resolve.setAttribute('aria-label', label)
+    }
   }
   return { refresh }
 }

@@ -2,6 +2,7 @@ import { byArmy, packs } from '../data/addons/registry'
 import type { Spot } from './chart'
 import type { Side } from '../sim/movement'
 import { factions } from '../data/sector'
+import { fits, spacing, targetSize, type Area, type Point } from './targets'
 import { emblems } from './marks'
 
 type Context = CanvasRenderingContext2D
@@ -75,7 +76,7 @@ export function paintDestination(ctx: Context, spot: Spot, chosen: boolean) {
   ctx.restore()
 }
 
-export function orbitBadge(spot: Spot) {
+function preferredBadge(spot: Spot) {
   // In the narrow transfer strip the name of Nivis sits just above and
   // left of Moros. Keep the ship count and its hit test on the outer edge.
   if (spot.small && !spot.sideLabel && spot.id === 'moros') {
@@ -84,8 +85,17 @@ export function orbitBadge(spot: Spot) {
   return { x: spot.x - Math.max(15, spot.radius * .85), y: spot.y - spot.radius * .94 }
 }
 
-export function paintStation(ctx: Context, spot: Spot, ships: number | string, side: Side) {
-  const { x, y } = orbitBadge(spot)
+export function orbitBadge(spot: Spot, occupied: Point[], area: Area) {
+  const preference = preferredBadge(spot)
+  const dx = preference.x - spot.x, dy = preference.y - spot.y
+  for (const [x, y] of [[dx, dy], [-dx, dy], [0, dy], [dx, 0], [-dx, 0], [dx, -dy], [-dx, -dy], [dx / 2, 0], [-dx / 2, 0]] as const) {
+    const pos = { x: spot.x + x, y: spot.y + y }
+    if (fits(pos, area) && occupied.every(q => q === spot || spacing(q, pos) >= targetSize)) return pos
+  }
+  return fits(spot, area) ? spot : undefined
+}
+
+export function paintStation(ctx: Context, spot: Spot, ships: number | string, side: Side, { x, y }: Point) {
   ctx.save()
   ctx.translate(x, y)
   if (spot.small) ctx.scale(.8, .8)

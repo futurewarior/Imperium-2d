@@ -38,7 +38,9 @@ async function layout(page: Page, mobile: boolean) {
     await checkLayout(page)
     if (mobile && width <= 430) await checkLabels(page, '.squad > div, #forecasts .strike > :is(strong, span, small)')
     const buttons = page.locator('#arena button')
-    expect(await buttons.count()).toBe(12)
+    const orbit = await page.locator('#battle').getAttribute('data-kind') === 'orbit'
+    expect(await buttons.count()).toBe(orbit ? 13 : 12)
+    await expect(page.locator('#arena #retreat')).toHaveCount(orbit ? 1 : 0)
     expect(await buttons.evaluateAll(nodes => nodes.filter(button => {
       const area = button.getBoundingClientRect()
       const x = area.x + area.width / 2
@@ -238,7 +240,8 @@ test('Ohne Browserspeicher · JSON aus laufender Runde laden und weiterspielen',
     await page.clock.fastForward(1100)
     await expect(page.locator('#arena-help')).toHaveAccessibleName(/JSON-Export nötig/)
     await press('#arena-help')
-    await expect(page.locator('#arena-save')).toContainText('nicht verfügbar')
+    await expect(page.locator('#arena-save')).toContainText('Zugriff auf den Browserspeicher ist gesperrt')
+    await expect(page.locator('#arena-save')).toContainText('JSON exportieren')
     await checkLayout(page)
     const exported = page.waitForEvent('download')
     await press('#arena-export')

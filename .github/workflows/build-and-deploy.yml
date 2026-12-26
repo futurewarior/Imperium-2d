@@ -1,4 +1,4 @@
-name: Imperium 2D
+name: 'Vespera: Im Schatten von Varkos'
 on:
   push:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: imperium-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: vespera-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
       - run: npm run package:artifacts
       - uses: actions/upload-artifact@v7
         with:
-          path: dist-offline/imperium-2d.html
+          path: dist-offline/vespera-im-schatten-von-varkos.html
           archive: false
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v4

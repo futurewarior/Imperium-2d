@@ -92,24 +92,40 @@ const battleFields = {
 }
 
 const plainPlan = object<Omit<MovePlan, 'manifest'>>(planFields)
-const plainFlight = object<Omit<Flight, 'manifest'>>(flightFields)
-const plainBattle = object<Omit<Battle, 'lineup' | 'orders' | 'siege'>>(battleFields)
+type BaseFlight = Omit<Flight, 'retreat'>
+type BaseBattle = Omit<Battle, 'retreat'>
+const plainFlight = object<Omit<BaseFlight, 'manifest'>>(flightFields)
+const plainBattle = object<Omit<BaseBattle, 'lineup' | 'orders' | 'siege'>>(battleFields)
 const mixedPlan = object<Required<MovePlan>>({ ...planFields, manifest })
-const mixedFlight = object<Required<Flight>>({ ...flightFields, manifest })
-const mixedBattle = object<Required<Omit<Battle, 'orders' | 'siege'>>>({ ...battleFields, lineup })
+const mixedFlight = object<Required<BaseFlight>>({ ...flightFields, manifest })
+const mixedBattle = object<Required<Omit<BaseBattle, 'orders' | 'siege'>>>({ ...battleFields, lineup })
 const order = object<Order>({ source: choice(...classIds), target: choice(...classIds), skill: choice(...skills) })
 const orders = list<Decision>((value): value is Decision => value === 'auto' || order(value), roundLimit)
-const directBattle = object<Required<Omit<Battle, 'lineup' | 'siege'>>>({ ...battleFields, orders })
-const directMixedBattle = object<Required<Omit<Battle, 'siege'>>>({ ...battleFields, lineup, orders })
+const directBattle = object<Required<Omit<BaseBattle, 'lineup' | 'siege'>>>({ ...battleFields, orders })
+const directMixedBattle = object<Required<Omit<BaseBattle, 'siege'>>>({ ...battleFields, lineup, orders })
 const plan: Check<MovePlan> = (v): v is MovePlan => plainPlan(v) || mixedPlan(v)
-const flight: Check<Flight> = (v): v is Flight => plainFlight(v) || mixedFlight(v)
+const flightMarker = object<NonNullable<Flight['retreat']>>({ battleId: positive, at: count })
+const flight: Check<Flight> = (v): v is Flight => {
+  if (!record(v) || !Object.hasOwn(v, 'retreat')) return plainFlight(v) || mixedFlight(v)
+  const { retreat, ...rest } = v
+  return flightMarker(retreat) && (plainFlight(rest) || mixedFlight(rest))
+}
 const fort = object<Installation>({ tier: choice(...tiers), hp: integer(1, 26) })
 const move = object<SiegeOrder>({ source: choice(...classIds), target: choice(...classIds, 'fort'), skill: choice(...skills) })
 const siege = object<Siege>({ fort, moves: list(move, roundLimit) })
-const simpleSiege = object<Omit<Required<Battle>, 'orders' | 'lineup'>>({ ...battleFields, siege })
-const mixedSiege = object<Omit<Required<Battle>, 'orders'>>({ ...battleFields, lineup, siege })
-const battle: Check<Battle> = (v): v is Battle => plainBattle(v) || mixedBattle(v) || directBattle(v) || directMixedBattle(v)
+const simpleSiege = object<Omit<Required<BaseBattle>, 'orders' | 'lineup'>>({ ...battleFields, siege })
+const mixedSiege = object<Omit<Required<BaseBattle>, 'orders'>>({ ...battleFields, lineup, siege })
+const baseBattle: Check<BaseBattle> = (v): v is BaseBattle => plainBattle(v) || mixedBattle(v) || directBattle(v) || directMixedBattle(v)
   || simpleSiege(v) || mixedSiege(v)
+
+const retreatMarker = object<NonNullable<Battle['retreat']>>({
+  to: planet, cargo: object<NonNullable<Battle['retreat']>['cargo']>({ total: count, medium: count, heavy: count }),
+})
+const battle: Check<Battle> = (v): v is Battle => {
+  if (!record(v) || !Object.hasOwn(v, 'retreat')) return baseBattle(v)
+  const { retreat, ...rest } = v
+  return retreatMarker(retreat) && baseBattle(rest) && rest.kind === 'orbit' && !!rest.report && !!(rest.orders || rest.siege)
+}
 
 const common = {
   log: list(object<CampaignEvent>({ tick: count, kind: choice(...eventKinds), planet, side }), logLimit),
@@ -121,7 +137,7 @@ const common = {
   cargo: object<Snapshot['cargo']>({ imperium: byPlanet(count), chaos: byPlanet(count) }),
   // Each flight creates a map target and is checked against other targets for overlap.
   flights: list(flight, 128), lastFlightId: count,
-  battle: nullable(battle), pendingBattles: list(battle, planetIds.length - 1), lastBattleId: count,
+  battle: nullable(battle), pendingBattles: list(baseBattle, planetIds.length - 1), lastBattleId: count,
 }
 
 const v4 = { ...common, plan: nullable(plan), rosters: byPlanet(roster),
@@ -129,7 +145,7 @@ const v4 = { ...common, plan: nullable(plan), rosters: byPlanet(roster),
 const charter = object<Charter>({ planet, id: positive, choice: choice(...choices), tick: count })
 // Keep the exact key sets of every prior v4 variant. An explicit opponent
 // requires a declared player, so a save cannot change sides by omitting one.
-type OldState = Omit<Snapshot, 'defenses' | 'expedition'>
+type OldState = Omit<Snapshot, 'defenses' | 'expedition' | 'aiRules' | 'neutralRules'>
 type Classic = Omit<OldState, 'player' | 'rival' | 'charters'>
 const original = object<Classic>(v4)
 const extended = object<Required<Omit<OldState, 'player' | 'rival'>>>({ ...v4, charters: list(charter) })
@@ -145,7 +161,8 @@ const baseState: Check<OldState> = (v): v is OldState =>
   original(v) || extended(v) || campaign(v) || developed(v) || pair(v) || settled(v)
 const snapshot: Check<Snapshot> = (v): v is Snapshot => {
   if (!record(v) || !Object.hasOwn(v, 'defenses')) return baseState(v) && v.chaosOrders <= defenseOrders.length
-  const { defenses: forts, ...rest } = v
+  const { defenses: forts, aiRules, neutralRules, ...rest } = v
+  if (Object.hasOwn(v, 'aiRules') && aiRules !== 2 || Object.hasOwn(v, 'neutralRules') && neutralRules !== 1) return false
   return defenses(forts) && baseState(rest)
 }
 export const isSaveFile = object<SaveFile>({ format: choice(format), version: choice(version), state: snapshot })

@@ -1,5 +1,5 @@
 import { bonus, classes, unitStats, type Army, type ClassId, type Theatre } from '../data/classes'
-import { batch, group, join, quantity, type Formation } from './formations'
+import { batch, group, join, quantity, strongest, type Formation } from './formations'
 
 export const skills = ['salvo', 'boost', 'guard'] as const
 export type Skill = typeof skills[number]
@@ -49,6 +49,18 @@ export function deploy(kind: Theatre, side: Army, force: Formation): Wing {
 
 export function strength(wing: Wing) {
   return wing.squads.reduce((total, squad) => total + squad.hp, 0)
+}
+
+export interface Withdrawal {
+  readonly side: Army
+  readonly lost: number
+  readonly fleet: Formation
+}
+
+export function withdraw(side: Army, wing: Wing): Withdrawal {
+  const alive = formation(wing)
+  const lost = alive.total > 1 ? 1 : 0
+  return { side, lost, fleet: strongest(alive, alive.total - lost) }
 }
 
 export function formation(wing: Wing) {

@@ -48,7 +48,6 @@ function orderRow(id: StandardProduct, order: (id: ProductId) => void) {
   let illustration: Faction | undefined
   const picture = document.createElement('span')
   picture.className = 'product-art'
-  if (building) picture.append(icon(id))
   button.append(picture, description, action)
   const inventory = building ? 'slots' : stock.id
   const hints = [price.id, inventory, action.id, 'control-reason']
@@ -65,7 +64,7 @@ function orderRow(id: StandardProduct, order: (id: ProductId) => void) {
     const duration = owner === playerOf(state) ? quote(state, side, id, state.selected) : design.ticks
     price.classList.toggle('accelerated', duration < design.ticks)
     price.replaceChildren(icon('requisition'), design.cost + ' Req.', icon('timer'), duration + ' Ticks')
-    // A neutral garrison uses the generic icon, neutral unit previews show the player's designs.
+    // Neutral sites keep generic building icons and show the player's unit designs.
     const art = building ? owner : side
     if (illustration !== art) {
       if (!building) {
@@ -73,7 +72,7 @@ function orderRow(id: StandardProduct, order: (id: ProductId) => void) {
         role.textContent = stats.power + ' Pkt. · kontert ' + classNames[stats.strong]
         picture.replaceChildren(unitArt(side, id))
         button.title = stats.name + ' · ' + stats.weapon + ' · Stärke ' + stats.power
-      } else if (id === 'garrison') {
+      } else {
         picture.replaceChildren(owner === 'neutral' ? icon(id) : groundIcon(owner, id))
       }
       illustration = art
@@ -145,7 +144,7 @@ export function productionPanel(order: (id: ProductId) => void) {
         const label = finished === 1 ? products[before[0]!.product].name : finished + ' Aufträge'
         notice(worlds[id].name + ' · ' + label + ' fertiggestellt')
       } else if (after.length > before.length) {
-        const item = products[after[after.length - 1]!.product]
+        const item = productFor(playerOf(state), after[after.length - 1]!.product)
         notice(worlds[id].name + ' · ' + item.name + ' in Auftrag · −' + item.cost + ' Requisition')
       }
     }

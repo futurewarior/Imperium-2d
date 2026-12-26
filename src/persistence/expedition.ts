@@ -1,13 +1,14 @@
 import { canPair, defaultPlayer, isArmy, packs } from '../data/addons/registry'
 import { planetIds } from '../data/atlas'
-import { classIds, land } from '../data/archetypes'
+import { classIds, land, naval } from '../data/archetypes'
 import { allProductIds } from '../data/production'
 import { modes, type Mode } from '../data/scenarios'
+import { decisionInterval, nextDecisionMs } from '../sim/ai'
 import { outcome } from '../sim/campaign'
 import { TICK_MS } from '../sim/clock'
 import { runPlayerCommand, type JournalEntry } from '../sim/commands'
 import { simTime } from '../sim/objectives'
-import { startGame, type BuildInfo, type GameState } from '../sim/state'
+import { startGame, type BuildInfo, type GameState, type PriorAiTiming } from '../sim/state'
 import { skills } from '../sim/volley'
 import { record } from './schema'
 
@@ -26,9 +27,11 @@ function validEntry(value: unknown): value is JournalEntry {
     case 'beginMove': case 'cancelMove': case 'sendFleet': case 'changeDestination': return fields()
     case 'previewMove': return fields('to') && one(planetIds, c.to)
     case 'previewSupport': return fields('from', 'to') && one(planetIds, c.to) && one(planetIds, c.from)
+    case 'setShips': return nat(c.count) && (fields('count') || fields('unit', 'count') && one(naval, c.unit))
     case 'setCargo': return fields('count') && nat(c.count)
     case 'setLoad': return fields('unit', 'count') && one(land, c.unit) && nat(c.count)
     case 'land': return fields('planet') && one(planetIds, c.planet)
+    case 'retreat': return fields('id', 'turn', 'to') && id && nat(c.turn) && c.turn >= 2 && one(planetIds, c.to)
     case 'resolveBattle': case 'closeBattle': case 'debit': return fields('id') && id
     case 'acknowledge': return fields('start') && nat(c.start)
     case 'recover': return fields('id') && typeof c.id === 'string' && /^[bd][0-9]+$/.test(c.id)
@@ -53,13 +56,29 @@ function same(expected: unknown, got: unknown): boolean {
 }
 
 function reach(state: GameState, at: number): GameState | null {
-  const delta = at - simTime(state)
-  if (delta < 0) return null
-  if (!delta) return state
+  let now = simTime(state)
+  if (at < now) return null
+  if (at === now) return state
   const resumed = runPlayerCommand(state, { type: 'pause', paused: false })
   if (!resumed.ok) return null
-  const result = runPlayerCommand(resumed.state, { type: 'advance', elapsedMs: delta })
-  return result.ok && simTime(result.state) === at ? result.state : null
+  let current = resumed.state
+  const prior = state.expedition?.priorAiTiming
+  const period = decisionInterval * TICK_MS
+  while (now < at) {
+    let elapsedMs = at - now
+    if (prior && now < prior.untilMs) {
+      // An advance must never straddle the transition to the fixed clock.
+      elapsedMs = Math.min(elapsedMs, prior.untilMs - now)
+      if (prior.cadence === 'interval' && Number.isFinite(nextDecisionMs(current))) {
+        elapsedMs = Math.min(elapsedMs, period - now % period)
+      }
+    }
+    const result = runPlayerCommand(current, { type: 'advance', elapsedMs })
+    if (!result.ok || simTime(result.state) !== now + elapsedMs) return null
+    current = result.state
+    now += elapsedMs
+  }
+  return current
 }
 
 // Extended v4 saves are checked by replay, rather than weakening the legacy
@@ -77,19 +96,44 @@ export function replaySave(v: Record<string, unknown>, build: BuildInfo): GameSt
   const rival = v.rival === undefined ? packs[side].rival : v.rival
   if (!isArmy(rival) || !canPair(side, rival)) return null
   const journal: JournalEntry[] = e.journal
-  let s = startGame(build, e.mode as Mode, e.storms, side, rival)
-  for (const entry of journal) {
-    if (entry.at > at) return null
-    const before = reach(s, entry.at)
-    if (!before) return null
-    const result = runPlayerCommand(before, entry.command)
-    if (!result.ok) return null
-    s = result.state
+  if (v.aiRules !== undefined && v.aiRules !== 2 || v.neutralRules !== undefined && v.neutralRules !== 1) return null
+  const start = startGame(build, e.mode as Mode, e.storms, side, rival, v.aiRules, v.neutralRules)
+  const { paused, speed } = v
+  const historical = v.aiRules === 2 && !e.storms
+  const prior = e.priorAiTiming
+  function replay(priorAiTiming?: PriorAiTiming): GameState | null {
+    let s = start
+    if (priorAiTiming && s.expedition) s = { ...s, expedition: { ...s.expedition, priorAiTiming } }
+    for (const entry of journal) {
+      if (entry.at > at) return null
+      const before = reach(s, entry.at)
+      if (!before) return null
+      const result = runPlayerCommand(before, entry.command)
+      if (!result.ok) return null
+      s = result.state
+    }
+    const done = reach(s, at)
+    if (!done?.expedition || (!paused && (done.battle || done.expedition.warning || outcome(done)))) return null
+    const { build: _build, ...snapshot } = done
+    const { priorAiTiming: _prior, ...details } = done.expedition
+    const expedition = { ...details, journal }
+    const expected = { ...snapshot, paused, speed, expedition: prior !== undefined ? { ...expedition, priorAiTiming } : expedition }
+    if (!same(expected, v)) return null
+    return { ...done, speed, paused: true, expedition: { ...done.expedition, journal } }
   }
-  const done = reach(s, at)
-  if (!done?.expedition || (!v.paused && (done.battle || done.expedition.warning || outcome(done)))) return null
-  const { build: _build, ...snapshot } = done
-  const expected: Omit<GameState, "build"> = { ...snapshot, paused: v.paused, speed: v.speed, expedition: { ...done.expedition, journal } }
-  if (!same(expected, v)) return null
-  return { ...expected, paused: true, build }
+
+  // A continuation has exactly one historical prefix. Its entire journal, including
+  // all purchases and the final board, must still reproduce the supplied snapshot.
+  if (prior !== undefined) {
+    if (!historical || !record(prior) || !exact(prior, 'cadence', 'untilMs')
+      || !nat(prior.untilMs) || prior.untilMs < 30 * TICK_MS || prior.untilMs >= at
+      || prior.cadence !== 'batch' && !(prior.cadence === 'interval' && v.neutralRules === 1)) return null
+    return replay({ untilMs: prior.untilMs, cadence: prior.cadence })
+  }
+  const current = replay()
+  if (current || !historical || at < 30 * TICK_MS) return current
+  // Both cadences were accepted by 002bffc. Keep them strictly behind the new clock.
+  const batch = replay({ untilMs: at, cadence: 'batch' })
+  if (batch || v.neutralRules !== 1) return batch
+  return replay({ untilMs: at, cadence: 'interval' })
 }
