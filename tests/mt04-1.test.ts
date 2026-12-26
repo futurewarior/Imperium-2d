@@ -82,3 +82,41 @@ describe('MT-04.2 · Spielstände und Zeitsprünge', () => {
     expect(stepped.chaosOrders).toBe(1)
   })
 })
+
+describe('MT-04.3 · Randfälle beim Wiederherstellen', () => {
+  it('schützt den in einem zweiten Tab reparierten Autosave vor verspäteter Bestätigung', () => {
+    const valid = act(departure(true), wait(checkpointMs), stop)
+    // Gültiges JSON, aber der Kontostand widerspricht dem Expeditionsjournal.
+    let stored = serialize({ ...valid, requisition: valid.requisition + 1 })
+    const port = { read: () => stored, write: (raw: string) => { stored = raw } }
+    const first = autosave(freshGame(build), port)
+    expect(first.status).toBe('invalid')
+
+    const second = autosave(freshGame(build), port)
+    expect(second.write(valid, true)).toBe('saved')
+    expect(first.write(first.initial, true)).toBe('conflict')
+    expect(stored).toBe(serialize(valid))
+    expect(autosave(freshGame(build), port).initial).toStrictEqual(valid)
+  })
+
+  it('zählt Werft und Ankunft bei Reloads 1 ms vor und genau auf Tick 8 nur einmal', () => {
+    let state = departure(true)
+    for (const elapsed of [8 * TICK_MS - 1, 1]) {
+      const current = act(state, wait(elapsed))
+      const loaded = deserialize(serialize(current), build)
+      if (!loaded.ok) throw new Error(loaded.reason)
+      expect(loaded.state).toStrictEqual(act(current, stop))
+      state = act(loaded.state, play)
+    }
+    expect(state).toMatchObject({ ticks: 8, remainderMs: 0, flights: [] })
+    expect(state.production.asterion).toMatchObject({ buildings: ['shipyard'], queue: [] })
+    expect(shipsAt(state, 'helion')).toBe(1)
+
+    const warned = act(state, wait(22 * TICK_MS))
+    expect(warned).toMatchObject({ ticks: 20, remainderMs: 0, paused: true, expedition: { warning: 30 } })
+    expect(warned.log.filter(e => e.kind === 'shipyard' || e.kind === 'arrival')).toMatchObject([
+      { tick: 8, kind: 'shipyard', planet: 'asterion' }, { tick: 8, kind: 'arrival', planet: 'helion' },
+    ])
+    expect(warned).toStrictEqual(act(departure(true), wait(20 * TICK_MS)))
+  })
+})
