@@ -108,7 +108,43 @@
   font: 24px var(--serif);
 }
 .passage svg { transform: rotate(90deg) }
-.trip-title { align-items: flex-start; flex-direction: column; gap: 4px }
+.trip-title { justify-content: space-between; gap: 5px }
+.trip-heading { flex: 1; min-width: 0 }
+#ship-summary, .combat-stats {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px;
+  line-height: 1.35; font-variant-numeric: tabular-nums;
+}
+#ship-summary { margin-top: 3px }
+.combat-stats { justify-content: center; gap: 2px 8px; font-size: .9rem; font-weight: 600 }
+.stat-atk { color: var(--gold) }
+.stat-hp { color: #a4e5e9 }
+#ship-toggle, #ships-all {
+  color: var(--warp); background: #193444; border: 1px solid #47717e;
+  padding-inline: 8px; font-size: .9rem; font-weight: 600; gap: 4px;
+}
+#ship-toggle[hidden] { display: none }
+#ship-toggle svg { width: 16px; height: 16px; transform: rotate(90deg) }
+#ship-toggle[aria-expanded=true] svg { transform: rotate(-90deg) }
+#ship-picker {
+  container: fleet / inline-size;
+  margin-top: 7px; background: #101f2c; border: 1px solid #7fbed251;
+  border-top: 0; font-size: .92rem; font-variant-numeric: tabular-nums;
+}
+.ship-footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 5px;
+  background: #0c1723; padding: 3px 6px 3px 10px; border-top: 1px solid var(--line); color: #ccdae8;
+}
+#ships-all { color: var(--gold); border-color: var(--trim); background: #262929; min-width: 54px }
+#ships-all:disabled { opacity: .7 }
+#ships-aboard { color: var(--gold); font-size: .9rem; margin-top: 5px }
+#ship-classes .load-row:first-child { border-color: #7fbed251 }
+#ship-classes .load-row > span { min-width: 0; overflow-wrap: anywhere }
+#ship-classes .load-row button:disabled { opacity: .5 }
+#ship-classes .load-row .unit-art { width: 36px; object-fit: contain }
+@container fleet (width < 285px) {
+  #ship-classes .load-row:not([hidden]) { grid-template-columns: minmax(0, 1fr) 44px minmax(28px, auto) 44px }
+  #ship-classes .load-row .unit-art { display: none }
+}
 #itinerary { font: 26px/1.2 var(--serif); color: var(--paper) }
 #embarking { color: var(--gold); font-size: 14px }
 #choices p { font-size: 14px; color: #bbccda; margin: 20px 0 14px }
@@ -175,7 +211,13 @@
   main:has(.planning) .atlas { margin-bottom: 0; min-height: 0 }
   .plan-top { padding-block: 0 }
   .plan-body { padding-block: 9px 13px }
-  .trip-title { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap }
+  #ship-summary, .combat-stats { gap: 0 7px }
+  .combat-stats { font-size: 12px }
+  #ship-summary { margin-top: 0 }
+  #ship-toggle { flex: none; flex-direction: column; padding-inline: 3px; font-size: 12px; gap: 1px }
+  #ship-toggle svg { height: 13px }
+  #ship-picker .load-row { grid-template-columns: 35px minmax(0, 1fr) 44px minmax(28px, auto) 44px }
+  #ship-picker .ship-footer { padding-block: 0 }
   #itinerary { font-size: 20px }
   #embarking { font-size: 12px }
   .passage, .destination canvas, .destination > svg { display: none }

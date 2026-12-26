@@ -1,5 +1,5 @@
 import { packs, seatOf } from '../data/addons/registry'
-import { classNames, type Army, type ClassId } from '../data/classes'
+import { classNames, unitStats, type Army, type ClassId } from '../data/classes'
 import { arenaPainter, positions, type FieldFrame, type Position } from '../render/arenaArt'
 import type { Battle } from '../sim/combat'
 import type { Board, Round } from '../sim/rounds'
@@ -15,12 +15,13 @@ function control({ side, squad, own }: Position, pick: (side: Army, unit: ClassI
   const name = document.createElement('strong')
   const hp = document.createElement('span')
   name.textContent = squad.count + ' × ' + classNames[squad.id]
-  hp.textContent = squad.hp + '/' + squad.maximum
+  const attack = squad.count * unitStats(side, squad.id).power
+  hp.textContent = attack + ' ATK · ' + squad.hp + '/' + squad.maximum + ' LP'
   const status = document.createElement('div')
   status.append(name, hp)
   tile.style.setProperty('--health', 100 * squad.hp / squad.maximum + '%')
   tile.setAttribute('aria-label', (own ? '' : 'Ziel ') + packs[side].identity.short + ' · '
-    + name.textContent + ' · ' + squad.hp + ' von ' + squad.maximum + ' LP')
+    + name.textContent + ' · ' + attack + ' ATK · ' + squad.hp + ' von ' + squad.maximum + ' LP')
   tile.append(status)
   tile.onclick = () => pick(side, squad.id)
   return tile

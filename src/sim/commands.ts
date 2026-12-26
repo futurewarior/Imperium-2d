@@ -153,6 +153,7 @@ function applyCommand(state: GameState, { command, ai }: Request): Result {
     }
     case 'beginMove':
     case 'previewMove':
+    case 'setShips':
     case 'setCargo':
     case 'setLoad':
     case 'changeDestination':

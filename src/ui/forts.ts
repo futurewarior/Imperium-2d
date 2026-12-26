@@ -9,7 +9,7 @@ import { orderBlocker } from '../sim/production'
 import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { el, link } from './folio'
-import { factionTag } from './forces'
+import { combatStats, factionTag } from './forces'
 
 export function fortCard(side: Faction, layer: Theatre, fort: Installation | null, planet: PlanetId) {
   const card = el('article', 'fort-card')
@@ -29,12 +29,12 @@ export function fortCard(side: Faction, layer: Theatre, fort: Installation | nul
     bar.max = rule.hp
     bar.value = fort.hp
     bar.ariaLabel = 'Anlagenstärke'
-    hp.append(bar, el('b', '', fort.hp ? fort.hp + '/' + rule.hp + ' LP' : 'Zerstört'))
+    hp.append(bar, fort.hp ? combatStats(rule.damage, fort.hp, rule.hp) : el('b', '', 'Zerstört'))
     card.append(hp)
     if (fort.hp) {
       const effect = layer === 'orbit' ? 'Sperrt feindliche Landungen'
         : 'Feste Garnison ' + fort.tier + ' · −' + rule.protection + ' % Schaden für Trupps'
-      card.append(el('span', 'fort-effect', effect + ' · +' + rule.damage + ' Schaden je Runde'))
+      card.append(el('span', 'fort-effect', effect + ' · bis zu ' + rule.damage + ' Schaden je Runde'))
     }
   }
   return card

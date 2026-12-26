@@ -106,11 +106,8 @@
   #transfer:has(#preview:not([hidden])) :is(.kicker, #transfer-ship) { display: none }
   .plan-body:has(#preview:not([hidden])) { padding-block: 0 3px }
   .plan-body:has(#preview:not([hidden])) .trip-title {
-    align-items: flex-start;
-    justify-content: center;
-    flex-direction: column;
-    gap: 0;
     min-height: 44px;
+    gap: 2px;
   }
   #itinerary { font-size: 16px }
   #cancel-move { font-size: 13px; gap: 3px }

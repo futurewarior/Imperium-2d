@@ -163,6 +163,14 @@ export function hud(initial: GameState, controls: Controls) {
     expand(panel.classList.contains('open'))
   }
 
+  const seconds = (speed: Speed) => (TICK_MS / (1000 * speed)).toLocaleString('de-AT')
+  const tickHelp = '1 Tick = 1 Spieltakt (' + seconds(1) + ' s bei 1×, ' + seconds(2) + ' s bei 2×). '
+    + TICKS_PER_DAY + ' Ticks = 1 Spieltag. Die Pause stoppt die Uhr.'
+  for (const id of ['tick-help', 'retreat-tick-help']) byId(id).textContent = tickHelp
+  for (const id of ['day-cycle', 'progress', 'normal', 'fast', 'orders-summary', 'warning-effect', 'travel-time', 'work-ticks']) {
+    const node = byId(id)
+    node.title = (node.title ? node.title + ' · ' : '') + tickHelp
+  }
   const progress = byId('progress')
   const segments = Array.from({ length: TICKS_PER_DAY }, () => document.createElement('i'))
   progress.replaceChildren(...segments)

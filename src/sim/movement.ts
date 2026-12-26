@@ -1,7 +1,7 @@
 import { travelTicks } from '../sim/intel'
 import { hostileFort } from './defenses'
 import { packs, playerOf, rivalOf } from '../data/addons/registry'
-import { land, type LandId } from '../data/classes'
+import { land, naval, type LandId } from '../data/classes'
 import { planetIds, routeBetween, type PlanetId } from '../data/sector'
 import { TICK_MS } from './clock'
 import { outcome, record } from './campaign'
@@ -38,6 +38,7 @@ export interface MovePlan {
 export type MovementCommand =
   | { type: 'beginMove' }
   | { type: 'previewMove', to: PlanetId }
+  | { type: 'setShips', count: number, unit?: typeof naval[number] }
   | { type: 'setCargo', count: number }
   | { type: 'setLoad', unit: LandId, count: number }
   | { type: 'changeDestination' }
@@ -82,8 +83,8 @@ export function embarked(state: GameState, plan: MovePlan, side: Side = playerOf
   return join(aboardAt(state, plan.from, side), planLoad(plan))
 }
 
-function revise(plan: MovePlan, to: PlanetId | null, soldiers = group(0)): MovePlan {
-  return { from: plan.from, to, ships: plan.ships, troopsToLoad: soldiers.total, ...withManifest(planFleet(plan), soldiers) }
+function revise(plan: MovePlan, to: PlanetId | null, soldiers = group(0), fleet = planFleet(plan)): MovePlan {
+  return { from: plan.from, to, ships: fleet.total, troopsToLoad: soldiers.total, ...withManifest(fleet, soldiers) }
 }
 
 export function plannedTroops(state: GameState): number {
@@ -110,6 +111,21 @@ export function handleMovement(state: GameState, command: MovementCommand, aiPla
   }
 
   const { from, ships } = plan
+  if (command.type === 'setShips') {
+    // A plan is an explicit selection. Reinforcements join only when selected again.
+    const { count, unit } = command
+    const stock = fleetAt(state, from, side)
+    if (!Number.isSafeInteger(count) || count < 0 || count > stock.total
+      || unit !== undefined && (!naval.includes(unit) || count > quantity(stock, unit))) {
+      return blocked('Ungültige Schiffsklasse oder zu wenige Schiffe im Orbit.')
+    }
+    const selected = planFleet(plan)
+    const fleet = unit === undefined ? strongest(stock, count)
+      : join(remove(selected, batch(unit, quantity(selected, unit))), batch(unit, count))
+    if (!fleet.total) return blocked('Mindestens ein Schiff muss mitfliegen.')
+    if (!contains(stock, fleet)) return blocked('Die gewählte Flotte ist nicht mehr verfügbar.')
+    return { ok: true, state: { ...state, plan: revise(plan, plan.to, planLoad(plan), fleet) } }
+  }
   const to = command.type === 'previewMove' ? command.to : plan.to
   if (to === null && command.type !== 'previewMove') return blocked('Zuerst ein Ziel wählen.')
   if (to === null || !planetIds.includes(to)) return blocked('Unbekannter Zielplanet.')

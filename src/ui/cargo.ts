@@ -1,5 +1,5 @@
 import { byArmy, playerOf, type Army } from '../data/addons/registry'
-import { classNames, land, type LandId } from '../data/classes'
+import { classNames, land, type ClassId } from '../data/classes'
 import { quantity, specialists } from '../sim/formations'
 import { unitArt } from './arsenal'
 import { icon } from './icons'
@@ -9,7 +9,7 @@ import type { GameState } from '../sim/state'
 import { byId } from './dom'
 import { troops } from './forces'
 
-function loadRow(id: LandId, side: Army) {
+export function loadRow(id: ClassId, side: Army, fleet = false) {
   const row = document.createElement('div')
   row.className = 'load-row'
   const name = document.createElement('span')
@@ -19,8 +19,9 @@ function loadRow(id: LandId, side: Army) {
   function button(sign: 'plus' | 'minus') {
     const control = document.createElement('button')
     control.type = 'button'
-    control.dataset.load = id + '-' + sign
-    control.setAttribute('aria-label', classNames[id] + (sign === 'plus' ? ' einladen' : ' ausladen'))
+    control.dataset[fleet ? 'ship' : 'load'] = id + '-' + sign
+    const action = fleet ? (sign === 'plus' ? ' hinzufügen' : ' zurücklassen') : (sign === 'plus' ? ' einladen' : ' ausladen')
+    control.setAttribute('aria-label', classNames[id] + action)
     control.append(icon(sign))
     return control
   }

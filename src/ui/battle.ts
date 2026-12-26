@@ -1,3 +1,4 @@
+import { fortStats } from '../data/defenses'
 import { finalBlocker } from '../sim/objectives'
 import { capitalOf, objectiveOf, packs, playerOf, rivalOf } from '../data/addons/registry'
 import { factions, worlds, type PlanetId } from '../data/sector'
@@ -7,20 +8,23 @@ import { stationed } from '../render/groundForces'
 import { assessment, landingBlocker, type Battle, type BattleCommand } from '../sim/combat'
 import { cargoAt, shipsAt } from '../sim/movement'
 import type { GameState } from '../sim/state'
+import { group as formation } from '../sim/formations'
+import { siegeRounds } from '../sim/siege'
+import { deploy } from '../sim/volley'
 import { fortAt } from '../sim/defenses'
 import { landingBalance } from '../sim/support'
 import { arenaPanel } from './arena'
 import { retreatSummary, showRetreat } from './retreat'
 import { showSiege } from './siege'
 import { byId } from './dom'
-import { factionTag, orbitTag, ships, troops } from './forces'
+import { combatStats, factionTag, orbitTag, ships, troops, wingStats } from './forces'
 import { icon } from './icons'
 import { reportDetails, transportLoss, type ReportDetails } from './report'
 import { favoredSide, landingAdvice, reportSupport } from './tactics'
 
 type Issue = (command: BattleCommand) => void
 
-function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails['attack'], portrait?: HTMLCanvasElement | null) {
+function forceColumn(battle: Battle, attacking: boolean, siege: ReturnType<typeof siegeRounds> | undefined, result?: ReportDetails['attack'], portrait?: HTMLCanvasElement | null) {
   const { kind } = battle
   const side = attacking ? battle.attacker : battle.defender
   const size = attacking ? battle.attack : battle.defense
@@ -28,11 +32,19 @@ function forceColumn(battle: Battle, attacking: boolean, result?: ReportDetails[
   const role = document.createElement('span')
   role.textContent = attacking ? 'Angriff' : 'Verteidigung'
   const units = document.createElement('strong')
-  const amount = result?.survivors ?? size
+  const live = attacking ? siege?.offense : siege?.defense
+  const amount = result?.survivors ?? live?.squads.reduce((n, s) => n + s.count, 0) ?? size
   units.append(icon(kind === 'orbit' ? 'ship' : 'troop'), kind === 'orbit' ? ships(amount) : troops(amount))
   group.replaceChildren(role, factionTag(side), units)
   group.className = side
   group.classList.toggle('victor', !!result?.won)
+  if (!result && amount && side !== 'neutral') {
+    const ranks = attacking ? battle.lineup?.offense : battle.lineup?.defense
+    group.append(wingStats(side, live ?? deploy(kind, side, formation(size, ranks))))
+  } else if (!result && !attacking && !amount && siege?.hp && battle.siege) {
+    units.textContent = kind === 'orbit' ? 'Orbitalanlage' : 'Bunker'
+    group.append(combatStats(fortStats[kind][battle.siege.fort.tier].damage, siege.hp))
+  }
   if (portrait) {
     portrait.className = 'force-art'
     portrait.setAttribute('aria-hidden', 'true')
@@ -236,8 +248,9 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     dialog.dataset.kind = battle.kind
     const portraits = battleScene(byId('battle-art'), battle, stationed(state, battle.planet), playerOf(state))
     const details = reportDetails(state)
-    forceColumn(battle, true, details?.attack, portraits?.attack)
-    forceColumn(battle, false, details?.defense, portraits?.defense)
+    const siege = battle.siege && siegeRounds(battle, playerOf(state), !!report)
+    forceColumn(battle, true, siege, details?.attack, portraits?.attack)
+    forceColumn(battle, false, siege, details?.defense, portraits?.defense)
     showAftermath(battle, details)
     const { left, right } = assessment(battle, playerOf(state))
     const turns = battle.orders?.length
@@ -254,7 +267,7 @@ export function battlePanel(issue: Issue, reviewSupport: (planet: PlanetId) => v
     close.onclick = () => issue({ type: 'closeBattle', id })
     if (!dialog.open) dialog.showModal()
     arena.refresh(battle, playerOf(state))
-    const automaticOnly = showSiege(state, battle, issue)
+    const automaticOnly = showSiege(state, battle, siege, issue)
     showRetreat(state, issue)
     byId<HTMLButtonElement>('battle-tactics').disabled = automaticOnly
     if (battle.siege && (report || !battle.siege.moves.length)) byId('battle-title').parentElement!.scrollTop = 0

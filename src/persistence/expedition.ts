@@ -1,6 +1,6 @@
 import { canPair, defaultPlayer, isArmy, packs } from '../data/addons/registry'
 import { planetIds } from '../data/atlas'
-import { classIds, land } from '../data/archetypes'
+import { classIds, land, naval } from '../data/archetypes'
 import { allProductIds } from '../data/production'
 import { modes, type Mode } from '../data/scenarios'
 import { decisionInterval, nextDecisionMs } from '../sim/ai'
@@ -27,6 +27,7 @@ function validEntry(value: unknown): value is JournalEntry {
     case 'beginMove': case 'cancelMove': case 'sendFleet': case 'changeDestination': return fields()
     case 'previewMove': return fields('to') && one(planetIds, c.to)
     case 'previewSupport': return fields('from', 'to') && one(planetIds, c.to) && one(planetIds, c.from)
+    case 'setShips': return nat(c.count) && (fields('count') || fields('unit', 'count') && one(naval, c.unit))
     case 'setCargo': return fields('count') && nat(c.count)
     case 'setLoad': return fields('unit', 'count') && one(land, c.unit) && nat(c.count)
     case 'land': return fields('planet') && one(planetIds, c.planet)
